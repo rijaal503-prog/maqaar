@@ -532,6 +532,7 @@ html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
 .sw input{position:absolute;opacity:0;pointer-events:none}.sw i{flex:0 0 46px;height:28px;border-radius:99px;background:#cfd8d3;position:relative;transition:background .2s}.sw i:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0003;transition:transform .2s}
 .sw input:checked+i{background:var(--b)}.sw input:checked+i:after{transform:translateX(18px)}.sw:has(input:checked){border-color:var(--b);background:#f3faf6}.sw input:focus-visible+i{outline:2px solid var(--b);outline-offset:2px}
 .qs{border-style:dashed}
+.addx{display:flex;gap:8px;margin-top:10px}.addx .in{flex:1;min-height:42px;padding:9px 12px;font-size:15px}.addx button{border:1.5px dashed var(--b);background:var(--bl);color:var(--b);font:700 13px var(--f);border-radius:12px;padding:0 14px;cursor:pointer;white-space:nowrap}
 .prev{pointer-events:none}.prev>*{margin-top:0}
 .fsave{position:sticky;bottom:8px;z-index:5;margin-top:8px}.fsave .btn{box-shadow:0 10px 24px #0002}
 .svrow.s3{grid-template-columns:minmax(0,1fr) 90px 36px}
@@ -1103,7 +1104,8 @@ function renderEdit(sc){
    ${X.includes("lic")?`<label class="lbl" for="e_lic">🪪 Lambarka shatiga / diiwaanka (ikhtiyaari)</label><input class="in" id="e_lic" value="${esc(v.lic||"")}" placeholder="Wasaaradda Caafimaadka · MOH-…">`:""}
    ${X.includes("langs")?`<label class="lbl" for="e_lang">🗣️ Luqadaha</label><input class="in" id="e_lang" value="${esc(v.langs||"")}" placeholder="Soomaali, Ingiriis, Carabi">`:""}
    <div class="g2"><div><label class="lbl" for="e_yr">Khibrad (sano)</label><input class="in" id="e_yr" inputmode="numeric" value="${esc(v.years||"")}" placeholder="5"></div>${sel?"":`<div><label class="lbl" for="e_cap">${F.cap}</label><input class="in" id="e_cap" inputmode="numeric" value="${esc(v.capacity||1)}"></div>`}</div>`)}
-  ${sec(3,F.specL,"Taabo dhammaan kuwa aad bixiso",`<div class="wrap">${specs.map(x=>`<button class="chip" data-act="es" data-v="${esc(x)}" aria-pressed="${v.specs.includes(x)}">${v.specs.includes(x)?"✓ ":""}${esc(x)}</button>`).join("")}</div>`)}
+  ${sec(3,F.specL,"Taabo dhammaan kuwa aad bixiso",`<div class="wrap">${specs.map(x=>`<button class="chip" data-act="es" data-v="${esc(x)}" aria-pressed="${v.specs.includes(x)}">${v.specs.includes(x)?"✓ ":""}${esc(x)}</button>`).join("")}</div>
+   <div class="addx"><input class="in" id="e_xs" maxlength="40" placeholder="Wax kale oo aad bixiso? Tusaale: Daaweynta nabarrada"><button data-act="xs">+ Ku dar</button></div>`)}
   ${sec(4,sel?"Alaabta & qiimaha":"Adeegyada & qiimaha",sel?"Magaca alaabta iyo qiimaha ($)":"Magaca · muddada (daqiiqo) · qiimaha ($)",`<div id="svcs">${v.services.map((x,i)=>`<div class="svrow${sel?" s3":""}"><input class="in" data-sv="${i}" data-k="name" value="${esc(x.name)}" placeholder="${sel?"Magaca alaabta":"Magaca adeegga"}">${sel?"":`<input class="in" data-sv="${i}" data-k="mins" value="${esc(x.mins||"")}" inputmode="numeric" placeholder="daq">`}<input class="in" data-sv="${i}" data-k="price" value="${esc(x.price)}" inputmode="decimal" placeholder="$"><button class="del" data-act="sdel" data-i="${i}" aria-label="Tirtir">✕</button></div>`).join("")}</div>
    <button class="ghost" style="width:100%;margin-top:8px" data-act="sadd">+ Ku dar ${sel?"alaab":"adeeg"}</button>
    <div class="mt" style="margin-top:12px">⚡ Ku dar si degdeg ah:</div><div class="wrap">${F.svc.filter(q=>!v.services.some(x=>x.name===q[0])).map((q,i)=>`<button class="chip qs" data-act="sq" data-v="${esc(q[0])}">+ ${esc(q[0])} · $${q[2]}</button>`).join("")}</div>`)}
@@ -1112,7 +1114,8 @@ function renderEdit(sc){
   ${sec(sel?5:6,"Sida loo helo adeegga","Dooro waxa xaruntaadu bixin karto",`<div class="sws"><div class="swx">🏥 <b>${sel?"Dukaanka ayaa laga iibsadaa":"Xarunta ayaa lagu adeegaa"}</b><small>Had iyo jeer waa la heli karaa</small></div>
    ${F.home?sw("e_home",v.homeService,F.home,sel?"Macmiilku alaabta guriga ayuu ku helayaa":"Macmiilku wuxuu qorayaa cinwaankiisa"):""}
    ${F.online&&!sel?sw("e_online",v.online,F.online,"Wicitaan fiidiyow ama cod ayaa ka dhex furmaya ballanta"):""}</div>
-   ${amen.length?`<span class="lbl">Waxa xaruntaadu leedahay</span><div class="wrap">${amen.map(x=>`<button class="chip" data-act="ea" data-v="${esc(x)}" aria-pressed="${(v.amen||[]).includes(x)}">${(v.amen||[]).includes(x)?"✓ ":""}${esc(x)}</button>`).join("")}</div>`:""}`)}
+   <span class="lbl">Waxa xaruntaadu leedahay</span><div class="wrap">${amen.map(x=>`<button class="chip" data-act="ea" data-v="${esc(x)}" aria-pressed="${(v.amen||[]).includes(x)}">${(v.amen||[]).includes(x)?"✓ ":""}${esc(x)}</button>`).join("")}</div>
+   <div class="addx"><input class="in" id="e_xa" maxlength="40" placeholder="Wax kale? Tusaale: Ilmo-xannaane, Qol salaad"><button data-act="xa">+ Ku dar</button></div>`)}
   ${sec(sel?6:7,"Sawir & sharaxaad","Xarumaha sawirka leh ayaa ballamo badan hela",`<label class="lbl" for="e_photo">🖼️ Link sawir (https)</label><input class="in" id="e_photo" type="url" value="${esc(v.photo||"")}" placeholder="https://…/sawir.jpg"><div class="mt" style="margin-top:4px">Ka koobi link sawir Facebook, Instagram ama Google Drive.</div>
    <label class="lbl" for="e_bio">Sharaxaad gaaban</label><textarea class="in" id="e_bio" maxlength="400" placeholder="${esc(F.bio)}">${esc(v.bio)}</textarea>`)}
   ${sec(sel?7:8,"🔥 Qiimo dhimis & dalab","Ikhtiyaari: wuxuu ka muuqanayaa \"Dalabyada\" ee bogga hore",`<div class="g2"><div><label class="lbl" for="e_disc">Dhimis %</label><select class="in" id="e_disc">${[0,5,10,15,20,25,30,40,50].map(x=>`<option value="${x}" ${Number(v.disc||0)===x?"selected":""}>${x?`-${x}%`:"Dalab ma jiro"}</option>`).join("")}</select></div><div><label class="lbl" for="e_dend">Dhammaad</label><input class="in" id="e_dend" type="date" min="${today()}" value="${esc(v.discEnd||"")}"></div></div>
@@ -1124,6 +1127,7 @@ function renderEdit(sc){
   ${S.msg&&S.msg.edit?`<div class="msg err">${esc(S.msg.t)}</div>`:""}
   <div class="fsave"><button class="btn dark" data-act="esave">${v.mode==="self"?"✓ Dir codsiga":"✓ Kaydi"}</button></div>
   ${v.id&&!own?`<button class="ghost danger" style="width:100%;margin-top:10px" data-act="edel">Tirtir</button>`:""}`;
+  ["e_xs","e_xa"].forEach(id=>{const el=$(id);if(el)el.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();el.nextElementSibling.click()}}});
   const en=$("e_name");if(en)en.oninput=()=>{const n=sc.querySelector(".prev .nm");if(n&&n.firstChild)n.firstChild.textContent=en.value||"Magaca xaruntaada"};
 }
 function grabEdit(){
@@ -1199,7 +1203,7 @@ document.addEventListener("click",async e=>{
   else if(act==="approve"){const p=D.allProv.find(x=>x.id===a.dataset.id);if(!p)return;try{const {id,...d}=p;delete d.legacyKind;await api.saveProv({...d,id,active:true,pending:false});toast(`${p.name} waa la ansixiyay ✓`)}catch(e){toast("Lama ansixin karo.")}}
   else if(act==="new"){S.edit=JSON.parse(JSON.stringify(blank));S.msg=null;render();sc.scrollTop=0}
   else if(act==="edit"){const p=D.allProv.find(x=>x.id===a.dataset.id);if(!p)return;S.edit=JSON.parse(JSON.stringify({...blank,...p,ownerEmail:D.owners[p.id]||"",specs:p.specs||[],services:(p.services||[]).length?p.services:[{name:"",mins:30,price:""}]}));S.msg=null;render();sc.scrollTop=0}
-  else if(["ek","ec","es","eg","sadd","sdel","sq","ea","efri"].includes(act)){grabEdit();const ed=S.edit;
+  else if(["ek","ec","es","eg","sadd","sdel","sq","ea","efri","xs","xa"].includes(act)){grabEdit();const ed=S.edit;
     if(act==="ek"){let ks=KS(ed);if(ks.includes(v)){if(ks.length>1){const o=FK(v);ks=ks.filter(k=>k!==v);const keep=FM({kinds:ks,kind:ks[0]});
         ed.specs=ed.specs.filter(x=>!o.specs.includes(x)||keep.specs.includes(x));ed.services=ed.services.filter(x=>!o.svc.some(q=>q[0]===x.name)||keep.svc.some(q=>q[0]===x.name));
         ed.amen=(ed.amen||[]).filter(x=>!(o.amen||[]).includes(x)||keep.amen.includes(x));if(!ed.services.length)ed.services=[{name:"",mins:30,price:""}]}}
@@ -1212,6 +1216,7 @@ document.addEventListener("click",async e=>{
     if(act==="sq"){const q=FM(ed).svc.find(x=>x[0]===v);if(q){const row={name:q[0],mins:q[1],price:q[2]};const ei=ed.services.findIndex(x=>!String(x.name).trim());if(ei>=0)ed.services[ei]=row;else ed.services.push(row)}}
     if(act==="ea"){const am=ed.amen||[];ed.amen=am.includes(v)?am.filter(x=>x!==v):[...am,v]}
     if(act==="efri")ed.fri=v;
+    if(act==="xs"||act==="xa"){const inp=$(act==="xs"?"e_xs":"e_xa"),t=(inp&&inp.value||"").trim().replace(/\s+/g," ").slice(0,40);if(t.length>=2){if(act==="xs"){if(!ed.specs.includes(t))ed.specs=[...ed.specs,t]}else{const am=ed.amen||[];if(!am.includes(t))ed.amen=[...am,t]}}}
     const y=sc.scrollTop;render();sc.scrollTop=y}
   else if(act==="esave")await saveEdit();
   else if(act==="edel"){if(!confirm("Ma hubtaa in aad tirtirayso "+S.edit.name+"?"))return;try{await api.delProv(S.edit);S.edit=null;toast("Waa la tirtiray");render()}catch(err){toast("Lama tirtiri karo.")}}
