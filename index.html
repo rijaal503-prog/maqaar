@@ -551,6 +551,9 @@ html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
 .bend{margin-top:22px;text-align:center;background:var(--grad);color:#fff;border-radius:24px;padding:22px 16px;display:flex;flex-direction:column;gap:12px;align-items:center}.bend b{font:800 20px var(--h)}
 .bshare{border:1.5px solid #ffffff80;background:none;color:#fff;font:700 14px var(--f);padding:11px 18px;border-radius:999px;cursor:pointer}
 @media(min-width:900px){.bgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.bh h1{font-size:34px}}
+.me{display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid var(--b);border-radius:18px;padding:12px 14px;margin-top:18px;box-shadow:var(--sh)}.me>div{flex:1;min-width:0}.me b{display:block;font:700 15.5px var(--h)}.me small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
+.mav{flex:0 0 42px;height:42px;border-radius:14px;background:var(--grad);color:#fff;display:grid;place-items:center;font:800 15px var(--h)}
+.me button{border:0;background:var(--bl);color:var(--b);font:700 13px var(--f);padding:8px 12px;border-radius:999px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -968,8 +971,10 @@ function renderProv(sc){
   <span class="lbl">Maalinta</span><div class="row">${days().map(d=>{const k=ymd(d);return `<button class="day" data-act="day" data-v="${k}" aria-pressed="${S.day===k}">${DAYN[d.getDay()].slice(0,3)}<b>${d.getDate()}</b>${MON[d.getMonth()]}</button>`}).join("")}</div>
   <span class="lbl">Saacadda · ${pretty(S.day)}</span><div class="wrap" id="times">${timesHtml()}</div>
   <div class="mt" style="margin-top:4px">🕘 ${hoursTxt(p)} · Saacadaha la xariiqay way buuxsameen.</div>
-  <label class="lbl" for="nm">Magacaaga</label><input class="in" id="nm" value="${esc(profile.name||"")}" autocomplete="name">
-  <label class="lbl" for="ph">Telefoonkaaga</label><input class="in" id="ph" type="tel" inputmode="tel" placeholder="61xxxxxxx" value="${esc(profile.phone||"")}" autocomplete="tel">
+  ${profile.reg&&!S.editMe?`<div class="me"><span class="mav">${esc(ini(profile.name||"?"))}</span><div><b>${esc(profile.name||"")}</b><small>📱 ${esc(profile.phone||"")} · ✓ Waa lagu diiwaangeliyay</small></div><button data-act="editme">Beddel</button></div>`
+  :`<label class="lbl" for="nm">Magacaaga</label><input class="in" id="nm" value="${esc(profile.name||"")}" autocomplete="name" placeholder="Magaca oo buuxa">
+  <label class="lbl" for="ph">${PAY_ONLINE&&payAmt(p)>0?"Lambarkaaga (EVC Plus · Zaad · Sahal · eDahab)":"Telefoonkaaga"}</label><input class="in" id="ph" type="tel" inputmode="tel" placeholder="61xxxxxxx" value="${esc(profile.phone||"")}" autocomplete="tel">
+  ${PAY_ONLINE&&payAmt(p)>0?`<div class="mt" style="margin-top:6px">Lacagta waxaa laga jarayaa lambarkan, si toos ahna waa lagu diiwaangelinayaa. Email iyo code looma baahna.</div>`:""}`}
   ${S.mode==="Guriga"?`<label class="lbl" for="ad">Cinwaanka guriga</label><input class="in" id="ad" placeholder="Degmada, xaafadda, calaamad u dhow" value="${esc(profile.addr||"")}" maxlength="200">`:""}
   <label class="lbl" for="rs">Faahfaahin (ikhtiyaari)</label><textarea class="in" id="rs" maxlength="300" placeholder="Tusaale: finan ayaan qabaa, maqaarkaygu wuu xasaasi yahay…">${esc(S.reason||"")}</textarea>
   ${payHtml(p)}
@@ -978,6 +983,7 @@ function renderProv(sc){
   ${PAY_ONLINE?`<div class="mt" style="text-align:center;margin-top:8px">Lacag-bixin ammaan ah: EVC Plus, Zaad, Sahal, eDahab.</div>`:""}`}`;
   const b=$("bookbtn");if(b)setBookBtn(b);
 }
+const payAmt=p=>{const s=(p.services||[])[S.svc];return s?dP(p,s.price):0};
 function payHtml(p){
   // Lacag-bixin toos ah oo keliya (WaafiPay). Inta server-ka la xirayo, qaybtan ma muuqato.
   const s=(p.services||[])[S.svc],amt=s?dP(p,s.price):0;
@@ -986,8 +992,8 @@ function payHtml(p){
   S.payMode="now";if(!(amt>0))return "";
   return `<div class="pay" id="payblock"><h3>💳 Lacag-bixinta · $${amt}</h3>
    <div class="paym"><span>EVC Plus</span><span>Zaad</span><span>Sahal</span><span>eDahab</span></div>
-   <label class="lbl" for="pf" style="margin-top:10px">Lambarka lacagta laga jarayo</label>
-   <input class="in" id="pf" type="tel" inputmode="tel" placeholder="61xxxxxxx · 63xxxxxxx · 90xxxxxxx · 62xxxxxxx" value="${esc(S.payFrom||profile.phone||"")}">
+   ${S.altPay?`<label class="lbl" for="pf" style="margin-top:10px">Lambarka kale ee lacagta laga jarayo</label>
+   <input class="in" id="pf" type="tel" inputmode="tel" placeholder="61xxxxxxx · 63xxxxxxx · 90xxxxxxx · 62xxxxxxx" value="${esc(S.payFrom||"")}"><button class="linkb" data-act="altpay">↩ Ka bixi lambarkayga</button>`:`<button class="linkb" data-act="altpay">Lambar kale ka bixi?</button>`}
    <p class="mt" style="margin:8px 0 0">Marka aad riixdo <b style="color:var(--ink)">Ballanso</b>, taleefankaaga waxaa ku soo boodaya codsi lacag oo ah <b style="color:var(--ink)">$${amt}</b> (Maqaar Booking). Geli PIN-kaaga si aad u bixiso.</p></div>`;
 }
 async function payNow(bid,amt,phone){
@@ -1038,9 +1044,10 @@ function renderMine(sc){
   header("Ballamahayga");const t=today();
   const l=[...D.my].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   const up=l.filter(b=>b.date>=t&&(b.status==="pending"||b.status==="confirmed")),old=l.filter(b=>!up.includes(b)).reverse();
-  sc.innerHTML=!l.length?`<div class="empty"><div class="ei">📅</div><b style="font:700 18px var(--h);color:var(--ink)!important">Weli ballan ma lihid</b><br>Ka raadi dhakhtar, spa ama xarun, kadib hal daqiiqo ku ballanso.<br><button class="gbtn" style="margin-top:14px" data-act="tofind">Raadi xarumaha ${ARR}</button></div>`:
+  const meC=profile.reg?`<div class="me" style="margin:0 0 12px"><span class="mav">${esc(ini(profile.name||"?"))}</span><div><b>${esc(profile.name||"")}</b><small>📱 ${esc(profile.phone||"")} · ✓ Macmiil diiwaangashan</small></div></div>`:"";
+  sc.innerHTML=meC+(!l.length?`<div class="empty"><div class="ei">📅</div><b style="font:700 18px var(--h);color:var(--ink)!important">Weli ballan ma lihid</b><br>Ka raadi dhakhtar, spa ama xarun, kadib hal daqiiqo ku ballanso.<br><button class="gbtn" style="margin-top:14px" data-act="tofind">Raadi xarumaha ${ARR}</button></div>`:
    `<div class="mhero"><div><b>${up.length}</b><span>Ballamo soo socda</span></div><div><b>${l.filter(b=>b.paid).length}</b><span>La bixiyay</span></div><div><b>${l.filter(b=>b.status==="done").length}</b><span>Dhammaaday</span></div></div>`+
-   (up.length?`<span class="lbl" style="margin-top:4px">Kuwa soo socda</span>${up.map(b=>bkCard(b,false)).join("")}`:"")+(old.length?`<span class="lbl">Kuwii hore</span>${old.map(b=>bkCard(b,false)).join("")}`:"");
+   (up.length?`<span class="lbl" style="margin-top:4px">Kuwa soo socda</span>${up.map(b=>bkCard(b,false)).join("")}`:"")+(old.length?`<span class="lbl">Kuwii hore</span>${old.map(b=>bkCard(b,false)).join("")}`:""));
   sc.innerHTML+=`<div style="margin-top:22px;display:flex;gap:8px"><button class="ghost danger" data-act="delmine">Tirtir xogtayda</button></div><p class="mt"><a href="privacy.html" target="_blank" rel="noopener" style="color:var(--b);font-weight:700">Qarsoodiga (Privacy)</a> · Xaalad degdeg ah? Wac isbitaalka kuugu dhow.</p>`;
 }
 function renderAdmin(sc){
@@ -1073,6 +1080,8 @@ function dashHtml(all,provs,isAdm){
   const reqM=list.filter(b=>cr(b)>=m0),paidM=list.filter(b=>b.paid&&(ms(b.paidAt)||dms(b.date))>=m0);
   const tried=list.filter(b=>b.payTried&&!b.paid&&live(b)),owed=list.filter(b=>!b.paid&&fee(b)>0&&(b.status==="pending"||b.status==="confirmed"));
   const canc=reqM.filter(b=>b.status==="cancelled").length;
+  const CU={};list.filter(b=>b.paid).forEach(b=>{const k=String(b.payFrom||b.phone||"").replace(/\D/g,"").slice(-9);if(!k)return;const c=CU[k]||(CU[k]={name:b.name,phone:b.payFrom||b.phone,n:0,t:0,last:0,first:Infinity});c.n++;c.t+=fee(b);const pt=ms(b.paidAt)||dms(b.date);if(pt>c.last){c.last=pt;c.name=b.name}if(pt<c.first)c.first=pt});
+  const cust=Object.values(CU).sort((a,b)=>b.last-a.last),custNewM=cust.filter(c=>c.first>=m0).length;
   const dd=[...Array(14)].map((_,i)=>{const s=d0-(13-i)*864e5;return {s,n:list.filter(b=>cr(b)>=s&&cr(b)<s+864e5).length,p:sum(list.filter(b=>b.paid&&(ms(b.paidAt)||dms(b.date))>=s&&(ms(b.paidAt)||dms(b.date))<s+864e5))}});
   const mx=Math.max(1,...dd.map(x=>x.n));
   const kpi=(ic,v,l,c="")=>`<div class="kpi ${c}"><i>${ic}</i><b>${v}</b><span>${l}</span></div>`;
@@ -1080,11 +1089,12 @@ function dashHtml(all,provs,isAdm){
   const row=b=>`<div class="lrow"><span class="av" style="--ag:${AG[(provs.find(p=>p.id===b.doctorId)||{}).kind]||""};width:40px;height:40px;border-radius:13px;font-size:14px">${esc(ini(b.name))}</span><span style="flex:1"><b>${esc(b.name)}</b> · $${fee(b)}<br><span class="mt">${pretty(b.date)} ${esc(b.time)} · ${esc(b.service)}${isAdm||provs.length>1?` · ${esc(b.doctorName)}`:""} · <a href="tel:${esc(b.phone)}" style="color:var(--b);font-weight:700">${esc(b.phone)}</a></span></span>${b.paid?`<span class="paid" style="white-space:nowrap">✓ La bixiyay</span>`:`<button class="ghost" style="flex:none;color:var(--ok);border-color:#bfe3cb;min-height:38px;padding:6px 10px" data-act="paid" data-id="${esc(b.id)}">Waa la helay</button>`}</div>`;
   return `${provs.length>1?`<div class="row" style="margin-top:-4px">${[["","Dhammaan xarumaha"],...provs.map(p=>[p.id,p.name])].map(([v,l])=>`<button class="chip" data-act="dp" data-v="${esc(v)}" aria-pressed="${sel===v}">${esc(l)}</button>`).join("")}</div>`:""}
   <div class="dhero"><div><span>Lacagta la helay · ${MN}</span><b>$${sum(paidM)}</b><small>${paidM.length} qof ayaa bixiyay bishan · ${isAdm?`Dakhliga Maqaar (${Math.round(COMMISSION*100)}%): <b style="display:inline;font-size:inherit">$${(sum(paidM)*COMMISSION).toFixed(2)}</b>`:`Saafi kaaga: <b style="display:inline;font-size:inherit">$${(sum(paidM)*(1-COMMISSION)).toFixed(2)}</b> (ka dib ${Math.round(COMMISSION*100)}% Maqaar)`}</small></div><div style="text-align:right"><span>Sugaya lacag</span><b style="font-size:24px">$${sum(owed)}</b><small>${owed.length} ballan</small></div></div>
-  <div class="kpis">${kpi("🆕",newT.length,"Maanta is-diiwaangeliyay")}${kpi("📅",apT.length,"Ballamada maanta")}${kpi("🌐",reqM.length,"Codsiyada bishan (website)")}${kpi("✅",paidM.length,"Bixiyay bishan","ok")}${kpi("⏳",tried.length,"Isku dayay inay bixiyaan","warn")}${kpi("✖️",canc,"La joojiyay bishan")}</div>
+  <div class="kpis">${kpi("🆕",newT.length,"Maanta is-diiwaangeliyay")}${kpi("📅",apT.length,"Ballamada maanta")}${kpi("🌐",reqM.length,"Codsiyada bishan (website)")}${kpi("✅",paidM.length,"Bixiyay bishan","ok")}${kpi("⏳",tried.length,"Isku dayay inay bixiyaan","warn")}${kpi("✖️",canc,"La joojiyay bishan")}${kpi("👥",cust.length,`Macaamiil diiwaangashan · ${custNewM} cusub bishan`,"ok")}</div>
   <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font:700 16px var(--h)">Codsiyada 14-kii maalmood</b><span class="mt">wadar ${dd.reduce((a,x)=>a+x.n,0)}</span></div>
    <div class="bars">${dd.map(x=>{const dt=new Date(x.s);return `<div title="${dt.getDate()} ${MON[dt.getMonth()]}: ${x.n} codsi, $${x.p}"><i style="height:${Math.max(4,x.n/mx*100)}%" class="${x.s===d0?"now":""}">${x.n?`<em>${x.n}</em>`:""}</i><span>${dt.getDate()}</span></div>`}).join("")}</div></div>
   ${tried.length?`<span class="lbl">⏳ Isku dayay inay bixiyaan (${tried.length})</span><div class="mt" style="margin:-4px 0 4px">Riixeen badhanka EVC laakiin lacagta weli lama xaqiijin. Hubi fariimaha EVC, ama wac.</div><div class="card" style="padding:4px 12px">${tried.map(row).join("")}</div>`:""}
   <span class="lbl">📅 Ballamada maanta (${apT.length})</span>${apT.length?`<div class="card" style="padding:4px 12px">${apT.map(row).join("")}</div>`:`<div class="empty" style="padding:18px">Maanta ballan ma jiro.</div>`}
+  ${cust.length?`<span class="lbl">👥 Macaamiisha diiwaangashan (${cust.length})</span><div class="mt" style="margin:-4px 0 4px">Si toos ah ayaa loo diiwaangeliyay marka ay lacagta bixiyaan. Email iyo code looma baahna.</div><div class="card" style="padding:4px 12px">${cust.slice(0,12).map(c=>`<div class="lrow"><span class="av" style="width:40px;height:40px;border-radius:13px;font-size:14px">${esc(ini(c.name))}</span><span style="flex:1"><b>${esc(c.name)}</b><br><span class="mt">📱 ${esc(c.phone)} · ${c.n} ballan</span></span><b style="color:var(--b)">$${c.t}</b>${String(c.phone||"").replace(/\D/g,"")?`<a class="linkb" style="margin:0 0 0 8px" href="https://wa.me/${esc(waNum(c.phone))}" target="_blank" rel="noopener">💬</a>`:""}</div>`).join("")}</div>`:""}
   <span class="lbl">🆕 Codsiyadii ugu dambeeyay</span>${list.length?`<div class="card" style="padding:4px 12px">${[...list].sort((a,b)=>cr(b)-cr(a)).slice(0,8).map(row).join("")}</div>`:`<div class="empty" style="padding:18px">Weli codsi ma jiro.</div>`}`;
 }
 function renderOwner(sc){
@@ -1185,7 +1195,7 @@ function grabEdit(){
   if($("e_ver"))v.verified=$("e_ver").checked;v.homeService=!!($("e_home")&&$("e_home").checked);v.online=!!($("e_online")&&$("e_online").checked);if($("e_act"))v.active=$("e_act").checked;
   document.querySelectorAll("[data-sv]").forEach(el=>{const s=v.services[+el.dataset.sv];if(s)s[el.dataset.k]=el.value});
 }
-function grabForm(){const nm=$("nm"),ph=$("ph"),ad=$("ad"),rs=$("rs"),pf=$("pf"),pr=$("pr");if(nm)profile.name=nm.value;if(ph)profile.phone=ph.value;if(ad)profile.addr=ad.value;if(rs)S.reason=rs.value;if(pf)S.payFrom=pf.value;if(pr)S.payRef=pr.value}
+function grabForm(){const nm=$("nm"),ph=$("ph");if(ph&&profile.reg&&ph.value.replace(/\s/g,"")!==profile.reg.phone)profile.reg=null;const ad=$("ad"),rs=$("rs"),pf=$("pf"),pr=$("pr");if(nm)profile.name=nm.value;if(ph)profile.phone=ph.value;if(ad)profile.addr=ad.value;if(rs)S.reason=rs.value;if(pf)S.payFrom=pf.value;if(pr)S.payRef=pr.value}
 
 // ---------- Ficillada ----------
 document.addEventListener("click",async e=>{
@@ -1236,6 +1246,8 @@ document.addEventListener("click",async e=>{
   else if(act==="delacct"){if(!confirm("Akoonkaaga si buuxda ayaa loo tirtirayaa, lagamana soo celin karo. Ma hubtaa?"))return;
     try{await api.deleteAccount();toast("Akoonkaaga waa la tirtiray");S.tab="find";render()}catch(err){toast(err&&String(err.code||"").includes("recent-login")?"Amni ahaan: ka bax, dib u gal, kadibna mar kale isku day.":"Lama tirtiri karo hadda. Isku day mar kale.")}}
   else if(act==="hidesamp"){if(!confirm("Dhammaan xarumaha tusaalaha ah waa la qarinayaa (ma tirtirmayaan). Ma hubtaa?"))return;try{const n=await api.hideSamples();toast(`${n} tusaale ayaa la qariyay ✓`)}catch(e){toast("Lama qarin karo hadda.")}}
+  else if(act==="editme"){S.editMe=true;render();const n=$("nm");n&&n.scrollIntoView({behavior:"smooth",block:"center"})}
+  else if(act==="altpay"){grabForm();S.altPay=!S.altPay;if(!S.altPay)S.payFrom="";render();const pb=$("payblock");pb&&pb.scrollIntoView({behavior:"smooth",block:"center"})}
   else if(act==="delmine"){if(!confirm("Dhammaan ballamahaaga iyo xogtaada waa la tirtirayaa. Ma hubtaa?"))return;try{await api.deleteMine();profile={};ls.set("maqaar_pf",{});toast("Xogtaada waa la tirtiray");render()}catch(err){toast("Lama tirtiri karo hadda.")}}
   else if(act==="login"||act==="signup"){S.msg=null;const em=(($("em")||{}).value||"").trim().toLowerCase(),pw=($("pw")||{}).value||"";
     if(act==="signup"&&configured&&pw.length<6){S.msg={adm:1,t:"Furaha sirta ah waa inuu ahaadaa ugu yaraan 6 xaraf."};render();return}
@@ -1280,8 +1292,8 @@ async function book(btn){
   if(S.mode==="Guriga"&&ad.length<5)return fail("Fadlan geli cinwaanka guriga si laguugu yimaado.");
   if(!S.time||past(S.day,S.time))return fail("Saacaddan way dhaaftay. Dooro mid kale.");
   const s0=(p.services||[])[S.svc]||{name:"",price:0,mins:0},s={...s0,price:dP(p,s0.price)};
-  const pay=PAY_ONLINE&&Number(s.price)>0,pf=(S.payFrom||profile.phone||"").replace(/\s/g,"");
-  if(pay&&!/^\+?\d{9,15}$/.test(pf))return fail("Geli lambarka lacagta laga jarayo (tusaale 615123456).");
+  const pay=PAY_ONLINE&&Number(s.price)>0,pf=(S.altPay?(S.payFrom||""):ph).replace(/\s/g,"");
+  if(pay&&!/^\+?\d{9,15}$/.test(pf))return fail(S.altPay?"Geli lambarka lacagta laga jarayo (tusaale 615123456).":"Geli lambarkaaga EVC / Zaad oo buuxa (tusaale 615123456).");
   ls.set("maqaar_pf",profile);btn.disabled=true;btn.textContent="Waa la dirayaa…";
   try{
     const bid=await api.book({doctorId:p.id,doctorName:p.name,city:p.city,kind:p.kind||"",category:"skin",service:s.name,serviceMins:Number(s.mins)||0,fee:Number(s.price)||0,...(dOn(p)?{disc:Number(p.disc),origFee:Number(s0.price)||0}:{}),
@@ -1289,7 +1301,7 @@ async function book(btn){
       name:nm.slice(0,99),phone:ph,reason:(S.reason||"").trim().slice(0,300),status:"pending",
       payMode:pay?"auto":(Number(s.price)>0?"ussd":"later"),payFrom:pay?pf:"",paid:false});
     let payTxt="";
-    if(pay){const r=await payNow(bid,Number(s.price)||0,pf);payTxt=r&&r.ok?" Lacagta waa la helay ✓.":` Lacagta lama bixin: ${(r&&r.msg)||"isku day mar kale"} Ka bixi "Ballamahayga".`}
+    if(pay){const r=await payNow(bid,Number(s.price)||0,pf);if(r&&r.ok){const wasReg=!!profile.reg;profile.reg={phone:ph,at:Date.now()};ls.set("maqaar_pf",profile);S.editMe=false;if(!wasReg)setTimeout(()=>toast("✓ Waa lagu diiwaangeliyay. Mar dambe magac iyo lambar lagaa ma weydiinayo."),1600)}payTxt=r&&r.ok?" Lacagta waa la helay ✓.":` Lacagta lama bixin: ${(r&&r.msg)||"isku day mar kale"} Ka bixi "Ballamahayga".`}
     if(!pay&&!PAY_ONLINE&&Number(s.price)>0)payTxt=` Hadda bixi $${Number(s.price)} adigoo riixaya badhanka hoose.`;
     S.msg={bid,amt:pay?0:Number(s.price)||0,err:pay&&!/✓/.test(payTxt),t:`Ballanta waa la diray: ${s.name}, ${pretty(S.day)} saacadda ${S.time}.${payTxt} ${p.name} ayaa kugala soo xiriiri doona ${ph}.`};S.time=null;S.reason="";
     render();toast("Ballanta waa la diray ✓");const m=$("msg");m&&m.scrollIntoView({behavior:"smooth",block:"center"});
