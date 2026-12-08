@@ -233,9 +233,6 @@ body{background:radial-gradient(1000px 600px at 15% -10%,#e3f1e7,transparent),#e
 .pc .bk{margin-top:auto;padding-top:9px;display:flex;align-items:center;gap:8px}
 .pc .bk .gbtn{flex:1;justify-content:center;border-radius:12px;padding:9px 10px;font-size:14px}
 .pc .bk .fr{font-size:12px;color:var(--mut);white-space:nowrap;text-align:right;line-height:1.1}.pc .bk .fr b{display:block;font:700 16px var(--h);color:var(--ink)}
-.heart{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:50%;border:0;background:#fff;color:#8a958e;display:grid;place-items:center;cursor:pointer}
-.heart svg{width:22px;height:22px}
-.heart[aria-pressed=true]{color:#d6336c}.heart[aria-pressed=true] svg{fill:currentColor}
 .cat[aria-pressed=true]{background:var(--b)}
 .phero{background:linear-gradient(110deg,#eef6f0,#e2efe6);color:var(--ink)}
 .phero .av{background:var(--ag,var(--grad));color:#fff;box-shadow:var(--sh)}
@@ -455,6 +452,16 @@ textarea.in{min-height:90px}
 .rc:active .ri{transform:scale(.94)}
 @media(min-width:900px){.sh{margin:0;border-radius:28px;padding:34px 40px}.sh h1{font-size:38px}.sh .sbox{max-width:640px}.rcs{grid-template-columns:repeat(6,minmax(0,1fr));max-width:860px;margin:26px auto 0}.rc .ri{width:110px;height:110px}.rc{font-size:14px}}
 .paym{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.paym span{background:#fff;border:1.5px solid #f0dcc0;border-radius:10px;padding:4px 10px;font-weight:700;font-size:12.5px;color:#6b4a12}
+
+.login{padding:26px 20px;max-width:460px;margin:10px auto 0;text-align:center}
+.login .li{width:64px;height:64px;border-radius:20px;background:var(--bl);display:grid;place-items:center;font-size:30px;margin:0 auto 10px}
+.login h3{font-size:23px;margin:0 0 4px}.login .mt{font-size:14.5px;margin:0 0 14px}
+.login .lbl,.login .in{text-align:left}
+.gbtn2{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;min-height:54px;border-radius:16px;border:1.5px solid var(--line);background:#fff;font:700 16px var(--h);color:#1f1f1f;cursor:pointer;box-shadow:var(--sh);transition:transform .15s,box-shadow .2s}
+.gbtn2:hover{box-shadow:var(--sh2)}.gbtn2:active{transform:scale(.98)}
+.linkb{background:none;border:0;color:var(--b);font:700 14px var(--f);margin-top:14px;cursor:pointer;text-decoration:underline}
+.or{display:flex;align-items:center;gap:10px;margin:18px 0 4px;color:var(--mut);font-size:12.5px;font-weight:700}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.btn.dark{box-shadow:0 10px 22px -12px rgba(15,60,35,.6)}
 </style>
 </head>
 <body>
@@ -608,6 +615,7 @@ function demoApi(){
     async deleteMine(){bk=[];save();emit()},
     async login(email){if(String(email||"").startsWith("xarun")){D.ownPids=["s1","s3"];D.ownProv=provs.filter(p=>D.ownPids.includes(p.id));D.user={email,verified:true};const f=()=>{D.own=bk.filter(b=>D.ownPids.includes(b.doctorId))};f();api._f=f}else{D.isAdmin=true;D.user={email:"tusaale@maqaar.so",verified:true}}D.email=D.user.email;rerender()},
     async signup(email){D.user={email,verified:false};rerender()},
+    async google(){return this.login("admin@demo")},
     async resend(){},async recheck(){D.user.verified=true;rerender()},
     async logout(){D.isAdmin=false;D.user=null;D.ownPids=[];D.own=[];rerender()},
     async payTry(id){const x=bk.find(y=>y.id===id);if(x){x.payTried=true;x.payTriedAt=Date.now()}save();emit()},
@@ -670,6 +678,7 @@ async function firebaseApi(){
     async setStatus(b,s){if(s==="cancelled")return this.cancel(b);await F.updateDoc(F.doc(db,"bookings",b.id),{status:s})},
     async setPaid(b){await F.updateDoc(F.doc(db,"bookings",b.id),{paid:true,paidAt:F.serverTimestamp()})},
     async payTry(id){try{await F.updateDoc(F.doc(db,"bookings",id),{payTried:true,payTriedAt:F.serverTimestamp()})}catch(e){}},
+    async google(){const pr=new A.GoogleAuthProvider();pr.setCustomParameters({prompt:"select_account"});await A.signInWithPopup(auth,pr)},
     async signup(email,pw){const c=await A.createUserWithEmailAndPassword(auth,email,pw);await A.sendEmailVerification(c.user);D.user={email:c.user.email,verified:false};rerender()},
     async resend(){if(auth.currentUser)await A.sendEmailVerification(auth.currentUser)},
     async recheck(){const u=auth.currentUser;if(!u)return;await u.reload();await u.getIdToken(true);D.user={email:u.email,verified:!!u.emailVerified};subOwner(u);rerender()},
@@ -690,7 +699,6 @@ const ICON={find:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const TABS=[["find","Hoyga"],["learn","Barasho"],["mine","Ballamo"],["admin","Maamul"]];
 ICON.find='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>';
 ICON.search='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>';
-ICON.fav='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-9.2-8.6C1.2 8.2 3 4.5 6.6 4.5c2 0 3.4 1.1 4.4 2.6 1-1.5 2.4-2.6 4.4-2.6 3.6 0 5.4 3.7 3.8 6.9C19 15.6 12 20 12 20z"/></svg>';
 const CAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
 const PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
 const FILT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="#fff"/><circle cx="15" cy="12" r="2" fill="#fff"/><circle cx="8" cy="18" r="2" fill="#fff"/></svg>';
@@ -859,15 +867,19 @@ function renderAdmin(sc){
   if(D.isAdmin)return renderAdminMain(sc);
   if(D.ownPids.length)return renderOwner(sc);
   if(D.user){header("Akoonkayga",false,`<button class="x" data-act="logout">Ka bax</button>`);
-    sc.innerHTML=!D.user.verified?`<div class="card" style="text-align:center;padding:26px 18px"><div style="font-size:40px">📧</div><h3 style="font-size:20px;margin:8px 0">Xaqiiji email-kaaga</h3><p class="mt" style="font-size:15px">Waxaan link xaqiijin ah u dirnay <b>${esc(D.user.email)}</b>. Fur email-kaaga (eeg Spam haddii aanad arkin), riix link-ga, kadibna halkan ku soo noqo.</p><button class="btn" data-act="recheck">Waan xaqiijiyay</button><button class="ghost" style="width:100%;margin-top:10px" data-act="resend">Mar kale ii soo dir</button></div>`
+    sc.innerHTML=false?`<div class="card" style="text-align:center;padding:26px 18px"><div style="font-size:40px">📧</div><h3 style="font-size:20px;margin:8px 0">Xaqiiji email-kaaga</h3><p class="mt" style="font-size:15px">Waxaan link xaqiijin ah u dirnay <b>${esc(D.user.email)}</b>. Fur email-kaaga (eeg Spam haddii aanad arkin), riix link-ga, kadibna halkan ku soo noqo.</p><button class="btn" data-act="recheck">Waan xaqiijiyay</button><button class="ghost" style="width:100%;margin-top:10px" data-act="resend">Mar kale ii soo dir</button></div>`
      :`<div class="card" style="text-align:center;padding:26px 18px"><div style="font-size:40px">🏥</div><h3 style="font-size:20px;margin:8px 0">Akoonkaaga xarun lama xirin</h3><p class="mt" style="font-size:15px">U dir maamulka Maqaar email-kaaga: <b>${esc(D.user.email)}</b>. Marka ay xaruntaada kugu xiraan, halkan waxaad ka arki doontaa ballamaha, lacagaha iyo tirakoobka xaruntaada.</p><button class="ghost" style="width:100%;margin-top:6px" data-act="recheck">Dib u hubi</button></div>`;sc.innerHTML+=acctFoot();return}
-  header("Maamul");const up=!!S.authUp;
-  sc.innerHTML=`<div class="card" style="padding:22px 18px"><div style="font-size:36px">${up?"✨":"🔐"}</div><h3 style="font-size:22px;margin:6px 0 4px">${up?"Samee akoon milkiile":"Gal: maamul ama milkiile"}</h3>
-   <p class="mt" style="font-size:14.5px;margin:0">${up?"Milkiilayaasha xarumaha: samee akoon, xaqiiji email-kaaga, kadibna maamulka Maqaar ha kugu xiro xaruntaada.":"Milkiilayaasha xarumaha iyo maamulka Maqaar ayaa halkan ka gala. Macaamiishu uma baahna."}</p>
-   ${configured?`<label class="lbl" for="em">Email</label><input class="in" id="em" type="email" autocomplete="email"><label class="lbl" for="pw">Furaha sirta ah${up?" (ugu yaraan 6 xaraf)":""}</label><input class="in" id="pw" type="password" autocomplete="${up?"new-password":"current-password"}">`:`<label class="lbl" for="em">Email (tusaale: ku qor "xarun" si aad u aragto bogga milkiilaha)</label><input class="in" id="em" type="email">`}
+  header("Maamul");const em=!!S.authUp;
+  sc.innerHTML=`<div class="card login"><div class="li">🔐</div><h3>Gal Maamulka</h3>
+   <p class="mt">Maamulka Maqaar iyo milkiilayaasha xarumaha. Hal riix ku gal Gmail-kaaga.</p>
    ${S.msg&&S.msg.adm?`<div class="msg err">${esc(S.msg.t)}</div>`:""}
-   <button class="btn dark" data-act="${up?"signup":"login"}">${up?"Samee akoon":"Gal"}</button>
-   <div class="mt" style="margin-top:10px;text-align:center">${up?`Marka aad akoon samayso, waxaad aqbashay <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--b);font-weight:700">Qarsoodiga</a>.`:""}</div><button class="ghost" style="width:100%;margin-top:10px" data-act="authmode">${up?"Akoon ma leedahay? Gal":"Milkiile cusub? Samee akoon"}</button></div>`;
+   <button class="gbtn2" data-act="google"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Ku gal Google</span></button>
+   ${em?`<div class="or"><span>ama email</span></div>
+    <label class="lbl" for="em">Email</label><input class="in" id="em" type="email" autocomplete="email">
+    ${configured?`<label class="lbl" for="pw">Furaha sirta ah</label><input class="in" id="pw" type="password" autocomplete="current-password">`:""}
+    <button class="btn dark" data-act="login" style="margin-top:12px">Gal</button>`
+   :`<button class="linkb" data-act="authmode">Ku gal email iyo furaha sirta ah</button>`}
+   <div class="mt" style="margin-top:14px;text-align:center;font-size:12.5px">Markaad gasho waxaad aqbashay <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--b);font-weight:700">Qarsoodiga</a>.</div></div>`;
 }
 function acctFoot(){return `<div class="afoot"><a href="privacy.html" target="_blank" rel="noopener">Qarsoodiga (Privacy)</a><button class="ghost danger" data-act="delacct">Tirtir akoonkayga</button></div>`}
 function dashHtml(all,provs,isAdm){
@@ -917,7 +929,7 @@ function renderAdminMain(sc){
 const blank={kind:"doctor",edu:"",langs:"",name:"",city:"Muqdisho",address:"",phone:"",whatsapp:"",gender:"Labadaba",specs:[],years:0,capacity:1,homeService:false,bio:"",active:true,services:[{name:"",mins:30,price:""}]};
 function renderEdit(sc){
   const v=S.edit,sel=seller(v);header(v.id?"Wax ka beddel":"Ku dar cusub",true);
-  sc.innerHTML=`<span class="lbl" style="margin-top:4px">Nooca</span><div class="wrap">${KINDS.map(k=>`<button class="chip" data-act="ek" data-v="${k[0]}" aria-pressed="${v.kind===k[0]}">${k[2]}</button>`).join("")}</div>
+  sc.innerHTML=`<span class="lbl" style="margin-top:4px">Nooca</span><div class="wrap">${KINDS.map(k=>`<button class="chip" data-act="ek" data-v="${k[0]}" aria-pressed="${v.kind===k[0]}" style="display:inline-flex;align-items:center;gap:6px"><span style="width:18px;height:18px;display:inline-grid;color:${v.kind===k[0]?"#fff":KI[k[0]][1]}">${kic(k[0])}</span>${k[1]}</button>`).join("")}</div>
   <label class="lbl" for="e_name">Magaca</label><input class="in" id="e_name" value="${esc(v.name)}" placeholder="${v.kind==="doctor"?"Dr. …":"Magaca xarunta / shirkadda"}">
   <span class="lbl">Magaalada</span><div class="wrap">${CITIES.map(c=>`<button class="chip" data-act="ec" data-v="${c}" aria-pressed="${v.city===c}">${c}</button>`).join("")}</div>
   <label class="lbl" for="e_addr">Cinwaanka (degmo / xaafad)</label><input class="in" id="e_addr" value="${esc(v.address)}">
@@ -986,6 +998,7 @@ document.addEventListener("click",async e=>{
     if(act==="signup"&&configured&&pw.length<6){S.msg={adm:1,t:"Furaha sirta ah waa inuu ahaadaa ugu yaraan 6 xaraf."};render();return}
     try{await (act==="login"?api.login(em,pw):api.signup(em,pw));if(act==="signup")toast("Akoonka waa la sameeyay. Hubi email-kaaga.")}
     catch(err){const c=err&&err.code||"";S.msg={adm:1,t:c.includes("email-already")?"Email-kan horay ayaa akoon loogu sameeyay. Riix Gal.":c.includes("invalid-email")?"Email-ka sax ma aha.":act==="login"?"Email-ka ama furaha sirta ah waa khalad.":"Akoonka lama samayn. Isku day mar kale."};render()}}
+  else if(act==="google"){S.msg=null;try{await api.google();S.authUp=false}catch(err){const c=err&&err.code||"";if(c.includes("popup-closed")||c.includes("cancelled-popup"))return;S.msg={adm:1,t:c.includes("unauthorized-domain")?"Domain-kan Firebase looma oggolaan. Maamulka la xiriir.":c.includes("operation-not-allowed")?"Gelitaanka Google weli lama shidin.":c.includes("popup-blocked")?"Browser-ku wuu xannibay daaqadda. Oggolow pop-ups, kadib mar kale riix.":"Lama geli karo hadda. Isku day mar kale."};render()}}
   else if(act==="authmode"){S.authUp=!S.authUp;S.msg=null;render()}
   else if(act==="resend"){try{await api.resend();toast("Email-ka xaqiijinta mar kale ayaa laguu diray.")}catch(e){toast("Sug daqiiqad, kadib isku day.")}}
   else if(act==="recheck"){try{await api.recheck();toast(D.user&&D.user.verified?"Email-kaaga waa la xaqiijiyay ✓":"Weli lama xaqiijin. Riix link-ga email-ka.")}catch(e){toast("Isku day mar kale.")}}
