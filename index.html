@@ -536,6 +536,21 @@ html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
 .prev{pointer-events:none}.prev>*{margin-top:0}
 .fsave{position:sticky;bottom:8px;z-index:5;margin-top:8px}.fsave .btn{box-shadow:0 10px 24px #0002}
 .svrow.s3{grid-template-columns:minmax(0,1fr) 90px 36px}
+.vb{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#1d9bf0;color:#fff;font:800 10px var(--f);margin-left:5px;vertical-align:2px}
+.vchip{background:#e8f4fe!important;color:#1170c4!important;font-weight:800}
+.bh{margin:-14px -16px 0;padding:22px 20px 26px;background:linear-gradient(135deg,#0f3d26,#17663a 55%,#2e8b57);color:#fff;border-radius:0 0 30px 30px;position:relative;overflow:hidden}
+.bh:after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(#ffffff26,transparent 70%)}
+.bh small{font:800 10.5px var(--f);letter-spacing:.1em;opacity:.8}.bh h1{font:800 26px/1.15 var(--h);margin:10px 0 10px;letter-spacing:-.4px}.bh p{font-size:14px;opacity:.9;margin:0 0 16px;line-height:1.5}
+.bcta{border:0;background:#fff;color:var(--b);font:800 16px var(--f);padding:14px 22px;border-radius:999px;cursor:pointer;box-shadow:0 10px 24px #0003;position:relative;z-index:1}
+.bnote{display:block;font-size:12px;opacity:.8;margin-top:10px}
+.bstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}.bstats div{background:#fff;border-radius:16px;padding:10px 4px;text-align:center;box-shadow:var(--sh)}.bstats b{display:block;font:800 19px var(--h);color:var(--b)}.bstats span{font-size:10.5px;color:var(--mut);line-height:1.2;display:block}
+.bgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.bcard{background:#fff;border-radius:18px;padding:14px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:4px}.bcard i{font-style:normal;font-size:24px;width:42px;height:42px;border-radius:12px;background:var(--bl);display:grid;place-items:center;margin-bottom:4px}.bcard b{font:700 14.5px var(--h)}.bcard span{font-size:12.5px;color:var(--mut);line-height:1.45}
+.bsteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.bsteps div{background:#fff;border-radius:16px;padding:12px 10px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:3px}.bsteps span{width:28px;height:28px;border-radius:50%;background:var(--b);color:#fff;display:grid;place-items:center;font:800 13px var(--h);margin-bottom:4px}.bsteps b{font:700 13.5px var(--h)}.bsteps small{font-size:11.5px;color:var(--mut);line-height:1.35}
+.bprice{margin-top:16px;border-radius:20px;padding:18px;background:linear-gradient(120deg,#fff7e8,#fff1d6);border:1.5px solid #f1d39a}.bprice small{font:800 10.5px var(--f);letter-spacing:.1em;color:#9a6a12}.bprice b{display:block;font:800 21px var(--h);margin:4px 0}.bprice span{font-size:13.5px;color:#6b5a3a;line-height:1.5}
+.faq{background:#fff;border-radius:16px;margin-top:8px;box-shadow:var(--sh);padding:0 14px}.faq summary{padding:14px 0;font:700 14.5px var(--h);cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px}.faq summary:after{content:"+";color:var(--b);font-size:20px;line-height:1}.faq[open] summary:after{content:"–"}.faq p{margin:0 0 14px;font-size:13.5px;color:var(--mut);line-height:1.55}
+.bend{margin-top:22px;text-align:center;background:var(--grad);color:#fff;border-radius:24px;padding:22px 16px;display:flex;flex-direction:column;gap:12px;align-items:center}.bend b{font:800 20px var(--h)}
+.bshare{border:1.5px solid #ffffff80;background:none;color:#fff;font:700 14px var(--f);padding:11px 18px;border-radius:999px;cursor:pointer}
+@media(min-width:900px){.bgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.bh h1{font-size:34px}}
 </style>
 </head>
 <body>
@@ -671,6 +686,7 @@ const dms=ds=>{const[y,m,d]=String(ds||"").split("-").map(Number);return y?new D
 const monthStart=()=>{const t=new Date();return ymd(new Date(t.getFullYear(),t.getMonth(),1))};
 const rate=pid=>{const r=D.reviews.filter(x=>x.doctorId===pid);return {n:r.length,avg:r.length?r.reduce((a,x)=>a+(Number(x.stars)||0),0)/r.length:0,list:r}};
 const STAR='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="#f5a623" d="M12 2.5l2.9 6.2 6.7.7-5 4.6 1.4 6.6L12 17.3 6 20.6l1.4-6.6-5-4.6 6.7-.7z"/></svg>';
+const VB=p=>p&&p.verified?`<span class="vb" title="La xaqiijiyay">✓</span>`:"";
 const rateHtml=pid=>{const r=rate(pid);return r.n?`<span class="rt">${STAR}<b>${r.avg.toFixed(1)}</b><small>(${r.n})</small></span>`:`<span class="rt new">✨ Cusub</span>`};
 const photoOk=u=>/^https:\/\/[^\s"'()<>]+$/.test(String(u||""));
 const avStyle=p=>photoOk(p.photo)?`background-image:url('${p.photo}');background-size:cover;background-position:center;color:transparent`:"";
@@ -821,11 +837,43 @@ const vt=f=>{if(document.startViewTransition&&!matchMedia("(prefers-reduced-moti
 function render(){
   $("tabs").innerHTML=`<div class="brand">${LOGO.replace('fill="#17663a"','fill="#fff"').replace('fill="#e7f3ec"','fill="#2e8b57"')}<span>Maqaar<small>Qurux · Caafimaad · Daryeel</small></span></div>`+TABS.map(([k,l])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${ICON[k]}${l}</button>`).join("");
   const sc=$("scr");sc.dataset.v=S.tab==="find"&&S.prov?"prov":S.tab==="find"?"home":"page";
-  if(S.tab==="find"&&S.prov)renderProv(sc);
+  if(S.biz)renderBiz(sc);
+  else if(S.tab==="find"&&S.prov)renderProv(sc);
   else if(S.tab==="find")renderFind(sc);
   else if(S.tab==="learn")renderLearn(sc);
   else if(S.tab==="mine")renderMine(sc);
   else renderAdmin(sc);
+}
+function renderBiz(sc){
+  header("Maqaar Business",true);
+    const B=[["📅","Ballamo online 24/7","Bukaanku wuu ku ballansanayaa xitaa marka aad xiran tahay. Taleefan iyo safaf dambe ma jiraan."],
+   ["💳","Lacag toos ah","EVC Plus, Zaad, Sahal iyo eDahab. Bukaanku wuu bixinayaa ka hor ballanta, sidaas darteed ballamo la seegay way yaraanayaan."],
+   ["📹","La-tashi fiidiyow & cod","Bukaanno ka kala yimid gobollada iyo qurbaha. Wicitaanku wuxuu ka furmayaa ballanta dhexdeeda, app kale looma baahna."],
+   ["📊","Dashboard-kaaga","Arag inta maanta ballansatay, inta lacag bixisay iyo dakhliga bishan, waqti kasta."],
+   ["⭐","Sumcad & qiimeyn","Bukaannada aad daaweysay ayaa qiimeyn ku siinaya. Xarumaha qiimaynta sare leh ayaa kor u kaca."],
+   ["🔥","Marketing bilaash ah","Deji dalab iyo qiimo dhimis. Waxay ka muuqanayaan bogga hore ee macaamiisha oo dhan."],
+   ["✓","Calaamadda \"La xaqiijiyay\"","Dhakhaatiirta shatigooda la hubiyay waxay helayaan calaamad ✓ waxaana la dhigayaa liiska horraantiisa."],
+   ["🔗","Link kuu gaar ah","La wadaag Facebook, TikTok iyo WhatsApp. Qofkii riixa wuxuu si toos ah u gaarayaa boggaaga ballanta."]];
+  const Q=[["Ma lacag baa la bixinayaa si aan u biiro?","Maya. Diiwaangelintu waa bilaash, lacag bille ahna ma jirto. Maqaar waxay qaadataa 10% oo keliya ballan kasta oo online lagu bixiyo."],
+   ["Intee in le'eg ayay ansixintu qaadataa?","Kooxda Maqaar ayaa eegaya macluumaadkaaga, kadibna xaruntaada ayaa la daarayaa. Inta aad sugayso waad diyaarin kartaa adeegyadaada iyo saacadahaaga."],
+   ["Ma beddeli karaa qiimaha iyo saacadaha?","Haa. Waqti kasta waad ka beddeli kartaa Maamul: adeegyada, qiimaha, saacadaha shaqada, sawirka iyo dalabyada."],
+   ["La-tashiga fiidiyowga maxaan u baahanahay?","Taleefan ama kombiyuutar internet leh oo keliya. Waxba lama soo dejinayo."],
+   ["Waxaan leeyahay laan ka badan hal?","Laan walba si gooni ah ayaad u diiwaangelin kartaa, dhammaantoodna hal akoon ayaad ka maamulaysaa."]];
+  sc.innerHTML=`<div class="bh"><small>MAQAAR BUSINESS · DHAKHAATIIRTA & XARUMAHA</small><h1>Bukaanno cusub maalin walba. Adiga daaweyn, annaga inta kale.</h1>
+   <p>Ballamo online, lacag-bixin EVC / Zaad, iyo la-tashi fiidiyow, dhammaan hal meel. Waxaa loo dhisay dhakhaatiirta maqaarka iyo xarumaha qurxinta ee Soomaaliya.</p>
+   <button class="bcta" data-act="bizgo">Ku biir bilaash →</button><span class="bnote">3 daqiiqo · Google ku gal · kaarka bangiga looma baahna</span></div>
+  <div class="bstats"><div><b>$0</b><span>Diiwaangelin</span></div><div><b>10%</b><span>Ballan la bixiyay oo keliya</span></div><div><b>24/7</b><span>Ballamo online</span></div><div><b>3 daq</b><span>Diiwaangelin degdeg ah</span></div></div>
+  <div class="sec"><h3>Maxaad heleysaa?</h3></div>
+  <div class="bgrid">${B.map(b=>`<div class="bcard"><i>${b[0]}</i><b>${b[1]}</b><span>${b[2]}</span></div>`).join("")}</div>
+  <div class="sec"><h3>Sida loo biiro</h3></div>
+  <div class="bsteps">${[["Google ku gal","Hal riix, sirta lama xasuusto."],["Buuxi foomka","Nooca, adeegyada, qiimaha iyo saacadaha."],["Bilow ballamaha","Marka la ansixiyo, bukaannadu way ku arkayaan."]].map((x,i)=>`<div><span>${i+1}</span><b>${x[0]}</b><small>${x[1]}</small></div>`).join("")}</div>
+  <div class="bprice"><div><small>QIIMAHA</small><b>Bilaash ayaad ku biiraysaa</b><span>Lacag bille ah ma jirto. 10% oo keliya ayaa laga qaadaa ballan kasta oo online lagu bixiyo. Bukaan la'aan, kharash la'aan.</span></div></div>
+  <div class="sec"><h3>Ku habboon</h3></div>
+  <div class="wrap">${KINDS.map(k=>`<span class="chip" style="cursor:default">${esc(k[2])}</span>`).join("")}</div>
+  <div class="sec"><h3>Su'aalaha badanaa la isweydiiyo</h3></div>
+  ${Q.map(q=>`<details class="faq"><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join("")}
+  <div class="bend"><b>Diyaar ma u tahay bukaanno cusub?</b><button class="bcta" data-act="bizgo">Diiwaangeli xaruntayda →</button>
+   <button class="bshare" data-act="bizshare">🔗 U dir dhakhtar saaxiibkaa</button></div>`;
 }
 function chip(k,v,l){return `<button class="chip" data-f="${k}" data-v="${esc(v)}" aria-pressed="${S[k]===v}">${esc(l)}</button>`}
 function minPrice(p){const pr=(p.services||[]).map(s=>dP(p,s.price)).filter(x=>x>=0);return pr.length?Math.min(...pr):9999}
@@ -834,7 +882,7 @@ function nextSlots(p){
   return null}
 function dcard(p){const pr=(p.services||[]).map(s=>Number(s.price)).filter(x=>x>=0),from=pr.length?Math.min(...pr):null,ns=nextSlots(p);
   return `<div class="dc" data-act="open" data-id="${esc(p.id)}" role="button" tabindex="0">
-  <div class="dtop"><span class="dav" style="--ag:${AG[p.kind]||""};${avStyle(p)}">${esc(ini(p.name))}</span><div style="flex:1;min-width:0"><div class="nm">${esc(p.name)} ${rateHtml(p.id)}</div>
+  <div class="dtop"><span class="dav" style="--ag:${AG[p.kind]||""};${avStyle(p)}">${esc(ini(p.name))}</span><div style="flex:1;min-width:0"><div class="nm">${esc(p.name)}${VB(p)} ${rateHtml(p.id)}</div>
    <div class="mt">${esc(kls(p))}${p.years?` · ${esc(p.years)} sano khibrad`:""}</div><div class="loc">${PIN}${esc(p.city)}${p.address?`, ${esc(p.address)}`:""}</div></div>
    ${from!==null?`<div class="fee">${dBadge(p)}<span>La-tashi</span><b>${priceHtml(p,from)}</b></div>`:""}</div>
   ${dOn(p)?`<div class="dstrip">🔥 ${esc(p.discNote||"Qiimo dhimis")} · -${Number(p.disc)}%${p.discEnd?` · <span>${dLeft(p)}</span>`:""}</div>`:""}
@@ -848,7 +896,7 @@ function renderFind(sc){
   const list=D.providers.filter(p=>(!S.kind||hasK(p,S.kind))&&(!S.city||p.city===S.city)&&(!S.gender||p.gender===S.gender||p.gender==="Labadaba")&&(!t||`${p.name} ${kls(p)} ${(p.specs||[]).join(" ")} ${(p.services||[]).map(s=>s.name).join(" ")} ${p.city} ${p.address||""}`.toLowerCase().includes(t)))
     .filter(p=>(!S.fon||p.online)&&(!S.fhome||p.homeService)&&(!S.fdeal||dOn(p)))
     .sort((a,b)=>S.sortp==="price"?minPrice(a)-minPrice(b):S.sortp==="rate"?(rate(b.id).avg-rate(a.id).avg)||(rate(b.id).n-rate(a.id).n):order(a.kind)-order(b.kind)||a.name.localeCompare(b.name));
-  const docs=D.providers.filter(p=>p.kind==="doctor").sort((a,b)=>a.name.localeCompare(b.name));
+  const docs=D.providers.filter(p=>p.kind==="doctor").sort((a,b)=>(!!b.verified-!!a.verified)||a.name.localeCompare(b.name));
   const cities=CITIES.filter(c=>D.providers.some(p=>p.city===c));
   const card=p=>p.kind==="doctor"?dcard(p):pcard(p);
   const tile=(v,l,im)=>`<button class="tile" data-f="kind" data-v="${v}" aria-pressed="${S.kind===v}">${im?`<span class="im" style="background-image:url(${IMG[im]})"></span>`:`<span class="im ic" style="--c:${KI[v][0]};--cc:${KI[v][1]}">${kic(v)}</span>`}<b>${esc(l)}</b><small>${CAL}${seller({kind:v})?"Eeg":"Ballanso"}</small></button>`;
@@ -882,7 +930,7 @@ function renderFind(sc){
 function pcard(p){const pr=(p.services||[]).map(s=>Number(s.price)).filter(x=>x>=0),from=pr.length?Math.min(...pr):null,sel=seller(p);
   return `<div class="pc" data-act="open" data-id="${esc(p.id)}" role="button" tabindex="0">
    <span class="pi" style="--ag:${AG[p.kind]||""};${avStyle(p)}">${photoOk(p.photo)?"":kic(p.kind)+esc(ini(p.name))}${dBadge(p)}</span>
-   <span class="bd"><span class="nm">${esc(p.name)}</span><span>${rateHtml(p.id)}</span>
+   <span class="bd"><span class="nm">${esc(p.name)}${VB(p)}</span><span>${rateHtml(p.id)}</span>
     <span class="loc">${PIN}${esc(p.city)}${p.address?`, ${esc(p.address)}`:""}</span>
     <span class="mt" style="margin-top:2px">${esc(kls(p))}</span>
     <span>${p.gender&&p.gender!=="Labadaba"?`<span class="tg w">${esc(p.gender)}</span>`:""}${(p.specs||[]).slice(0,2).map(s=>`<span class="tg">${esc(s)}</span>`).join("")}${sel&&p.homeService?`<span class="tg h">🚚 Gaarsiin</span>`:""}${p.online&&!sel?'<span class="tg h">📱 Online</span>':""}${p.sample?'<span class="tg" style="background:#eee;color:#666">Tusaale</span>':""}</span>
@@ -901,8 +949,8 @@ function renderProv(sc){
   const R=rate(p.id);
   sc.innerHTML=`<div class="phero">
    <span class="av" style="--ag:${AG[p.kind]||""};${avStyle(p)}">${esc(ini(p.name))}</span>
-   <div style="flex:1"><div class="nm">${esc(p.name)}</div><div class="mt">${esc(kls(p))}${p.years?` · ${esc(p.years)} sano khibrad`:""}</div><div class="mt">📍 ${esc(p.city)}${p.address?`, ${esc(p.address)}`:""}</div>
-   <div class="pchips">${R.n?`<span class="rtc">${STAR} ${R.avg.toFixed(1)} · ${R.n} qiimayn</span>`:`<span>✨ Cusub</span>`}<span>${p.gender==="Haween"?"Haween oo keliya":p.gender==="Rag"?"Rag oo keliya":"Haween & rag"}</span>${sel&&p.homeService?"<span>🚚 Gaarsiin</span>":""}${false?"<span>🏠 Guriga</span>":""}${p.online?"<span>📱 Online</span>":""}</div></div></div>
+   <div style="flex:1"><div class="nm">${esc(p.name)}${VB(p)}</div><div class="mt">${esc(kls(p))}${p.years?` · ${esc(p.years)} sano khibrad`:""}</div><div class="mt">📍 ${esc(p.city)}${p.address?`, ${esc(p.address)}`:""}</div>
+   <div class="pchips">${p.verified?`<span class="vchip">✓ ${p.kind==="doctor"?"Dhakhtar":"Xarun"} la xaqiijiyay</span>`:""}${R.n?`<span class="rtc">${STAR} ${R.avg.toFixed(1)} · ${R.n} qiimayn</span>`:`<span>✨ Cusub</span>`}<span>${p.gender==="Haween"?"Haween oo keliya":p.gender==="Rag"?"Rag oo keliya":"Haween & rag"}</span>${sel&&p.homeService?"<span>🚚 Gaarsiin</span>":""}${false?"<span>🏠 Guriga</span>":""}${p.online?"<span>📱 Online</span>":""}</div></div></div>
   ${dOn(p)?`<div class="dban"><i>🔥</i><div><b>-${Number(p.disc)}% ${esc(p.discNote||"Qiimo dhimis")}</b><span>Adeeg kasta qiimahiisa waa la dhimay${p.discEnd?` · ⏳ ${dLeft(p)}`:""}</span></div></div>`:""}
   <div class="acts">${tel?`<a href="tel:${esc(tel)}"><i>📞</i>Wac</a>`:""}${wa?`<a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener"><i>💬</i>WhatsApp</a>`:""}<a href="${esc(mapUrl(p))}" target="_blank" rel="noopener"><i>📍</i>Khariidad</a><button data-act="share" data-id="${esc(p.id)}"><i>🔗</i>La wadaag</button></div>
   ${p.kind==="doctor"?`<div class="facts"><div><b>${esc(p.years||"—")}</b><span>Sano khibrad</span></div><div><b>$${dP(p,Math.min(...(p.services||[{price:0}]).map(s=>Number(s.price)||0)))}</b><span>La-tashi</span></div><div><b>${(p.specs||[]).length}</b><span>Xanuun</span></div></div>`:""}
@@ -1121,7 +1169,7 @@ function renderEdit(sc){
   ${sec(sel?7:8,"🔥 Qiimo dhimis & dalab","Ikhtiyaari: wuxuu ka muuqanayaa \"Dalabyada\" ee bogga hore",`<div class="g2"><div><label class="lbl" for="e_disc">Dhimis %</label><select class="in" id="e_disc">${[0,5,10,15,20,25,30,40,50].map(x=>`<option value="${x}" ${Number(v.disc||0)===x?"selected":""}>${x?`-${x}%`:"Dalab ma jiro"}</option>`).join("")}</select></div><div><label class="lbl" for="e_dend">Dhammaad</label><input class="in" id="e_dend" type="date" min="${today()}" value="${esc(v.discEnd||"")}"></div></div>
    <label class="lbl" for="e_dnote">Magaca dalabka</label><input class="in" id="e_dnote" maxlength="40" value="${esc(v.discNote||"")}" placeholder="Tusaale: Dalabka Ciidda, Furitaanka cusub">`)}
   ${own?"":sec("⚙️","Maamulka","",`<label class="lbl" for="e_own" style="margin-top:4px">Email-ka milkiilaha (ikhtiyaari)</label><input class="in" id="e_own" type="email" value="${esc(v.ownerEmail||"")}" placeholder="milkiile@gmail.com"><div class="mt" style="margin-top:4px">Milkiiluhu Maamul ayuu Google kaga galayaa isla email-kan, kadibna wuxuu arkayaa tirakoobka xaruntiisa.</div>
-   <div class="sws" style="margin-top:12px">${sw("e_act",v.active,"Ka muuqda app-ka","Macaamiishu way arkaan oo ballansan karaan")}</div>`)}
+   <div class="sws" style="margin-top:12px">${sw("e_act",v.active,"Ka muuqda app-ka","Macaamiishu way arkaan oo ballansan karaan")}${sw("e_ver",v.verified,"✓ La xaqiijiyay","Shatiga / aqoonsiga waa la hubiyay · calaamad buluug ah ayaa ka muuqanaysa")}</div>`)}
   <span class="lbl">👀 Sidaan ayay macaamiishu u arkayaan</span><div class="prev">${(v.kind==="doctor"?dcard:pcard)({...v,id:"",name:v.name||"Magaca xaruntaada",services:v.services.filter(x=>String(x.name).trim()).map(x=>({...x,price:Number(x.price)||0})).concat(v.services.some(x=>String(x.name).trim())?[]:[{name:"",price:0}])})}</div>
   ${own?`<div class="msg" style="margin-top:14px">${v.mode==="self"?"Marka aad kaydiso, maamulka Maqaar ayaa eegaya oo ansixinaya xaruntaada, kadibna macaamiishu way arki doonaan.":v.active?"✅ Xaruntaada waa la ansixiyay, macaamiishuna way arkaan.":"⏳ Xaruntaada waxay sugaysaa ansixinta maamulka."}</div>`:""}
   ${S.msg&&S.msg.edit?`<div class="msg err">${esc(S.msg.t)}</div>`:""}
@@ -1134,25 +1182,27 @@ function grabEdit(){
   const v=S.edit;if(!v||!$("e_name"))return;
   v.name=$("e_name").value;v.address=$("e_addr").value;v.phone=$("e_ph").value;v.whatsapp=$("e_wa").value;v.years=Number($("e_yr").value)||0;v.bio=$("e_bio").value;if($("e_photo"))v.photo=$("e_photo").value.trim();if($("e_disc")){v.disc=Number($("e_disc").value)||0;v.discEnd=$("e_dend").value||"";v.discNote=$("e_dnote").value.trim().slice(0,40)}if($("e_edu"))v.edu=$("e_edu").value;if($("e_sup"))v.sup=$("e_sup").value;if($("e_lic"))v.lic=$("e_lic").value;if($("e_open")){v.open=$("e_open").value;v.close=$("e_close").value}if($("e_lang"))v.langs=$("e_lang").value;if($("e_own"))v.ownerEmail=$("e_own").value.trim().toLowerCase();
   if($("e_cap"))v.capacity=Math.min(20,Math.max(1,Number($("e_cap").value)||1));
-  v.homeService=!!($("e_home")&&$("e_home").checked);v.online=!!($("e_online")&&$("e_online").checked);if($("e_act"))v.active=$("e_act").checked;
+  if($("e_ver"))v.verified=$("e_ver").checked;v.homeService=!!($("e_home")&&$("e_home").checked);v.online=!!($("e_online")&&$("e_online").checked);if($("e_act"))v.active=$("e_act").checked;
   document.querySelectorAll("[data-sv]").forEach(el=>{const s=v.services[+el.dataset.sv];if(s)s[el.dataset.k]=el.value});
 }
 function grabForm(){const nm=$("nm"),ph=$("ph"),ad=$("ad"),rs=$("rs"),pf=$("pf"),pr=$("pr");if(nm)profile.name=nm.value;if(ph)profile.phone=ph.value;if(ad)profile.addr=ad.value;if(rs)S.reason=rs.value;if(pf)S.payFrom=pf.value;if(pr)S.payRef=pr.value}
 
 // ---------- Ficillada ----------
 document.addEventListener("click",async e=>{
-  const tb=e.target.closest("[data-tab]");if(tb){grabForm();S.tab=tb.dataset.tab;S.prov=null;S.art=null;S.msg=null;S.edit=null;vt(()=>{render();$("scr").scrollTop=0});return}
+  const tb=e.target.closest("[data-tab]");if(tb){grabForm();S.tab=tb.dataset.tab;S.biz=false;S.prov=null;S.art=null;S.msg=null;S.edit=null;vt(()=>{render();$("scr").scrollTop=0});return}
   const f=e.target.closest("[data-f]");if(f){S[f.dataset.f]=S[f.dataset.f]===f.dataset.v?"":f.dataset.v;if(f.dataset.f==="kind")S.q="";render();if(f.classList.contains("ccard")&&S.kind)setTimeout(()=>{const l=$("list");l&&l.scrollIntoView({behavior:"smooth",block:"start"})},50);return}
   const a=e.target.closest("[data-act]");if(!a)return;const act=a.dataset.act,sc=$("scr"),v=a.dataset.v;
   if(act==="open"){const p=D.providers.find(x=>x.id===a.dataset.id);if(!p)return;S.prov=p;S.svc=0;S.time=null;S.msg=null;S.reason="";S.payMode=PAY_ONLINE?"now":"later";S.payNet="";S.payRef="";S.mode="Xarunta";S.day=today();api.watchSlots(p.id,S.day);vt(()=>{render();sc.scrollTop=0})}
-  else if(act==="back"){if(S.tab==="learn")S.art=null;else if(S.edit)S.edit=null;else S.prov=null;S.msg=null;render();sc.scrollTop=0}
+  else if(act==="back"){if(S.biz)S.biz=false;else if(S.tab==="learn")S.art=null;else if(S.edit)S.edit=null;else S.prov=null;S.msg=null;render();sc.scrollTop=0}
   else if(act==="art"){grabForm();S.tab="learn";S.art=a.dataset.id;S.prov=null;render();sc.scrollTop=0}
   else if(act==="todoc"){S.tab="find";S.prov=null;S.art=null;S.kind="doctor";render()}
   else if(act==="tofind"){S.tab="find";render()}
   else if(act==="filt"){S.filt=!S.filt;render()}
   else if(act==="cond"){S.q=v;S.kind="doctor";render();setTimeout(()=>{const l=$("list");l&&l.scrollIntoView({behavior:"smooth",block:"start"})},50)}
   else if(act==="sub"){S.q=S.q===v?"":v;render();setTimeout(()=>{const l=$("list");l&&l.scrollIntoView({behavior:"smooth",block:"start"})},50)}
-  else if(act==="joinbiz"){S.tab="admin";S.authUp=true;S.msg=null;render();sc.scrollTop=0}
+  else if(act==="joinbiz"){S.biz=true;S.msg=null;vt(()=>{render();sc.scrollTop=0})}
+  else if(act==="bizgo"){S.biz=false;S.tab="admin";S.authUp=true;S.msg=null;render();sc.scrollTop=0}
+  else if(act==="bizshare"){const u=location.origin+location.pathname+"?biz=1",t="Dhakhtar / xarun maqaar ma tahay? Ku biir Maqaar bilaash: ballamo online, lacag EVC/Zaad iyo la-tashi fiidiyow.";try{if(navigator.share){await navigator.share({title:"Maqaar Business",text:t,url:u});return}}catch(e){return}window.open("https://wa.me/?text="+encodeURIComponent(t+" "+u),"_blank","noopener")}
   else if(act==="sortp"){S.sortp=S.sortp===v?"":v;render()}
   else if(act==="fon"){S.fon=!S.fon;render()}
   else if(act==="fdeal"){S.fdeal=!S.fdeal;render();const l=$("list");l&&l.scrollIntoView({behavior:"smooth"})}
@@ -1253,12 +1303,12 @@ async function saveEdit(){
   if(!v.specs.length)return err("Dooro ugu yaraan hal adeeg ama dhibaato.");
   if(!svcs.length)return err(sel?"Ku dar ugu yaraan hal alaab.":"Ku dar ugu yaraan hal adeeg oo leh qiimo.");
   if(sel&&!v.phone.trim()&&!v.whatsapp.trim())return err("Dukaan ama shirkad waa in ay leedahay telefoon ama WhatsApp.");
-  const data={...(v.id?{id:v.id}:{}),kind:v.kind,kinds:KS(v),category:"skin",name:v.name.trim(),city:v.city,address:v.address.trim(),phone:v.phone.trim(),whatsapp:v.whatsapp.trim(),gender:v.gender,specs:v.specs,years:Number(v.years)||0,
+  const data={...(v.id?{id:v.id}:{}),kind:v.kind,kinds:KS(v),...(v.mode==="owner"||v.mode==="self"?{}:{verified:!!v.verified}),category:"skin",name:v.name.trim(),city:v.city,address:v.address.trim(),phone:v.phone.trim(),whatsapp:v.whatsapp.trim(),gender:v.gender,specs:v.specs,years:Number(v.years)||0,
     capacity:sel?1:Math.max(1,Number(v.capacity)||1),homeService:!!FM(v).home&&!!v.homeService,photo:photoOk(v.photo)?String(v.photo).slice(0,500):"",bookable:!sel,online:!!FM(v).online&&!sel&&!!v.online,open:sel?"":(v.open||"09:00"),close:sel?"":(v.close||"21:00"),fri:["after","open","closed"].includes(v.fri)?v.fri:"after",amen:(v.amen||[]).slice(0,12).map(x=>String(x).slice(0,40)),sup:String(v.sup||"").trim().slice(0,80),lic:String(v.lic||"").trim().slice(0,60),bio:v.bio.trim(),...(v.ownerUid?{ownerUid:v.ownerUid}:{}),...(v.sample?{sample:true}:{}),pending:v.mode==="self"?true:v.mode==="owner"?!!v.pending:(v.active?false:!!v.pending),disc:Math.min(90,Math.max(0,Number(v.disc)||0)),discEnd:/^\d{4}-\d{2}-\d{2}$/.test(v.discEnd||"")?v.discEnd:"",discNote:String(v.discNote||"").trim().slice(0,40),edu:String(v.edu||"").trim().slice(0,120),langs:String(v.langs||"").trim().slice(0,80),active:!!v.active,services:svcs,fee:Math.min(...svcs.map(s=>s.price))};
   if(!sel&&(v.open||"09:00")>=(v.close||"21:00"))return err("Saacadda xirmidda waa in ay ka dambaysaa furitaanka.");
   if(!v.phone.trim()&&!v.whatsapp.trim())return err("Geli telefoon ama WhatsApp si macaamiishu kuula soo xiriiraan.");
   if(v.ownerEmail&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.ownerEmail))return err("Email-ka milkiilaha sax ma aha.");
-  if(v.mode==="self"){try{const {active,...d}=data;await api.selfRegister(d);S.edit=null;S.msg=null;S.tab="admin";toast("Xaruntaada waa la diiwaangeliyay ✓ Waxay sugaysaa ansixinta.");render()}catch(e){err("Lama diiwaangelin. Ku gal Google, kadib isku day mar kale.")}return}
+  if(v.mode==="self"){try{const {active,verified,...d}=data;await api.selfRegister(d);S.edit=null;S.msg=null;S.tab="admin";toast("Xaruntaada waa la diiwaangeliyay ✓ Waxay sugaysaa ansixinta.");render()}catch(e){err("Lama diiwaangelin. Ku gal Google, kadib isku day mar kale.")}return}
   if(v.mode==="owner"){try{await api.saveProv({...data,active:!!v.active});S.edit=null;S.msg=null;toast("Waa la kaydiyay ✓");render()}catch(e){err("Lama kaydin. Isku day mar kale.")}return}
   try{const pid=await api.saveProv(data);if(pid&&(v.ownerEmail||"")!==(D.owners[pid]||""))await api.setOwner(pid,v.ownerEmail||"");S.edit=null;S.msg=null;toast("Waa la kaydiyay");render()}catch(e){err("Lama kaydin. Hubi in aad tahay maamul.")}
 }
@@ -1267,7 +1317,7 @@ async function saveEdit(){
 render();
 (async()=>{
   try{api=configured?await firebaseApi():demoApi()}catch(e){console.error(e);api=demoApi();toast("Firebase lama gaari karo. Nooca tusaalaha ayaa furan.")}
-  {const dp=new URLSearchParams(location.search).get("p");if(dp){S.deep=dp;history.replaceState(null,"",location.pathname)}}
+  {const sp=new URLSearchParams(location.search),dp=sp.get("p");if(dp){S.deep=dp;history.replaceState(null,"",location.pathname)}if(sp.get("biz")){S.biz=true;history.replaceState(null,"",location.pathname)}}
   api.start();
   {const qp=new URLSearchParams(location.search),pd=qp.get("paid"),pfl=qp.get("payfail");
    if(pd||pfl){history.replaceState(null,"",location.pathname);S.tab="mine";
