@@ -54,6 +54,11 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    match /payouts/{id} {
+      allow read: if isAdmin() || ownsDoc(resource.data.pid);
+      allow write: if isAdmin();
+    }
+
     match /slots/{id} {
       allow read: if signedIn();
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
@@ -73,12 +78,15 @@ service cloud.firestore {
         && request.resource.data.reason is string && request.resource.data.reason.size() <= 300;
       allow update: if isAdmin()
         || (signedIn() && resource.data.uid == request.auth.uid
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'refundReq'])
             && request.resource.data.status == 'cancelled')
+        || (signedIn() && resource.data.uid == request.auth.uid
+            && resource.data.status in ['pending', 'confirmed']
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['date', 'time', 'slotId', 'rescheduled']))
         || (signedIn() && resource.data.uid == request.auth.uid
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['payTried','payTriedAt']))
         || (ownsDoc(resource.data.doctorId)
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','paid','paidAt']));
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','paid','paidAt','refundReq']));
       allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
     }
   }

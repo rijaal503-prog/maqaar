@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Maqaar</title>
 <meta name="description" content="Maqaar: ballanso dhakhaatiirta maqaarka, spa iyo masaaj, daryeelka wajiga, iyo agabka maqaarka.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Maqaar">
+<meta property="og:title" content="Maqaar · Ballanso dhakhtarka maqaarka iyo spa">
+<meta property="og:description" content="Dhakhaatiirta maqaarka, spa, masaaj iyo qurxinta Soomaaliya. Ballanso online, ku bixi EVC Plus, Zaad, Sahal ama eDahab.">
+<meta property="og:image" content="https://rijaal503-prog.github.io/maqaar/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://rijaal503-prog.github.io/maqaar/">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://rijaal503-prog.github.io/maqaar/og.jpg">
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -563,6 +569,19 @@ html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
 .st{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:10px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:var(--f);color:var(--ink)}.st b{font:700 16px var(--h)}.st small{font-size:11px;color:var(--b);font-weight:700}
 .st.off{background:#fde8e4;border-color:#f3b4a8}.st.off b{text-decoration:line-through;color:#b4361f}.st.off small{color:#b4361f}.st:disabled{opacity:.45;cursor:default}
 .schedb{width:100%;margin-top:12px;border:1.5px dashed var(--b);background:var(--bl);color:var(--b);font:700 14px var(--f);padding:12px;border-radius:14px;cursor:pointer;text-align:left}
+.rfd{margin-top:8px;padding:8px 11px;border-radius:12px;background:#fff4e5;color:#8a5200;font-size:13px;font-weight:700}.rfd.ok{background:#e8f6ee;color:#17663a}
+.wab{display:flex;gap:8px;margin-top:10px}.wab a{flex:1;text-align:center;text-decoration:none;background:#e9f9ef;color:#128c4a;border:1.5px solid #b9e8cb;border-radius:12px;padding:9px 6px;font:700 13px var(--f)}
+.wabig{display:block;margin-top:10px;text-align:center;text-decoration:none;background:#25d366;color:#fff;border-radius:14px;padding:12px;font:800 15px var(--f)}
+.rsc{border:2px solid var(--b)}
+.bell{display:block;width:100%;margin:0 0 12px;border:1.5px dashed #f0a500;background:#fff8e6;color:#8a5a00;font:700 14px var(--f);padding:12px;border-radius:14px;cursor:pointer;text-align:left}.bell.on{border-style:solid;border-color:#bfe3cb;background:#f1faf4;color:#17663a;cursor:default;font-size:12.5px}
+.money{background:linear-gradient(135deg,#0f3d26,#17663a);color:#fff;border-radius:22px;padding:16px;margin:0 0 14px}.money .mh{display:flex;justify-content:space-between;align-items:baseline}.money .mh b{font:800 17px var(--h)}.money .mh span{font-size:12px;opacity:.8}
+.m3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.m3 div{background:#ffffff14;border-radius:14px;padding:10px}.m3 small{display:block;font-size:11px;opacity:.8}.m3 b{font:800 19px var(--h)}.m3 .hl{background:#fff;color:var(--b)}
+.money details{margin-top:10px}.money summary{cursor:pointer;font-weight:700;font-size:13px}.money .lrow{border-color:#ffffff22}.money .mt{color:#ffffffcc!important}
+.led .lh{display:flex;justify-content:space-between;align-items:baseline}.led .lh b{font:700 15px var(--h)}.led .lh span{font-size:12px;color:var(--mut)}
+.lg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:8px}.lg div{background:var(--soft,#f3f6f4);border-radius:10px;padding:6px 4px;text-align:center}.lg small{display:block;font-size:10px;color:var(--mut)}.lg b{font:700 13.5px var(--h)}.lg .hl{background:var(--b);color:#fff}.lg .hl small{color:#ffffffcc}
+.pof{margin-top:8px;padding:10px;border-radius:14px;background:var(--bl)}
+.phup{display:flex;gap:12px;align-items:center;margin-top:12px}.phup .pv{flex:0 0 76px;height:76px;border-radius:18px;background:var(--bl) center/cover;display:grid;place-items:center;font-size:28px}
+.upb{display:inline-block;cursor:pointer;padding:10px 14px}
 </style>
 </head>
 <body>
@@ -702,7 +721,18 @@ const rate=pid=>{const r=D.reviews.filter(x=>x.doctorId===pid);return {n:r.lengt
 const STAR='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="#f5a623" d="M12 2.5l2.9 6.2 6.7.7-5 4.6 1.4 6.6L12 17.3 6 20.6l1.4-6.6-5-4.6 6.7-.7z"/></svg>';
 const VB=p=>p&&p.verified?`<span class="vb" title="La xaqiijiyay">✓</span>`:"";
 const rateHtml=pid=>{const r=rate(pid);return r.n?`<span class="rt">${STAR}<b>${r.avg.toFixed(1)}</b><small>(${r.n})</small></span>`:`<span class="rt new">✨ Cusub</span>`};
-const photoOk=u=>/^https:\/\/[^\s"'()<>]+$/.test(String(u||""));
+const photoOk=u=>/^https:\/\/[^\s"'()<>]+$/.test(String(u||""))||(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(String(u||""))&&String(u).length<240000);
+const REFUND_H=3;
+const hrsTo=b=>(new Date(b.date+"T"+(b.time||"00:00")+":00")-new Date())/36e5;
+const refundable=b=>!!b.paid&&hrsTo(b)>=REFUND_H;
+const earnB=b=>b.paid&&!b.refundReq&&!b.refunded;
+function ledger(bks,pays,pid){const mine=bks.filter(b=>b.doctorId===pid&&earnB(b)),gross=mine.reduce((t,b)=>t+(Number(b.fee)||0),0),fee=Math.round(gross*COMMISSION*100)/100,net=Math.round((gross-fee)*100)/100,sent=Math.round(pays.filter(x=>x.pid===pid).reduce((t,x)=>t+(Number(x.amount)||0),0)*100)/100;return {n:mine.length,gross,fee,net,sent,bal:Math.round((net-sent)*100)/100}}
+const waMsg=(num,txt)=>{const n=waNum(num);return n?`https://wa.me/${n}?text=${encodeURIComponent(txt)}`:""};
+let _seen={};
+function beep(){try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.001,c.currentTime);g.gain.exponentialRampToValueAtTime(.3,c.currentTime+.02);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.6);o.start();o.stop(c.currentTime+.65)}catch(e){}}
+function watchNew(key,list){const ids=new Set(list.map(b=>b.id));if(!_seen[key]){_seen[key]=ids;return}const fresh=list.filter(b=>!_seen[key].has(b.id)&&b.status==="pending");_seen[key]=ids;
+  fresh.forEach(b=>{const t=`🔔 Ballan cusub: ${b.name||""} · ${b.service||""} · ${pretty(b.date)} ${b.time||""}`;toast(t);beep();try{if(window.Notification&&Notification.permission==="granted")new Notification("Maqaar · Ballan cusub",{body:`${b.name||""} · ${b.service||""} · ${b.date} ${b.time}`,icon:"icon-192.png",tag:b.id})}catch(e){}})}
+const bellBtn=()=>window.Notification&&Notification.permission!=="granted"?`<button class="bell" data-act="bell">🔔 Daar ogeysiisyada ballamaha cusub</button>`:window.Notification?`<div class="bell on">🔔 Ogeysiisyadu way shidan yihiin · cod ayaa ku dhacaya marka ballan cusub timaado</div>`:"";
 const avStyle=p=>photoOk(p.photo)?`background-image:url('${p.photo}');background-size:cover;background-position:center;color:transparent`:"";
 const dOn=p=>Number(p.disc)>0&&Number(p.disc)<=90&&(!p.discEnd||p.discEnd>=today());
 const dP=(p,x)=>{x=Number(x)||0;return dOn(p)?Math.round(x*(100-Number(p.disc)))/100:x};
@@ -730,13 +760,17 @@ function demoApi(){
   const save=()=>ls.set("maqaar_demo_bk",bk);
   const busy=(pid,ds,t)=>{let h=0;for(const c of pid+ds+t)h=(h*31+c.charCodeAt(0))%97;return h<20};
   D.reviews=ls.get("maqaar_rev",[]);
-  const emit=()=>{D.providers=provs.filter(p=>p.active);D.allProv=provs;D.my=bk;D.all=bk;if(api&&api._f)api._f();rerender()};
+  const emit=()=>{D.providers=provs.filter(p=>p.active);D.allProv=provs;D.my=bk;D.all=bk;D.paidAll=bk.filter(b=>b.paid);if(api&&api._f)api._f();rerender()};
   return {
     start(){D.ready=true;emit()},
     watchSlots(pid,ds){const p=provs.find(x=>x.id===pid);const c={};timesFor(ds,p).forEach(t=>{let n=busy(pid,ds,t)?(p.capacity||1):0;n+=bk.filter(b=>b.doctorId===pid&&b.date===ds&&b.time===t&&b.status!=="cancelled").length;c[t]=n});D.counts=c;updateTimes()},
     async book(b){const p=provs.find(x=>x.id===b.doctorId);const used=bk.filter(x=>x.doctorId===b.doctorId&&x.date===b.date&&x.time===b.time&&x.status!=="cancelled").length+(busy(b.doctorId,b.date,b.time)?(p.capacity||1):0);if(used>=(p.capacity||1))throw new Error("TAKEN");const id="b"+Date.now();bk.push({...b,id,createdAt:Date.now()});save();emit();return id},
-    async cancel(b){const x=bk.find(y=>y.id===b.id);if(x)x.status="cancelled";save();emit()},
-    async setStatus(b,s){const x=bk.find(y=>y.id===b.id);if(x)x.status=s;save();emit()},
+    async cancel(b,refund){const x=bk.find(y=>y.id===b.id);if(x){x.status="cancelled";if(refund)x.refundReq=true}save();emit()},
+    async reschedule(b,date,time){const x=bk.find(y=>y.id===b.id);if(x){x.date=date;x.time=time;x.rescheduled=true}save();emit()},
+    async markRefunded(b,ref){const x=bk.find(y=>y.id===b.id);if(x){x.refunded=true;x.refundRef=ref||""}save();emit()},
+    async addPayout(x){D.payouts=[...(D.payouts||[]),{...x,id:"po"+Date.now(),at:Date.now()}];D.ownPay=D.payouts;rerender()},
+    async delPayout(id){D.payouts=(D.payouts||[]).filter(x=>x.id!==id);D.ownPay=D.payouts;rerender()},
+    async setStatus(b,s){const x=bk.find(y=>y.id===b.id);if(x){x.status=s;if(s==="cancelled"&&x.paid)x.refundReq=true}save();emit()},
     async setPaid(b){const x=bk.find(y=>y.id===b.id);if(x){x.paid=true;x.paidAt=Date.now()}save();emit()},
     async deleteMine(){bk=[];save();emit()},
     async login(email){if(String(email||"").startsWith("xarun")){D.ownPids=["s1","s3"];D.ownProv=provs.filter(p=>D.ownPids.includes(p.id));D.user={email,verified:true};const f=()=>{D.own=bk.filter(b=>D.ownPids.includes(b.doctorId))};f();api._f=f}else{D.isAdmin=true;D.user={email:"tusaale@maqaar.so",verified:true}}D.email=D.user.email;rerender()},
@@ -761,7 +795,7 @@ async function firebaseApi(){
   const base=`https://www.gstatic.com/firebasejs/${FB_VER}/`;
   const [{initializeApp},A,F]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-auth.js"),import(base+"firebase-firestore.js")]);
   const app=initializeApp(firebaseConfig),auth=A.getAuth(app),db=F.getFirestore(app);
-  let unMy=null,unAll=null,unAllP=null,unSlots=null,uid=null,unOwn=[],unOwnQ=null,unOwners=null;
+  let unMy=null,unAll=null,unAllP=null,unSlots=null,uid=null,unOwn=[],unOwnQ=null,unOwners=null,unPaid=null,unPay=null;
   const subOwner=u=>{
     unOwnQ&&unOwnQ();unOwnQ=null;unOwn.forEach(f=>f());unOwn=[];D.ownPids=[];D.own=[];D.ownProv=[];
     if(!u||u.isAnonymous||!u.email||!u.emailVerified)return;
@@ -769,15 +803,18 @@ async function firebaseApi(){
     unOwnQ=F.onSnapshot(F.query(F.collection(db,"owners"),F.where("email","==",em)),async s=>{
       unOwn.forEach(f=>f());unOwn=[];const pids=s.docs.map(d=>d.id);D.ownPids=pids;const per={};D.own=[];
       D.ownProv=(await Promise.all(pids.map(async id=>{try{const d=await F.getDoc(F.doc(db,"doctors",id));return d.exists()?norm({id,...d.data()}):null}catch(e){return null}}))).filter(Boolean);
-      pids.forEach(pid=>unOwn.push(F.onSnapshot(F.query(F.collection(db,"bookings"),F.where("doctorId","==",pid)),x=>{per[pid]=x.docs.map(d=>({id:d.id,...d.data()}));D.own=Object.values(per).flat();rerender()},e=>{console.error(e);toast("Ballamada xarunta lama soo qaadi karo. Hubi xeerarka Firestore.")})));
+      const pp={};D.ownPay=[];pids.forEach(pid=>unOwn.push(F.onSnapshot(F.query(F.collection(db,"payouts"),F.where("pid","==",pid)),x=>{pp[pid]=x.docs.map(d=>({id:d.id,...d.data()}));D.ownPay=Object.values(pp).flat();rerender()},()=>{})));
+      pids.forEach(pid=>unOwn.push(F.onSnapshot(F.query(F.collection(db,"bookings"),F.where("doctorId","==",pid)),x=>{per[pid]=x.docs.map(d=>({id:d.id,...d.data()}));D.own=Object.values(per).flat();watchNew("own",D.own);rerender()},e=>{console.error(e);toast("Ballamada xarunta lama soo qaadi karo. Hubi xeerarka Firestore.")})));
       rerender();
     },e=>console.error(e));
   };
   const subAdmin=()=>{
-    unAll&&unAll();unAllP&&unAllP();unAll=unAllP=null;
+    unAll&&unAll();unAllP&&unAllP();unPaid&&unPaid();unPay&&unPay();unAll=unAllP=unPaid=unPay=null;
     if(!D.isAdmin){D.all=[];D.allProv=[];return}
     unOwners&&unOwners();unOwners=F.onSnapshot(F.collection(db,"owners"),s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data().email);D.owners=o;rerender()},()=>{});
-    unAll=F.onSnapshot(F.query(F.collection(db,"bookings"),F.where("date",">=",monthStart()),F.orderBy("date")),s=>{D.all=s.docs.map(d=>({id:d.id,...d.data()}));rerender()},()=>{});
+    unAll=F.onSnapshot(F.query(F.collection(db,"bookings"),F.where("date",">=",monthStart()),F.orderBy("date")),s=>{D.all=s.docs.map(d=>({id:d.id,...d.data()}));watchNew("all",D.all);rerender()},()=>{});
+    unPaid=F.onSnapshot(F.query(F.collection(db,"bookings"),F.where("paid","==",true)),s=>{D.paidAll=s.docs.map(d=>({id:d.id,...d.data()}));rerender()},()=>{});
+    unPay=F.onSnapshot(F.collection(db,"payouts"),s=>{D.payouts=s.docs.map(d=>({id:d.id,...d.data()}));rerender()},()=>{});
     unAllP=F.onSnapshot(F.collection(db,"doctors"),s=>{D.allProv=s.docs.map(d=>norm({id:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name));rerender()},()=>{});
   };
   return {
@@ -804,8 +841,14 @@ async function firebaseApi(){
       });
       return bid;
     },
-    async cancel(b){const w=F.writeBatch(db);w.update(F.doc(db,"bookings",b.id),{status:"cancelled"});if(b.slotId)w.delete(F.doc(db,"slots",b.slotId));await w.commit()},
-    async setStatus(b,s){if(s==="cancelled")return this.cancel(b);await F.updateDoc(F.doc(db,"bookings",b.id),{status:s})},
+    async cancel(b,refund){const w=F.writeBatch(db);w.update(F.doc(db,"bookings",b.id),{status:"cancelled",...(refund?{refundReq:true}:{})});if(b.slotId)w.delete(F.doc(db,"slots",b.slotId));await w.commit()},
+    async reschedule(b,date,time){const p=D.providers.find(x=>x.id===b.doctorId)||{},cap=Math.max(1,Number(p.capacity)||1);
+      await F.runTransaction(db,async tx=>{let sid=null;for(let n=1;n<=cap;n++){const id=slotId(b.doctorId,date,time,n);const snap=await tx.get(F.doc(db,"slots",id));if(!snap.exists()){sid=id;break}}if(!sid)throw new Error("TAKEN");
+        tx.set(F.doc(db,"slots",sid),{doctorId:b.doctorId,date,time,uid,bookingId:b.id});if(b.slotId)tx.delete(F.doc(db,"slots",b.slotId));tx.update(F.doc(db,"bookings",b.id),{date,time,slotId:sid,rescheduled:true})})},
+    async markRefunded(b,ref){await F.updateDoc(F.doc(db,"bookings",b.id),{refunded:true,refundedAt:F.serverTimestamp(),refundRef:String(ref||"").slice(0,60)})},
+    async addPayout(x){await F.addDoc(F.collection(db,"payouts"),{...x,at:F.serverTimestamp(),by:uid})},
+    async delPayout(id){await F.deleteDoc(F.doc(db,"payouts",id))},
+    async setStatus(b,s){if(s==="cancelled")return this.cancel(b,!!b.paid);await F.updateDoc(F.doc(db,"bookings",b.id),{status:s})},
     async setPaid(b){await F.updateDoc(F.doc(db,"bookings",b.id),{paid:true,paidAt:F.serverTimestamp()})},
     async payTry(id){try{await F.updateDoc(F.doc(db,"bookings",id),{payTried:true,payTriedAt:F.serverTimestamp()})}catch(e){}},
     async google(){const pr=new A.GoogleAuthProvider();pr.setCustomParameters({prompt:"select_account"});await A.signInWithPopup(auth,pr)},
@@ -860,6 +903,7 @@ function render(){
   else renderAdmin(sc);
 }
 function schedProv(){return [...(D.ownProv||[]),...(D.allProv||[])].find(x=>x.id===S.sched)}
+function shrinkImg(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{let q=.8,mx=640;const go=()=>{const k=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);const u=c.toDataURL("image/jpeg",q);if(u.length>200000&&(q>.45||mx>360)){q-=.1;mx=Math.max(360,mx-80);return go()}res(u)};go()};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
 function renderSched(sc){
   const p=schedProv();if(!p){S.sched=null;return render()}
   const sd=S.sd,td=today(),day=S.sday||td;header("Jadwalka & fasaxa",true);
@@ -963,7 +1007,7 @@ function renderFind(sc){
    ${others.length?`<div class="sec"><h3>Xarumaha</h3><span>${others.length}</span></div><div class="dlist">${others.map(pcard).join("")}</div>`:""}
    <div class="invite"><div><b>🎁 Casuun saaxiibadaa</b><span>U dir Maqaar saaxiibadaa si ay iyaguna u helaan dalabyada iyo qiimo dhimista.</span></div><button data-act="invite">La wadaag</button></div>
    <div class="biz" data-act="joinbiz" role="button" tabindex="0"><b>📈 Xarun ma leedahay?</b><span>Ku biir Maqaar bilaash: macaamiil cusub, ballamo online iyo dalabyo aad adigu dejiso.</span><i>Ku biir ›</i></div>`}
-  <footer class="foot"><div><b>Maqaar</b> · Qurux · Caafimaad · Daryeel</div><div><span data-act="joinbiz" style="cursor:pointer">Ma leedahay xarun? Ku biir</span> · <a href="privacy.html" target="_blank" rel="noopener">Qarsoodiga</a></div></footer>`;
+  <footer class="foot"><div><b>Maqaar</b> · Qurux · Caafimaad · Daryeel</div><div><span data-act="joinbiz" style="cursor:pointer">Ma leedahay xarun? Ku biir</span> · <a href="privacy.html" target="_blank" rel="noopener">Qarsoodiga</a> · <a href="terms.html" target="_blank" rel="noopener">Shuruudaha</a></div></footer>`;
   const q=$("q");q.oninput=()=>{S.q=q.value;const pos=q.selectionStart;renderFind(sc);const n=$("q");n.focus();n.setSelectionRange(pos,pos)};
   q.onkeydown=e=>{if(e.key==="Enter"){const l=$("list");l&&l.scrollIntoView({behavior:"smooth"})}};
   const c=$("city");c.onchange=()=>{S.city=c.value;render()};
@@ -981,7 +1025,10 @@ function timesHtml(){
   const ts=timesFor(S.day,p);if(!ts.length)return `<div class="offday">🏖️ ${esc(p.kind==="doctor"?"Dhakhtarku":"Xaruntu")} maalintan ma shaqeynayo. Fadlan dooro maalin kale.</div>`;
   return ts.map(t=>{const off=past(S.day,t)||(D.counts[t]||0)>=cap;if(off&&S.time===t)S.time=null;return `<button class="chip" data-act="time" data-v="${t}" aria-pressed="${S.time===t}" ${off?"disabled":""}>${t}</button>`}).join("");
 }
-function updateTimes(){const el=$("times");if(el){el.innerHTML=timesHtml();const b=$("bookbtn");if(b)setBookBtn(b)}}
+function updateTimes(){const el=$("times");if(el){el.innerHTML=timesHtml();const b=$("bookbtn");if(b)setBookBtn(b)}const r=$("rtimes");if(r)r.innerHTML=rtimesHtml()}
+function rtimesHtml(){const rs=S.resch;if(!rs)return "";const b=D.my.find(x=>x.id===rs.bid),p=b&&D.providers.find(x=>x.id===b.doctorId);if(!p)return "";const cap=Math.max(1,Number(p.capacity)||1),ts=timesFor(rs.day,p);
+  if(!ts.length)return `<div class="offday">🏖️ Maalintan lama shaqeynayo. Dooro maalin kale.</div>`;
+  return ts.map(t=>{const cur=rs.day===b.date&&t===b.time,off=cur||past(rs.day,t)||(D.counts[t]||0)>=cap;return `<button class="chip" data-act="rtime" data-v="${t}" aria-pressed="${rs.time===t}" ${off?"disabled":""}>${t}</button>`}).join("")}
 function setBookBtn(b){const s=(S.prov.services||[])[S.svc];b.disabled=!S.time;b.textContent=S.time?`Ballanso · ${S.time}${s?` · $${dP(S.prov,s.price)}`:""}`:"Dooro saacad"}
 function renderProv(sc){
   const p=S.prov;header(kl(p.kind),true);
@@ -1017,8 +1064,9 @@ function renderProv(sc){
   ${S.mode==="Guriga"?`<label class="lbl" for="ad">Cinwaanka guriga</label><input class="in" id="ad" placeholder="Degmada, xaafadda, calaamad u dhow" value="${esc(profile.addr||"")}" maxlength="200">`:""}
   <label class="lbl" for="rs">Faahfaahin (ikhtiyaari)</label><textarea class="in" id="rs" maxlength="300" placeholder="Tusaale: finan ayaan qabaa, maqaarkaygu wuu xasaasi yahay…">${esc(S.reason||"")}</textarea>
   ${payHtml(p)}
-  ${S.msg?`<div class="msg ${S.msg.err?"err":""}" id="msg">${esc(S.msg.t)}${!S.msg.err&&S.msg.amt?payBtn(S.msg.amt,S.msg.bid):""}${S.msg.err?"":`<br><b style="color:var(--b);cursor:pointer" data-act="gomine">Eeg ballamahayga →</b>`}</div>`:""}
+  ${S.msg?`<div class="msg ${S.msg.err?"err":""}" id="msg">${esc(S.msg.t)}${!S.msg.err&&S.msg.amt?payBtn(S.msg.amt,S.msg.bid):""}${S.msg.err?"":`${S.msg.wa?`<a class="wabig" href="${esc(S.msg.wa)}" target="_blank" rel="noopener">💬 U sheeg ${esc(p.name)} WhatsApp</a>`:""}<br><b style="color:var(--b);cursor:pointer" data-act="gomine">Eeg ballamahayga →</b>`}</div>`:""}
   <button class="btn" id="bookbtn" data-act="book"></button>
+  <div class="mt" style="text-align:center;margin-top:8px;font-size:12px">Markaad ballansato waxaad aqbashay <a href="terms.html" target="_blank" rel="noopener" style="color:var(--b);font-weight:700">Shuruudaha</a>. Joojin ${REFUND_H} saacadood ka hor = lacag celin buuxda.</div>
   ${PAY_ONLINE?`<div class="mt" style="text-align:center;margin-top:8px">Lacag-bixin ammaan ah: EVC Plus, Zaad, Sahal, eDahab.</div>`:""}`}`;
   const b=$("bookbtn");if(b)setBookBtn(b);
 }
@@ -1066,10 +1114,13 @@ function bkCard(b,admin){const[,mm,dd]=String(b.date).split("-").map(Number);ret
   ${!admin&&!PAY_ONLINE&&b.payMode==="ussd"&&!b.paid&&(b.status==="pending"||b.status==="confirmed")?payBtn(Number(b.fee)||0,b.id):""}
   ${!admin&&(b.payMode==="auto"||b.payMode==="ussd")&&Number(b.fee)>0&&!b.paid&&(b.status==="pending"||b.status==="confirmed")&&PAY_ONLINE?`<button class="btn" style="margin-top:10px;min-height:44px;padding:10px" data-act="paynow" data-id="${esc(b.id)}">Bixi hadda · $${esc(b.fee)}</button>`:""}
   ${admin?`<div class="mt">${esc(b.name)} · <a href="tel:${esc(b.phone)}" style="color:var(--b);font-weight:700">${esc(b.phone)}</a></div>${b.reason?`<div class="mt">“${esc(b.reason)}”</div>`:""}`:""}
+  ${b.rescheduled?`<div class="mt">🔁 Waqtiga waa la beddelay</div>`:""}
+  ${b.paid&&b.status==="cancelled"?`<div class="rfd ${b.refunded?"ok":""}">${b.refunded?`💸 Lacagta $${esc(b.fee)} waa ${admin?"la celiyay":"laguu celiyay"} ✓${b.refundRef?` · ${esc(b.refundRef)}`:""}`:b.refundReq?`💸 Lacag celin $${esc(b.fee)} ${admin?"ayaa la sugayaa":"waa la codsaday · 24–48 saacadood gudahood"}`:"Lacag celin ma jirto (waxaa la joojiyay wax ka yar "+REFUND_H+" saacadood ka hor)"}</div>`:""}
+  ${admin&&(b.status==="pending"||b.status==="confirmed")&&b.date>=today()&&waNum(b.phone)?`<div class="wab"><a href="${esc(waMsg(b.phone,`Salaan ${b.name||""}, ballantaada ${b.service||""} ee ${pretty(b.date)} saacadda ${b.time} ee ${b.doctorName||""} waa la xaqiijiyay ✓. Maqaar`))}" target="_blank" rel="noopener">💬 Xaqiiji WhatsApp</a><a href="${esc(waMsg(b.phone,`⏰ Xusuusin: ${b.name||""}, ballantaada ${b.service||""} waa ${pretty(b.date)} saacadda ${b.time} · ${b.doctorName||""}. Fadlan 10 daqiiqo ka hor imow. Maqaar`))}" target="_blank" rel="noopener">⏰ Xusuusi</a></div>`:""}
   ${!admin&&(b.status==="pending"||b.status==="confirmed")&&b.date>=today()?`<a class="calb" href="${esc(calUrl(b))}" target="_blank" rel="noopener">📅 Ku dar kalandarka</a>`:""}
   ${callBox(b,admin)}
   ${!admin?revBox(b):""}
-  ${(b.status==="pending"||b.status==="confirmed")&&b.date>=today()?`<div class="contact" style="flex-wrap:wrap">${admin&&!b.paid?`<button class="ghost" data-act="paid" data-id="${esc(b.id)}" style="color:var(--ok);border-color:#bfe3cb">Lacagta waa la helay</button>`:""}${admin&&b.status==="pending"?`<button class="ghost" data-act="st" data-s="confirmed" data-id="${esc(b.id)}" style="background:var(--b);border-color:var(--b);color:#fff">Xaqiiji</button>`:""}${admin&&b.status==="confirmed"?`<button class="ghost" data-act="st" data-s="done" data-id="${esc(b.id)}">Dhammaaday</button>`:""}<button class="ghost danger" data-act="st" data-s="cancelled" data-id="${esc(b.id)}" data-adm="${admin?1:""}">Jooji</button></div>`:""}</div>`}
+  ${(b.status==="pending"||b.status==="confirmed")&&b.date>=today()?`<div class="contact" style="flex-wrap:wrap">${admin&&!b.paid?`<button class="ghost" data-act="paid" data-id="${esc(b.id)}" style="color:var(--ok);border-color:#bfe3cb">Lacagta waa la helay</button>`:""}${admin&&b.status==="pending"?`<button class="ghost" data-act="st" data-s="confirmed" data-id="${esc(b.id)}" style="background:var(--b);border-color:var(--b);color:#fff">Xaqiiji</button>`:""}${admin&&b.status==="confirmed"?`<button class="ghost" data-act="st" data-s="done" data-id="${esc(b.id)}">Dhammaaday</button>`:""}${!admin?`<button class="ghost" data-act="resch" data-id="${esc(b.id)}">🔁 Beddel waqtiga</button>`:""}<button class="ghost danger" data-act="st" data-s="cancelled" data-id="${esc(b.id)}" data-adm="${admin?1:""}">Jooji</button></div>`:""}</div>`}
 function revBox(b){
   if(!b||b.status!=="done")return "";
   if(D.reviews.some(r=>r.id===b.id))return `<div class="mt" style="margin-top:8px">⭐ Waad ku mahadsan tahay qiimayntaada.</div>`;
@@ -1083,8 +1134,13 @@ function renderMine(sc){
   header("Ballamahayga");const t=today();
   const l=[...D.my].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   const up=l.filter(b=>b.date>=t&&(b.status==="pending"||b.status==="confirmed")),old=l.filter(b=>!up.includes(b)).reverse();
+  const rb=S.resch&&D.my.find(x=>x.id===S.resch.bid),rp=rb&&D.providers.find(x=>x.id===rb.doctorId);
+  const reschH=rb&&rp?`<div class="card rsc"><b class="ah">🔁 Beddel waqtiga · ${esc(rb.service)}</b><div class="mt">${esc(rp.name)} · hadda: ${pretty(rb.date)} ${esc(rb.time)}</div>
+   <div class="row" style="margin-top:10px">${days().map(d=>{const k=ymd(d);return `<button class="day" data-act="rday" data-v="${k}" aria-pressed="${S.resch.day===k}">${DAYN[d.getDay()].slice(0,3)}<b>${d.getDate()}</b>${MON[d.getMonth()]}</button>`}).join("")}</div>
+   <div class="wrap" id="rtimes" style="margin-top:8px">${rtimesHtml()}</div>
+   <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" style="margin:0;flex:1" data-act="rsave" ${S.resch.time?"":"disabled"}>${S.resch.time?`Xaqiiji · ${pretty(S.resch.day).split(",")[0]} ${S.resch.time}`:"Dooro saacad"}</button><button class="ghost" data-act="rcancel">Ka noqo</button></div></div>`:"";
   const meC=profile.reg?`<div class="me" style="margin:0 0 12px"><span class="mav">${esc(ini(profile.name||"?"))}</span><div><b>${esc(profile.name||"")}</b><small>📱 ${esc(profile.phone||"")} · ✓ Macmiil diiwaangashan</small></div></div>`:"";
-  sc.innerHTML=meC+(!l.length?`<div class="empty"><div class="ei">📅</div><b style="font:700 18px var(--h);color:var(--ink)!important">Weli ballan ma lihid</b><br>Ka raadi dhakhtar, spa ama xarun, kadib hal daqiiqo ku ballanso.<br><button class="gbtn" style="margin-top:14px" data-act="tofind">Raadi xarumaha ${ARR}</button></div>`:
+  sc.innerHTML=reschH+meC+(!l.length?`<div class="empty"><div class="ei">📅</div><b style="font:700 18px var(--h);color:var(--ink)!important">Weli ballan ma lihid</b><br>Ka raadi dhakhtar, spa ama xarun, kadib hal daqiiqo ku ballanso.<br><button class="gbtn" style="margin-top:14px" data-act="tofind">Raadi xarumaha ${ARR}</button></div>`:
    `<div class="mhero"><div><b>${up.length}</b><span>Ballamo soo socda</span></div><div><b>${l.filter(b=>b.paid).length}</b><span>La bixiyay</span></div><div><b>${l.filter(b=>b.status==="done").length}</b><span>Dhammaaday</span></div></div>`+
    (up.length?`<span class="lbl" style="margin-top:4px">Kuwa soo socda</span>${up.map(b=>bkCard(b,false)).join("")}`:"")+(old.length?`<span class="lbl">Kuwii hore</span>${old.map(b=>bkCard(b,false)).join("")}`:""));
   sc.innerHTML+=`<div style="margin-top:22px;display:flex;gap:8px"><button class="ghost danger" data-act="delmine">Tirtir xogtayda</button></div><p class="mt"><a href="privacy.html" target="_blank" rel="noopener" style="color:var(--b);font-weight:700">Qarsoodiga (Privacy)</a> · Xaalad degdeg ah? Wac isbitaalka kuugu dhow.</p>`;
@@ -1116,12 +1172,12 @@ function dashHtml(all,provs,isAdm){
   const t=new Date(),d0=new Date(t.getFullYear(),t.getMonth(),t.getDate()).getTime(),m0=new Date(t.getFullYear(),t.getMonth(),1).getTime(),td=today();
   const cr=b=>ms(b.createdAt)||dms(b.date),fee=b=>Number(b.fee)||0,sum=x=>x.reduce((a,b)=>a+fee(b),0),live=b=>b.status!=="cancelled";
   const newT=list.filter(b=>cr(b)>=d0),apT=list.filter(b=>b.date===td&&live(b)).sort((a,b)=>a.time.localeCompare(b.time));
-  const reqM=list.filter(b=>cr(b)>=m0),paidM=list.filter(b=>b.paid&&(ms(b.paidAt)||dms(b.date))>=m0);
+  const reqM=list.filter(b=>cr(b)>=m0),paidM=list.filter(b=>earnB(b)&&(ms(b.paidAt)||dms(b.date))>=m0);
   const tried=list.filter(b=>b.payTried&&!b.paid&&live(b)),owed=list.filter(b=>!b.paid&&fee(b)>0&&(b.status==="pending"||b.status==="confirmed"));
   const canc=reqM.filter(b=>b.status==="cancelled").length;
   const CU={};list.filter(b=>b.paid).forEach(b=>{const k=String(b.payFrom||b.phone||"").replace(/\D/g,"").slice(-9);if(!k)return;const c=CU[k]||(CU[k]={name:b.name,phone:b.payFrom||b.phone,n:0,t:0,last:0,first:Infinity});c.n++;c.t+=fee(b);const pt=ms(b.paidAt)||dms(b.date);if(pt>c.last){c.last=pt;c.name=b.name}if(pt<c.first)c.first=pt});
   const cust=Object.values(CU).sort((a,b)=>b.last-a.last),custNewM=cust.filter(c=>c.first>=m0).length;
-  const dd=[...Array(14)].map((_,i)=>{const s=d0-(13-i)*864e5;return {s,n:list.filter(b=>cr(b)>=s&&cr(b)<s+864e5).length,p:sum(list.filter(b=>b.paid&&(ms(b.paidAt)||dms(b.date))>=s&&(ms(b.paidAt)||dms(b.date))<s+864e5))}});
+  const dd=[...Array(14)].map((_,i)=>{const s=d0-(13-i)*864e5;return {s,n:list.filter(b=>cr(b)>=s&&cr(b)<s+864e5).length,p:sum(list.filter(b=>earnB(b)&&(ms(b.paidAt)||dms(b.date))>=s&&(ms(b.paidAt)||dms(b.date))<s+864e5))}});
   const mx=Math.max(1,...dd.map(x=>x.n));
   const kpi=(ic,v,l,c="")=>`<div class="kpi ${c}"><i>${ic}</i><b>${v}</b><span>${l}</span></div>`;
   const MN=["Janaayo","Febraayo","Maarso","Abriil","Maajo","Juun","Luulyo","Ogosto","Sebtembar","Oktoobar","Nofembar","Diseembar"][t.getMonth()];
@@ -1142,6 +1198,10 @@ function renderOwner(sc){
   const pend=D.ownProv.filter(p=>!p.active);
   sc.innerHTML=`<div class="mt" style="margin:0 0 8px">Ku soo dhawoow${D.user?`, ${esc(D.user.email)}`:""}</div>
    ${pend.length?`<div class="warn" style="margin-top:0"><span class="ic">⏳</span><span style="flex:1;font-weight:600">${pend.map(p=>esc(p.name)).join(", ")}: waxay sugaysaa ansixinta maamulka Maqaar. Marka la ansixiyo, macaamiishu way arki doonaan, ballamahana halkan ayaad ka arki doontaa.</span></div>`:""}
+   ${bellBtn()}${(()=>{const pays=D.ownPay||[],L=D.ownProv.map(p=>({p,...ledger(D.own,pays,p.id)})),T=L.reduce((a,x)=>({net:a.net+x.net,sent:a.sent+x.sent,bal:a.bal+x.bal}),{net:0,sent:0,bal:0});const r2=x=>Math.round(x*100)/100;
+     return `<div class="money"><div class="mh"><b>🏦 Lacagtaada</b><span>Kadib ${Math.round(COMMISSION*100)}% Maqaar</span></div><div class="m3"><div><small>La kasbaday</small><b>$${r2(T.net)}</b></div><div><small>La kuu diray</small><b>$${r2(T.sent)}</b></div><div class="hl"><small>Haraaga</small><b>$${r2(T.bal)}</b></div></div>
+     ${pays.length?`<details><summary>Lacagihii laguu soo diray (${pays.length})</summary>${[...pays].sort((a,b)=>ms(b.at)-ms(a.at)).map(x=>`<div class="lrow"><span style="flex:1"><b>$${esc(x.amount)}</b> · ${esc(x.method||"")}<br><span class="mt">${x.at?new Date(ms(x.at)).toLocaleDateString():""}${x.ref?` · ${esc(x.ref)}`:""}</span></span></div>`).join("")}</details>`:""}
+     <div class="mt" style="margin-top:8px">Lacagta bukaannadu bixiyaan waxay marka hore gashaa Maqaar. Maamulka Maqaar ayaa haraagaaga kuugu soo diraya EVC, Zaad ama bangi, halkanna waad ka arkaysaa.</div></div>`})()}
    <div class="row">${D.ownProv.map(p=>`<button class="chip" data-act="ownedit" data-id="${esc(p.id)}">✏️ ${esc(p.name)}</button>${seller(p)?"":`<button class="chip" data-act="sched" data-id="${esc(p.id)}">🗓️ Jadwalka${D.ownProv.length>1?" · "+esc(p.name.split(" ")[0]):""}</button>`}`).join("")}<button class="chip" data-act="selfreg">➕ Xarun kale</button></div>`+dashHtml(D.own,D.ownProv,false)+
    `<span class="lbl">Ballamaha soo socda (${up.length})</span>${up.length?up.map(b=>bkCard(b,true)).join(""):`<div class="empty">Ballan soo socda ma jiro.</div>`}`+acctFoot();
 }
@@ -1158,7 +1218,14 @@ function renderAdminMain(sc){
   ${pw.length?`<div class="mt" style="margin:-2px 0 6px">${pw.length} ballan · $${sum(pw)} · Hubi fariimaha EVC ee 615673106, kadib riix <b>Waa la helay</b>.</div>`+pw.map(prow).join(""):`<div class="empty" style="padding:18px">Lacag sugaysa ma jirto ✓</div>`}
   ${pd.length?`<details style="margin-top:6px"><summary class="mt" style="cursor:pointer;font-weight:700">Kuwa bixiyay (${pd.length})</summary>${pd.map(prow).join("")}</details>`:""}
 `;
-  sc.innerHTML=pendHtml+dashHtml(D.all,D.allProv,true)+pay+`
+  const PA=D.paidAll||[],POs=D.payouts||[],refW=PA.filter(b=>b.refundReq&&!b.refunded);
+  const refH=`<span class="lbl">💸 Lacag celinta la sugayo (${refW.length})</span>${refW.length?refW.map(b=>`<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px"><span><b>${esc(b.name)}</b> · $${esc(b.fee)}<br><span class="mt">📱 ${esc(b.payFrom||b.phone)} · ${esc(b.doctorName)} · ${pretty(b.date)} ${esc(b.time)}</span></span><button class="ghost" data-act="refunded" data-id="${esc(b.id)}" style="white-space:nowrap">✓ Waa la celiyay</button></div>`).join(""):`<div class="empty" style="padding:14px">Lacag celin la sugayo ma jirto ✓</div>`}`;
+  const LG=D.allProv.map(p=>({p,...ledger(PA,POs,p.id)})).filter(x=>x.gross>0||x.sent>0).sort((a,b)=>b.bal-a.bal);
+  const ledH=`<span class="lbl">🏦 Lacagta xarumaha</span><div class="mt" style="margin:-4px 0 6px">Wadar · Maqaar ${Math.round(COMMISSION*100)}% · xarunta · la diray · haraaga. Marka aad xarun lacag u dirto, riix <b>Bixi</b> si loo diiwaangeliyo.</div>${LG.length?LG.map(x=>`<div class="card led"><div class="lh"><b>${esc(x.p.name)}</b><span>${x.n} ballan</span></div><div class="lg"><div><small>Wadar</small><b>$${x.gross}</b></div><div><small>Maqaar</small><b>$${x.fee}</b></div><div><small>Xarunta</small><b>$${x.net}</b></div><div><small>La diray</small><b>$${x.sent}</b></div><div class="hl"><small>Haraaga</small><b>$${x.bal}</b></div></div>
+   <button class="ghost" style="width:100%;margin-top:8px" data-act="pofor" data-id="${esc(x.p.id)}">${S.poFor===x.p.id?"✕ Xir":"💸 Bixi / diiwaangeli lacag la diray"}</button>
+   ${S.poFor===x.p.id?`<div class="pof"><div class="g2"><div><label class="lbl" for="po_amt">Lacagta $</label><input class="in" id="po_amt" inputmode="decimal" value="${x.bal>0?x.bal:""}"></div><div><label class="lbl" for="po_m">Habka</label><select class="in" id="po_m">${["EVC Plus","Zaad","Sahal","eDahab","Bangi","Kaash"].map(m=>`<option>${m}</option>`).join("")}</select></div></div><label class="lbl" for="po_ref">Tixraac / lambarka xawaaladda</label><input class="in" id="po_ref" maxlength="60" placeholder="Tusaale: EVC 61xxxxxxx · TXN123"><button class="btn" style="margin-top:10px" data-act="posave" data-id="${esc(x.p.id)}">✓ Diiwaangeli</button></div>`:""}
+   ${POs.filter(z=>z.pid===x.p.id).length?`<details><summary class="mt" style="cursor:pointer;font-weight:700;margin-top:6px">Taariikhda (${POs.filter(z=>z.pid===x.p.id).length})</summary>${POs.filter(z=>z.pid===x.p.id).sort((a,b)=>ms(b.at)-ms(a.at)).map(z=>`<div class="lrow"><span style="flex:1">$${esc(z.amount)} · ${esc(z.method||"")}${z.ref?` · ${esc(z.ref)}`:""}<br><span class="mt">${z.at?new Date(ms(z.at)).toLocaleDateString():""}</span></span><button class="del" data-act="podel" data-id="${esc(z.id)}" aria-label="Tirtir">✕</button></div>`).join("")}</details>`:""}</div>`).join(""):`<div class="empty" style="padding:14px">Weli lacag xarun loo hayo ma jirto.</div>`}`;
+  sc.innerHTML=pendHtml+bellBtn()+dashHtml(D.all,D.allProv,true)+refH+ledH+pay+`
   <span class="lbl">🗓️ Ballamaha firfircoon (${l.length}) <small class="mt" style="font-weight:600">· ${n("pending")} sugaya · ${n("confirmed")} la xaqiijiyay</small></span>${l.length?l.map(b=>bkCard(b,true)).join(""):`<div class="empty">Ballan cusub ma jiro.</div>`}
   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px"><span class="lbl" style="margin:0">🏥 Xarumaha (${D.allProv.length})</span><span style="display:flex;gap:6px"><button class="ghost" style="flex:none" data-act="seed">Tusaalayaal</button>${D.allProv.some(p=>p.sample&&p.active)?`<button class="ghost danger" style="flex:none" data-act="hidesamp">Qari tusaalayaasha</button>`:""}<button class="ghost" style="flex:none" data-act="new">+ Ku dar</button></span></div>
   ${D.allProv.length?D.allProv.map(p=>`<button class="card" data-act="edit" data-id="${esc(p.id)}" style="display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer"><span class="av" style="--ag:${AG[p.kind]||""};width:42px;height:42px;border-radius:13px;font-size:14px;flex:none">${esc(ini(p.name))}</span><span style="flex:1"><b>${esc(p.name)}</b><br><span class="mt">${esc(kl(p.kind))} · ${esc(p.city)}${D.owners[p.id]?` · 👤 ${esc(D.owners[p.id])}`:""}</span></span><span style="color:${p.active?"var(--ok)":"var(--mut)"};font-weight:700;font-size:13px">${p.active?"Firfircoon":"Qarsoon"}</span></button>`).join(""):`<div class="empty">Weli xarun ma jirto.<br><button class="ghost" style="margin-top:10px" data-act="seed">Ku dar tusaalayaal (tijaabo)</button></div>`}`;
@@ -1213,7 +1280,8 @@ function renderEdit(sc){
    ${F.online&&!sel?sw("e_online",v.online,F.online,"Wicitaan fiidiyow ama cod ayaa ka dhex furmaya ballanta"):""}</div>
    <span class="lbl">Waxa xaruntaadu leedahay</span><div class="wrap">${amen.map(x=>`<button class="chip" data-act="ea" data-v="${esc(x)}" aria-pressed="${(v.amen||[]).includes(x)}">${(v.amen||[]).includes(x)?"✓ ":""}${esc(x)}</button>`).join("")}</div>
    <div class="addx"><input class="in" id="e_xa" maxlength="40" placeholder="Wax kale? Tusaale: Ilmo-xannaane, Qol salaad"><button data-act="xa">+ Ku dar</button></div>`)}
-  ${sec(sel?6:7,"Sawir & sharaxaad","Xarumaha sawirka leh ayaa ballamo badan hela",`<label class="lbl" for="e_photo">🖼️ Link sawir (https)</label><input class="in" id="e_photo" type="url" value="${esc(v.photo||"")}" placeholder="https://…/sawir.jpg"><div class="mt" style="margin-top:4px">Ka koobi link sawir Facebook, Instagram ama Google Drive.</div>
+  ${sec(sel?6:7,"Sawir & sharaxaad","Xarumaha sawirka leh ayaa ballamo badan hela",`<div class="phup"><span class="pv" style="${photoOk(v.photo)?`background-image:url(${v.photo})`:""}">${photoOk(v.photo)?"":"🖼️"}</span><div><label class="ghost upb" for="e_file">📷 Ka soo qaado taleefanka</label><input type="file" id="e_file" accept="image/*" hidden>${photoOk(v.photo)?`<button class="linkb" style="margin:6px 0 0" data-act="phdel">Ka saar sawirka</button>`:""}<div class="mt" style="margin-top:4px">Sawirka si toos ah ayaa loo yareynayaa.</div></div></div>
+   <details style="margin-top:8px"><summary class="mt" style="cursor:pointer">Ama ku dheji link (https)</summary><input class="in" id="e_photo" type="url" value="${/^https:/.test(v.photo||"")?esc(v.photo):""}" placeholder="https://…/sawir.jpg" style="margin-top:6px"></details>
    <label class="lbl" for="e_bio">Sharaxaad gaaban</label><textarea class="in" id="e_bio" maxlength="400" placeholder="${esc(F.bio)}">${esc(v.bio)}</textarea>`)}
   ${sec(sel?7:8,"🔥 Qiimo dhimis & dalab","Ikhtiyaari: wuxuu ka muuqanayaa \"Dalabyada\" ee bogga hore",`<div class="g2"><div><label class="lbl" for="e_disc">Dhimis %</label><select class="in" id="e_disc">${[0,5,10,15,20,25,30,40,50].map(x=>`<option value="${x}" ${Number(v.disc||0)===x?"selected":""}>${x?`-${x}%`:"Dalab ma jiro"}</option>`).join("")}</select></div><div><label class="lbl" for="e_dend">Dhammaad</label><input class="in" id="e_dend" type="date" min="${today()}" value="${esc(v.discEnd||"")}"></div></div>
    <label class="lbl" for="e_dnote">Magaca dalabka</label><input class="in" id="e_dnote" maxlength="40" value="${esc(v.discNote||"")}" placeholder="Tusaale: Dalabka Ciidda, Furitaanka cusub">`)}
@@ -1224,12 +1292,13 @@ function renderEdit(sc){
   ${S.msg&&S.msg.edit?`<div class="msg err">${esc(S.msg.t)}</div>`:""}
   <div class="fsave"><button class="btn dark" data-act="esave">${v.mode==="self"?"✓ Dir codsiga":"✓ Kaydi"}</button></div>
   ${v.id&&!own?`<button class="ghost danger" style="width:100%;margin-top:10px" data-act="edel">Tirtir</button>`:""}`;
+  const ef=$("e_file");if(ef)ef.onchange=async()=>{const fl=ef.files&&ef.files[0];if(!fl)return;try{const u=await shrinkImg(fl);grabEdit();S.edit.photo=u;const y=sc.scrollTop;render();sc.scrollTop=y;toast("Sawirka waa la geliyay ✓")}catch(e){toast("Sawirkan lama akhrin karo.")}};
   ["e_xs","e_xa"].forEach(id=>{const el=$(id);if(el)el.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();el.nextElementSibling.click()}}});
   const en=$("e_name");if(en)en.oninput=()=>{const n=sc.querySelector(".prev .nm");if(n&&n.firstChild)n.firstChild.textContent=en.value||"Magaca xaruntaada"};
 }
 function grabEdit(){
   const v=S.edit;if(!v||!$("e_name"))return;
-  v.name=$("e_name").value;v.address=$("e_addr").value;v.phone=$("e_ph").value;v.whatsapp=$("e_wa").value;v.years=Number($("e_yr").value)||0;v.bio=$("e_bio").value;if($("e_photo"))v.photo=$("e_photo").value.trim();if($("e_disc")){v.disc=Number($("e_disc").value)||0;v.discEnd=$("e_dend").value||"";v.discNote=$("e_dnote").value.trim().slice(0,40)}if($("e_edu"))v.edu=$("e_edu").value;if($("e_sup"))v.sup=$("e_sup").value;if($("e_lic"))v.lic=$("e_lic").value;if($("e_open")){v.open=$("e_open").value;v.close=$("e_close").value}if($("e_lang"))v.langs=$("e_lang").value;if($("e_own"))v.ownerEmail=$("e_own").value.trim().toLowerCase();
+  v.name=$("e_name").value;v.address=$("e_addr").value;v.phone=$("e_ph").value;v.whatsapp=$("e_wa").value;v.years=Number($("e_yr").value)||0;v.bio=$("e_bio").value;if($("e_photo")&&($("e_photo").value.trim()||/^https:/.test(v.photo||"")))v.photo=$("e_photo").value.trim();if($("e_disc")){v.disc=Number($("e_disc").value)||0;v.discEnd=$("e_dend").value||"";v.discNote=$("e_dnote").value.trim().slice(0,40)}if($("e_edu"))v.edu=$("e_edu").value;if($("e_sup"))v.sup=$("e_sup").value;if($("e_lic"))v.lic=$("e_lic").value;if($("e_open")){v.open=$("e_open").value;v.close=$("e_close").value}if($("e_lang"))v.langs=$("e_lang").value;if($("e_own"))v.ownerEmail=$("e_own").value.trim().toLowerCase();
   if($("e_cap"))v.capacity=Math.min(20,Math.max(1,Number($("e_cap").value)||1));
   if($("e_ver"))v.verified=$("e_ver").checked;v.homeService=!!($("e_home")&&$("e_home").checked);v.online=!!($("e_online")&&$("e_online").checked);if($("e_act"))v.active=$("e_act").checked;
   document.querySelectorAll("[data-sv]").forEach(el=>{const s=v.services[+el.dataset.sv];if(s)s[el.dataset.k]=el.value});
@@ -1238,7 +1307,7 @@ function grabForm(){const nm=$("nm"),ph=$("ph");if(ph&&profile.reg&&ph.value.rep
 
 // ---------- Ficillada ----------
 document.addEventListener("click",async e=>{
-  const tb=e.target.closest("[data-tab]");if(tb){grabForm();S.tab=tb.dataset.tab;S.biz=false;S.sched=null;S.prov=null;S.art=null;S.msg=null;S.edit=null;vt(()=>{render();$("scr").scrollTop=0});return}
+  const tb=e.target.closest("[data-tab]");if(tb){grabForm();S.tab=tb.dataset.tab;S.biz=false;S.sched=null;S.resch=null;S.prov=null;S.art=null;S.msg=null;S.edit=null;vt(()=>{render();$("scr").scrollTop=0});return}
   const f=e.target.closest("[data-f]");if(f){S[f.dataset.f]=S[f.dataset.f]===f.dataset.v?"":f.dataset.v;if(f.dataset.f==="kind")S.q="";render();if(f.classList.contains("ccard")&&S.kind)setTimeout(()=>{const l=$("list");l&&l.scrollIntoView({behavior:"smooth",block:"start"})},50);return}
   const a=e.target.closest("[data-act]");if(!a)return;const act=a.dataset.act,sc=$("scr"),v=a.dataset.v;
   if(act==="open"){const p=D.providers.find(x=>x.id===a.dataset.id);if(!p)return;S.prov=p;S.svc=0;S.time=null;S.msg=null;S.reason="";S.payMode=PAY_ONLINE?"now":"later";S.payNet="";S.payRef="";S.mode="Xarunta";S.day=today();api.watchSlots(p.id,S.day);vt(()=>{render();sc.scrollTop=0})}
@@ -1280,8 +1349,9 @@ document.addEventListener("click",async e=>{
   else if(act==="paynow"){const b=D.my.find(x=>x.id===a.dataset.id);if(!b)return;const r=await payNow(b.id,b.fee,b.payFrom||profile.phone||"");toast(r&&r.ok?"Lacagta waa la helay ✓":((r&&r.msg)||"Lacagta lama bixin."));render()}
   else if(act==="book")await book(a);
   else if(act==="st"){const b=findB(a.dataset.id);if(!b)return;
-    if(a.dataset.s==="cancelled"&&!confirm("Ma hubtaa in aad joojinayso ballantan?"))return;
-    try{await (a.dataset.s==="cancelled"&&S.tab!=="admin"?api.cancel(b):api.setStatus(b,a.dataset.s));toast(a.dataset.s==="confirmed"?"Ballanta waa la xaqiijiyay":a.dataset.s==="done"?"Waa la calaamadiyay":"Ballanta waa la joojiyay")}catch(err){toast("Lama beddeli karo hadda. Isku day mar kale.")}}
+    const mineC=a.dataset.s==="cancelled"&&S.tab!=="admin";
+    if(a.dataset.s==="cancelled"&&!confirm(!b.paid?"Ma hubtaa in aad joojinayso ballantan?":mineC?(refundable(b)?`Ballanta waa la joojinayaa, lacagtaada $${b.fee} waa laguu celin doonaa (24–48 saacadood). Ma hubtaa?`:`Ballantu waxay dhacaysaa wax ka yar ${REFUND_H} saacadood. Haddii aad joojiso, lacag celin ma jirto. Ma hubtaa?`):`Bukaanku wuu bixiyay $${b.fee}. Haddii aad joojiso, lacag celin ayaa la diiwaangelinayaa. Ma hubtaa?`))return;
+    try{await (mineC?api.cancel(b,refundable(b)):api.setStatus(b,a.dataset.s));toast(a.dataset.s==="confirmed"?"Ballanta waa la xaqiijiyay":a.dataset.s==="done"?"Waa la calaamadiyay":"Ballanta waa la joojiyay")}catch(err){toast("Lama beddeli karo hadda. Isku day mar kale.")}}
   else if(act==="delacct"){if(!confirm("Akoonkaaga si buuxda ayaa loo tirtirayaa, lagamana soo celin karo. Ma hubtaa?"))return;
     try{await api.deleteAccount();toast("Akoonkaaga waa la tirtiray");S.tab="find";render()}catch(err){toast(err&&String(err.code||"").includes("recent-login")?"Amni ahaan: ka bax, dib u gal, kadibna mar kale isku day.":"Lama tirtiri karo hadda. Isku day mar kale.")}}
   else if(act==="hidesamp"){if(!confirm("Dhammaan xarumaha tusaalaha ah waa la qarinayaa (ma tirtirmayaan). Ma hubtaa?"))return;try{const n=await api.hideSamples();toast(`${n} tusaale ayaa la qariyay ✓`)}catch(e){toast("Lama qarin karo hadda.")}}
@@ -1294,7 +1364,18 @@ document.addEventListener("click",async e=>{
     if(act==="srange"){const f=$("s_from").value,t=$("s_to").value||f;S.sfrom=f;S.sto=t;if(!f)return toast("Dooro taariikhda laga bilaabayo.");if(t<f)return toast("Taariikhda dambe waa in ay ka dambaysaa tan hore.");let d=new Date(f+"T12:00"),n=0;while(ymd(d)<=t&&n<120){const k=ymd(d);if(!sd.off.includes(k))sd.off.push(k);sd.off=sd.off.filter(x=>!x.startsWith(k+" "));d.setDate(d.getDate()+1);n++}toast(`${n} maalmood ayaa la xiray. Riix Kaydi.`)}
     render();sc.scrollTop=y}
   else if(act==="ssave"){const p=schedProv();if(!p)return;const sd=S.sd,off=[...new Set(sd.off)].filter(x=>x.slice(0,10)>=today()).sort().slice(0,400);const {id,legacyKind,...d}=p;
-    try{await api.saveProv({...d,id,off,offDays:[...new Set(sd.offDays)].sort()});toast("Jadwalka waa la kaydiyay ✓");S.sched=null;render();sc.scrollTop=0}catch(e){toast("Lama kaydin. Isku day mar kale.")}}
+    try{await api.saveProv({...d,id,off,offDays:[...new Set(sd.offDays)].sort()});[D.ownProv,D.allProv,D.providers].forEach(L=>(L||[]).forEach(x=>{if(x.id===id){x.off=off;x.offDays=[...new Set(sd.offDays)].sort()}}));toast("Jadwalka waa la kaydiyay ✓");S.sched=null;render();sc.scrollTop=0}catch(e){toast("Lama kaydin. Isku day mar kale.")}}
+  else if(act==="resch"){const b=findB(a.dataset.id);if(!b)return;const p=D.providers.find(x=>x.id===b.doctorId);if(!p)return toast("Xaruntan hadda lama heli karo.");S.resch={bid:b.id,day:b.date>=today()?b.date:today(),time:null};D.counts={};api.watchSlots(p.id,S.resch.day);render();sc.scrollTop=0}
+  else if(act==="rday"){S.resch.day=v;S.resch.time=null;D.counts={};const b=D.my.find(x=>x.id===S.resch.bid);api.watchSlots(b.doctorId,v);render();sc.scrollTop=0}
+  else if(act==="rtime"){S.resch.time=v;render();sc.scrollTop=0}
+  else if(act==="rcancel"){S.resch=null;render()}
+  else if(act==="rsave"){const rs=S.resch,b=D.my.find(x=>x.id===rs.bid);if(!b||!rs.time)return;a.disabled=true;try{await api.reschedule(b,rs.day,rs.time);S.resch=null;toast(`Waqtiga waa la beddelay ✓ ${pretty(rs.day)} ${rs.time}`);render()}catch(e){a.disabled=false;toast(e&&e.message==="TAKEN"?"Saacaddaas way buuxsantay, dooro mid kale.":"Lama beddelin. Isku day mar kale.")}}
+  else if(act==="refunded"){const b=(D.paidAll||[]).find(x=>x.id===a.dataset.id)||findB(a.dataset.id);if(!b)return;const ref=prompt(`Lacag celin $${b.fee} → ${b.payFrom||b.phone}\nGeli lambarka xawaaladda (ikhtiyaari):`,"");if(ref===null)return;try{await api.markRefunded(b,ref);toast("Waa la calaamadiyay ✓")}catch(e){toast("Lama keydin.")}}
+  else if(act==="pofor"){S.poFor=S.poFor===a.dataset.id?null:a.dataset.id;render()}
+  else if(act==="posave"){const pid=a.dataset.id,amt=Math.round(Number($("po_amt").value)*100)/100,m=$("po_m").value,ref=$("po_ref").value.trim().slice(0,60);if(!(amt>0))return toast("Geli lacag sax ah.");try{await api.addPayout({pid,amount:amt,method:m,ref});S.poFor=null;toast(`$${amt} waa la diiwaangeliyay ✓`)}catch(e){toast("Lama keydin. Hubi xeerarka.")}}
+  else if(act==="podel"){if(!confirm("Tirtir diiwaankan lacag-bixinta?"))return;try{await api.delPayout(a.dataset.id)}catch(e){toast("Lama tirtirin.")}}
+  else if(act==="bell"){try{const r=await Notification.requestPermission();toast(r==="granted"?"🔔 Ogeysiisyada waa la daaray ✓":"Ogeysiisyada waa la diiday. Ka daar settings-ka browser-ka.");beep();render()}catch(e){}}
+  else if(act==="phdel"){grabEdit();S.edit.photo="";const y=sc.scrollTop;render();sc.scrollTop=y}
   else if(act==="editme"){S.editMe=true;render();const n=$("nm");n&&n.scrollIntoView({behavior:"smooth",block:"center"})}
   else if(act==="altpay"){grabForm();S.altPay=!S.altPay;if(!S.altPay)S.payFrom="";render();const pb=$("payblock");pb&&pb.scrollIntoView({behavior:"smooth",block:"center"})}
   else if(act==="delmine"){if(!confirm("Dhammaan ballamahaaga iyo xogtaada waa la tirtirayaa. Ma hubtaa?"))return;try{await api.deleteMine();profile={};ls.set("maqaar_pf",{});toast("Xogtaada waa la tirtiray");render()}catch(err){toast("Lama tirtiri karo hadda.")}}
@@ -1352,7 +1433,8 @@ async function book(btn){
     let payTxt="";
     if(pay){const r=await payNow(bid,Number(s.price)||0,pf);if(r&&r.ok){const wasReg=!!profile.reg;profile.reg={phone:ph,at:Date.now()};ls.set("maqaar_pf",profile);S.editMe=false;if(!wasReg)setTimeout(()=>toast("✓ Waa lagu diiwaangeliyay. Mar dambe magac iyo lambar lagaa ma weydiinayo."),1600)}payTxt=r&&r.ok?" Lacagta waa la helay ✓.":` Lacagta lama bixin: ${(r&&r.msg)||"isku day mar kale"} Ka bixi "Ballamahayga".`}
     if(!pay&&!PAY_ONLINE&&Number(s.price)>0)payTxt=` Hadda bixi $${Number(s.price)} adigoo riixaya badhanka hoose.`;
-    S.msg={bid,amt:pay?0:Number(s.price)||0,err:pay&&!/✓/.test(payTxt),t:`Ballanta waa la diray: ${s.name}, ${pretty(S.day)} saacadda ${S.time}.${payTxt} ${p.name} ayaa kugala soo xiriiri doona ${ph}.`};S.time=null;S.reason="";
+    const paidOk=/✓/.test(payTxt);
+    S.msg={bid,wa:waMsg(p.whatsapp||p.phone,`Salaan ${p.name}, waxaan Maqaar ka ballansaday: ${s.name}, ${pretty(S.day)} saacadda ${S.time}. Magaca: ${nm}, Tel: ${ph}.${paidOk?` Lacagta $${s.price} waa la bixiyay ✓.`:""}`),amt:pay?0:Number(s.price)||0,err:pay&&!paidOk,t:`Ballanta waa la diray: ${s.name}, ${pretty(S.day)} saacadda ${S.time}.${payTxt} ${p.name} ayaa kugala soo xiriiri doona ${ph}.`};S.time=null;S.reason="";
     render();toast("Ballanta waa la diray ✓");const m=$("msg");m&&m.scrollIntoView({behavior:"smooth",block:"center"});
   }catch(err){fail(err&&err.message==="TAKEN"?"Saacaddan way buuxsantay. Fadlan dooro saacad kale.":"Ballanta lama dirin. Internetka hubi oo isku day mar kale.")}
 }
@@ -1365,7 +1447,7 @@ async function saveEdit(){
   if(!svcs.length)return err(sel?"Ku dar ugu yaraan hal alaab.":"Ku dar ugu yaraan hal adeeg oo leh qiimo.");
   if(sel&&!v.phone.trim()&&!v.whatsapp.trim())return err("Dukaan ama shirkad waa in ay leedahay telefoon ama WhatsApp.");
   const data={...(v.id?{id:v.id}:{}),kind:v.kind,kinds:KS(v),...(v.mode==="owner"||v.mode==="self"?{}:{verified:!!v.verified}),category:"skin",name:v.name.trim(),city:v.city,address:v.address.trim(),phone:v.phone.trim(),whatsapp:v.whatsapp.trim(),gender:v.gender,specs:v.specs,years:Number(v.years)||0,
-    capacity:sel?1:Math.max(1,Number(v.capacity)||1),homeService:!!FM(v).home&&!!v.homeService,photo:photoOk(v.photo)?String(v.photo).slice(0,500):"",bookable:!sel,online:!!FM(v).online&&!sel&&!!v.online,open:sel?"":(v.open||"09:00"),close:sel?"":(v.close||"21:00"),fri:["after","open","closed"].includes(v.fri)?v.fri:"after",amen:(v.amen||[]).slice(0,12).map(x=>String(x).slice(0,40)),sup:String(v.sup||"").trim().slice(0,80),lic:String(v.lic||"").trim().slice(0,60),bio:v.bio.trim(),...(v.ownerUid?{ownerUid:v.ownerUid}:{}),...(v.sample?{sample:true}:{}),pending:v.mode==="self"?true:v.mode==="owner"?!!v.pending:(v.active?false:!!v.pending),disc:Math.min(90,Math.max(0,Number(v.disc)||0)),discEnd:/^\d{4}-\d{2}-\d{2}$/.test(v.discEnd||"")?v.discEnd:"",discNote:String(v.discNote||"").trim().slice(0,40),edu:String(v.edu||"").trim().slice(0,120),langs:String(v.langs||"").trim().slice(0,80),active:!!v.active,services:svcs,fee:Math.min(...svcs.map(s=>s.price))};
+    capacity:sel?1:Math.max(1,Number(v.capacity)||1),homeService:!!FM(v).home&&!!v.homeService,photo:photoOk(v.photo)?String(v.photo):"",bookable:!sel,online:!!FM(v).online&&!sel&&!!v.online,open:sel?"":(v.open||"09:00"),close:sel?"":(v.close||"21:00"),fri:["after","open","closed"].includes(v.fri)?v.fri:"after",amen:(v.amen||[]).slice(0,12).map(x=>String(x).slice(0,40)),sup:String(v.sup||"").trim().slice(0,80),lic:String(v.lic||"").trim().slice(0,60),bio:v.bio.trim(),...(v.ownerUid?{ownerUid:v.ownerUid}:{}),...(v.sample?{sample:true}:{}),pending:v.mode==="self"?true:v.mode==="owner"?!!v.pending:(v.active?false:!!v.pending),disc:Math.min(90,Math.max(0,Number(v.disc)||0)),discEnd:/^\d{4}-\d{2}-\d{2}$/.test(v.discEnd||"")?v.discEnd:"",discNote:String(v.discNote||"").trim().slice(0,40),edu:String(v.edu||"").trim().slice(0,120),langs:String(v.langs||"").trim().slice(0,80),active:!!v.active,services:svcs,fee:Math.min(...svcs.map(s=>s.price))};
   if(!sel&&(v.open||"09:00")>=(v.close||"21:00"))return err("Saacadda xirmidda waa in ay ka dambaysaa furitaanka.");
   if(!v.phone.trim()&&!v.whatsapp.trim())return err("Geli telefoon ama WhatsApp si macaamiishu kuula soo xiriiraan.");
   if(v.ownerEmail&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.ownerEmail))return err("Email-ka milkiilaha sax ma aha.");
