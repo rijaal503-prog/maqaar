@@ -454,6 +454,7 @@ textarea.in{min-height:90px}
 .rc[aria-pressed=true] b{color:var(--b)}
 .rc:active .ri{transform:scale(.94)}
 @media(min-width:900px){.sh{margin:0;border-radius:28px;padding:34px 40px}.sh h1{font-size:38px}.sh .sbox{max-width:640px}.rcs{grid-template-columns:repeat(6,minmax(0,1fr));max-width:860px;margin:26px auto 0}.rc .ri{width:110px;height:110px}.rc{font-size:14px}}
+.paym{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.paym span{background:#fff;border:1.5px solid #f0dcc0;border-radius:10px;padding:4px 10px;font-weight:700;font-size:12.5px;color:#6b4a12}
 </style>
 </head>
 <body>
@@ -492,7 +493,7 @@ const FB_VER = "10.12.2";
 // Geli link-ga server-kaaga Cloudflare Worker marka WaafiPay diyaar noqdo, tusaale:
 // const PAY_SERVER = "https://maqaar-pay.MAGACAAGA.workers.dev";
 // Inta uu madhan yahay, macmiilku wuxuu ku bixiyaa xarunta.
-const PAY_SERVER = "";
+const PAY_SERVER = "https://maqaar-pay.rijaal503.workers.dev";
 const PAY_ONLINE = !!PAY_SERVER;
 // Lacag-bixin toos ah oo USSD ah (API la'aan): taleefanka macmiilka ayaa furaya *712*lambar*lacag#
 const EVC_TO = "615673106";
@@ -797,7 +798,7 @@ function renderProv(sc){
   ${payHtml(p)}
   ${S.msg?`<div class="msg ${S.msg.err?"err":""}" id="msg">${esc(S.msg.t)}${!S.msg.err&&S.msg.amt?payBtn(S.msg.amt,S.msg.bid):""}${S.msg.err?"":`<br><b style="color:var(--b);cursor:pointer" data-act="gomine">Eeg ballamahayga →</b>`}</div>`:""}
   <button class="btn" id="bookbtn" data-act="book"></button>
-  ${PAY_ONLINE?`<div class="mt" style="text-align:center;margin-top:8px">Lacag-bixin ammaan ah: EVC Plus, Zaad, Sahal.</div>`:""}`}`;
+  ${PAY_ONLINE?`<div class="mt" style="text-align:center;margin-top:8px">Lacag-bixin ammaan ah · Sifalo Pay: EVC Plus, Zaad, Sahal, eDahab.</div>`:""}`}`;
   const b=$("bookbtn");if(b)setBookBtn(b);
 }
 function payHtml(p){
@@ -805,21 +806,21 @@ function payHtml(p){
   const s=(p.services||[])[S.svc],amt=s?Number(s.price)||0:0;
   if(!PAY_ONLINE){S.payMode="ussd";if(!(amt>0))return "";
     return `<div class="pay" id="payblock"><h3>Lacag-bixinta · $${amt}</h3><p class="mt" style="margin:6px 0 0">Marka aad riixdo <b style="color:var(--ink)">Ballanso</b>, waxaa soo baxaya badhanka <b style="color:var(--ink)">Bixi EVC Plus</b>. Riix, kadib taleefankaaga ayaa ku weydiinaya PIN-ka. Geli si aad u bixiso.</p></div>`}
-  S.payMode="now";
-  return `<div class="pay" id="payblock"><h3>Lacag-bixinta</h3>
-   <label class="lbl" for="pf" style="margin-top:8px">Lambarka lacagta laga jarayo (EVC Plus, Zaad, Sahal)</label>
-   <input class="in" id="pf" type="tel" inputmode="tel" placeholder="61xxxxxxx / 63xxxxxxx / 90xxxxxxx" value="${esc(S.payFrom||profile.phone||"")}">
-   <p class="mt" style="margin:8px 0 0">Marka aad riixdo <b style="color:var(--ink)">Ballanso</b>, taleefankaaga waxaa ku soo boodaya codsi lacag oo ah <b style="color:var(--ink)">$${amt}</b>. Geli PIN-kaaga si aad u bixiso.</p></div>`;
+  S.payMode="now";if(!(amt>0))return "";
+  return `<div class="pay" id="payblock"><h3>💳 Lacag-bixinta · $${amt}</h3>
+   <div class="paym"><span>EVC Plus</span><span>Zaad</span><span>Sahal</span><span>eDahab</span><span>Kaadh</span></div>
+   <p class="mt" style="margin:8px 0 0">Marka aad riixdo <b style="color:var(--ink)">Ballanso</b>, waxaa laguu gudbinayaa bogga ammaan ah ee <b style="color:var(--ink)">Sifalo Pay</b>. Dooro adeeggaaga, geli lambarkaaga iyo PIN-kaaga, kadibna si toos ah ayaa laguugu soo celinayaa Maqaar.</p></div>`;
 }
 async function payNow(bid,amt){
-  const w=$("wait");$("waittx").textContent=`Waxaa kuu soo baxaya codsi lacag oo ah $${amt}. Geli PIN-kaaga si aad u bixiso. Ha xirin bogga.`;w.hidden=false;
+  const w=$("wait");$("waittx").textContent=`Waxaa laguu gudbinayaa Sifalo Pay si aad u bixiso $${amt}…`;w.hidden=false;
   try{
-    if(!configured){await new Promise(r=>setTimeout(r,2200));await api.setPaid({id:bid});return {ok:true,msg:"Lacagta waa la helay ✓ (tusaale)"}}
-    const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),130000);
-    const r=await fetch(PAY_SERVER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({bookingId:bid}),signal:ctl.signal});
-    clearTimeout(tm);return await r.json();
-  }catch(e){return {ok:false,msg:"Xiriirka server-ka lacagta waa go'ay. Ka eeg Ballamahayga."}}
-  finally{w.hidden=true}
+    if(!configured){await new Promise(r=>setTimeout(r,1500));await api.setPaid({id:bid});w.hidden=true;return {ok:true,msg:"Lacagta waa la helay ✓ (tusaale)"}}
+    const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),30000);
+    const r=await fetch(PAY_SERVER.replace(/\/$/,"")+"/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({bookingId:bid}),signal:ctl.signal});
+    clearTimeout(tm);const j=await r.json();
+    if(j&&j.ok&&j.url){location.href=j.url;return {ok:true,redirect:true}}
+    w.hidden=true;return j&&j.ok?{ok:true,msg:j.msg||"Lacagta waa la bixiyay ✓"}:{ok:false,msg:(j&&j.msg)||"Sifalo lama gaari karo."};
+  }catch(e){w.hidden=true;return {ok:false,msg:"Xiriirka server-ka lacagta waa go'ay. Ka bixi Ballamahayga."}}
 }
 function renderLearn(sc){
   const a=ART.find(x=>x[0]===S.art);
@@ -830,8 +831,8 @@ function renderLearn(sc){
 }
 function bkCard(b,admin){const[,mm,dd]=String(b.date).split("-").map(Number);return `<div class="card bkc st-${esc(b.status)}"><div class="bkt"><div class="dt"><b>${dd||""}</b><span>${MON[(mm||1)-1]}</span></div><div style="flex:1;min-width:0"><div class="bkn">${esc(b.service)}</div><div class="mt">${pretty(b.date).split(",")[0]} · ${esc(b.time)} · ${esc(b.mode)}</div><div class="mt">${esc(b.doctorName)}${b.skinType?` · Maqaar: ${esc(b.skinType)}`:""}</div></div><div style="text-align:right">${badge(b.status)}${b.fee!==undefined?`<div class="bkf">$${esc(b.fee)}</div>`:""}</div></div>${b.address?`<div class="mt">Cinwaan: ${esc(b.address)}</div>`:""}
   ${b.payMode&&(PAY_ONLINE||b.paid||b.payMode==="ussd")?`<div class="mt">Lacag: ${b.paid?'<span class="paid">waa la bixiyay ✓</span>'+(b.payRef?` · ${esc(b.payRef)}`:""):b.payMode==="auto"?`lama bixin${b.payFrom?` (${esc(b.payFrom)})`:""}`:b.payMode==="ussd"?(admin?"lama xaqiijin (EVC) — hubi taleefanka 615673106":"wali lama xaqiijin"):"lama bixin"}</div>`:""}
-  ${!admin&&b.payMode==="ussd"&&!b.paid&&(b.status==="pending"||b.status==="confirmed")?payBtn(Number(b.fee)||0,b.id):""}
-  ${!admin&&b.payMode==="auto"&&!b.paid&&(b.status==="pending"||b.status==="confirmed")&&PAY_ONLINE?`<button class="btn" style="margin-top:10px;min-height:44px;padding:10px" data-act="paynow" data-id="${esc(b.id)}">Bixi hadda · $${esc(b.fee)}</button>`:""}
+  ${!admin&&!PAY_ONLINE&&b.payMode==="ussd"&&!b.paid&&(b.status==="pending"||b.status==="confirmed")?payBtn(Number(b.fee)||0,b.id):""}
+  ${!admin&&(b.payMode==="auto"||b.payMode==="ussd")&&Number(b.fee)>0&&!b.paid&&(b.status==="pending"||b.status==="confirmed")&&PAY_ONLINE?`<button class="btn" style="margin-top:10px;min-height:44px;padding:10px" data-act="paynow" data-id="${esc(b.id)}">Bixi hadda · $${esc(b.fee)}</button>`:""}
   ${admin?`<div class="mt">${esc(b.name)} · <a href="tel:${esc(b.phone)}" style="color:var(--b);font-weight:700">${esc(b.phone)}</a></div>${b.reason?`<div class="mt">“${esc(b.reason)}”</div>`:""}`:""}
   ${(b.status==="pending"||b.status==="confirmed")&&b.date>=today()?`<div class="contact" style="flex-wrap:wrap">${admin&&!b.paid?`<button class="ghost" data-act="paid" data-id="${esc(b.id)}" style="color:var(--ok);border-color:#bfe3cb">Lacagta waa la helay</button>`:""}${admin&&b.status==="pending"?`<button class="ghost" data-act="st" data-s="confirmed" data-id="${esc(b.id)}" style="background:var(--b);border-color:var(--b);color:#fff">Xaqiiji</button>`:""}${admin&&b.status==="confirmed"?`<button class="ghost" data-act="st" data-s="done" data-id="${esc(b.id)}">Dhammaaday</button>`:""}<button class="ghost danger" data-act="st" data-s="cancelled" data-id="${esc(b.id)}" data-adm="${admin?1:""}">Jooji</button></div>`:""}</div>`}
 function renderMine(sc){
@@ -962,7 +963,7 @@ document.addEventListener("click",async e=>{
   else if(act==="paid"){const b=findB(a.dataset.id);if(!b)return;try{await api.setPaid(b);toast("Lacagta waa la calaamadiyay ✓")}catch(err){toast("Lama beddeli karo hadda.")}}
   else if(act==="paytry"){api.payTry(a.dataset.id);return}
   else if(act==="copyussd"){if(a.dataset.id)api.payTry(a.dataset.id);const c=ussd(a.dataset.amt);try{await navigator.clipboard.writeText(c);toast("Code-ka waa la koobiyay ✓")}catch(e){prompt("Koobi code-kan:",c)}}
-  else if(act==="paynow"){const b=D.my.find(x=>x.id===a.dataset.id);if(!b)return;const r=await payNow(b.id,b.fee);toast(r&&r.ok?"Lacagta waa la helay ✓":((r&&r.msg)||"Lacagta lama bixin."));render()}
+  else if(act==="paynow"){const b=D.my.find(x=>x.id===a.dataset.id);if(!b)return;const r=await payNow(b.id,b.fee);if(r&&r.redirect)return;toast(r&&r.ok?"Lacagta waa la helay ✓":((r&&r.msg)||"Lacagta lama bixin."));render()}
   else if(act==="book")await book(a);
   else if(act==="st"){const b=findB(a.dataset.id);if(!b)return;
     if(a.dataset.s==="cancelled"&&!confirm("Ma hubtaa in aad joojinayso ballantan?"))return;
@@ -1000,9 +1001,8 @@ async function book(btn){
   if(!/^\+?\d{7,15}$/.test(ph))return fail("Fadlan geli lambar telefoon sax ah (tusaale 615123456).");
   if(S.mode==="Guriga"&&ad.length<5)return fail("Fadlan geli cinwaanka guriga si laguugu yimaado.");
   if(!S.time||past(S.day,S.time))return fail("Saacaddan way dhaaftay. Dooro mid kale.");
-  const pay=PAY_ONLINE&&S.payMode==="now",pf=(S.payFrom||profile.phone||"").replace(/\s/g,"");
-  if(pay&&!/^\+?\d{8,15}$/.test(pf))return fail("Geli lambarka lacagta laga jarayo (tusaale 615123456).");
   const s=(p.services||[])[S.svc]||{name:"",price:0,mins:0};
+  const pay=PAY_ONLINE&&Number(s.price)>0,pf="";
   ls.set("maqaar_pf",profile);btn.disabled=true;btn.textContent="Waa la dirayaa…";
   try{
     const bid=await api.book({doctorId:p.id,doctorName:p.name,city:p.city,kind:p.kind||"",category:"skin",service:s.name,serviceMins:Number(s.mins)||0,fee:Number(s.price)||0,
@@ -1010,8 +1010,8 @@ async function book(btn){
       name:nm.slice(0,99),phone:ph,reason:(S.reason||"").trim().slice(0,300),status:"pending",
       payMode:pay?"auto":(Number(s.price)>0?"ussd":"later"),payFrom:pay?pf:"",paid:false});
     let payTxt="";
-    if(pay){const r=await payNow(bid,Number(s.price)||0);payTxt=r&&r.ok?" Lacagta waa la helay ✓.":` Lacagta lama bixin: ${(r&&r.msg)||"isku day mar kale"} Ka bixi "Ballamahayga".`}
-    if(!pay&&Number(s.price)>0)payTxt=` Hadda bixi $${Number(s.price)} adigoo riixaya badhanka hoose.`;
+    if(pay){const r=await payNow(bid,Number(s.price)||0);if(r&&r.redirect)return;payTxt=r&&r.ok?" Lacagta waa la helay ✓.":` Lacagta lama bixin: ${(r&&r.msg)||"isku day mar kale"} Ka bixi "Ballamahayga".`}
+    if(!pay&&!PAY_ONLINE&&Number(s.price)>0)payTxt=` Hadda bixi $${Number(s.price)} adigoo riixaya badhanka hoose.`;
     S.msg={bid,amt:pay?0:Number(s.price)||0,err:pay&&!/✓/.test(payTxt),t:`Ballanta waa la diray: ${s.name}, ${pretty(S.day)} saacadda ${S.time}.${payTxt} ${p.name} ayaa kugala soo xiriiri doona ${ph}.`};S.time=null;S.reason="";
     render();toast("Ballanta waa la diray ✓");const m=$("msg");m&&m.scrollIntoView({behavior:"smooth",block:"center"});
   }catch(err){fail(err&&err.message==="TAKEN"?"Saacaddan way buuxsantay. Fadlan dooro saacad kale.":"Ballanta lama dirin. Internetka hubi oo isku day mar kale.")}
@@ -1035,6 +1035,9 @@ render();
 (async()=>{
   try{api=configured?await firebaseApi():demoApi()}catch(e){console.error(e);api=demoApi();toast("Firebase lama gaari karo. Nooca tusaalaha ayaa furan.")}
   api.start();
+  {const qp=new URLSearchParams(location.search),pd=qp.get("paid"),pfl=qp.get("payfail");
+   if(pd||pfl){history.replaceState(null,"",location.pathname);S.tab="mine";
+    setTimeout(()=>{toast(pd?"Lacagta waa la helay ✓ Ballantaada waa la xaqiijin doonaa.":"Lacagta lama dhammaystirin. Ka isku day Ballamahayga → Bixi hadda.");render()},1600)}}
 })();
 setTimeout(()=>$("splash").classList.add("out"),1300);
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
