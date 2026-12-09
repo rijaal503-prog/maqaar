@@ -1272,10 +1272,10 @@ function payHtml(p){
    <div class="paym"><span>EVC Plus</span><span>Zaad</span><span>Sahal</span><span>eDahab</span></div>
    ${S.altPay?`<label class="lbl" for="pf" style="margin-top:10px">Lambarka kale ee lacagta laga jarayo</label>
    <input class="in" id="pf" type="tel" inputmode="tel" placeholder="61xxxxxxx · 63xxxxxxx · 90xxxxxxx · 62xxxxxxx" value="${esc(S.payFrom||"")}"><button class="linkb" data-act="altpay">↩ Ka bixi lambarkayga</button>`:`<button class="linkb" data-act="altpay">Lambar kale ka bixi?</button>`}
-   <p class="mt" style="margin:8px 0 0">Marka aad riixdo <b style="color:var(--ink)">Ballanso</b>, taleefankaaga waxaa ku soo boodaya codsi lacag oo ah <b style="color:var(--ink)">$${amt}</b> (Maqaar Booking). Geli PIN-kaaga si aad u bixiso.</p></div>`;
+   <p class="mt" style="margin:8px 0 0">Marka aad riixdo <b style="color:var(--ink)">Ballanso</b>, taleefankaaga waxaa ku soo boodaya codsi lacag oo ah <b style="color:var(--ink)">$${amt}</b>. Fariintu waxay ku qori doontaa <b style="color:var(--ink)">SIFALOPAY</b>, oo ah shirkadda lacagta u qaabilsan Maqaar. Dooro 1 (Haa), kadib geli PIN-kaaga.</p></div>`;
 }
 async function payNow(bid,amt,phone){
-  const w=$("wait"),tx=$("waittx");tx.textContent=`Eeg taleefankaaga: codsi lacag oo ah $${amt} ayaa kuu imanaya. Geli PIN-kaaga. Ha xirin bogga.`;w.hidden=false;
+  const w=$("wait"),tx=$("waittx");tx.textContent=`Eeg taleefankaaga: fariin ayaa kuu imanaya oo leh "SIFALOPAY · $${amt}". SIFALOPAY waa shirkadda lacagta u qaabilsan Maqaar, waana ammaan. Dooro 1 (Haa), kadibna geli PIN-kaaga. Ha xirin bogga.`;w.hidden=false;
   const base=PAY_SERVER.replace(/\/$/,"");
   const post=async(path,body,ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(base+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:c.signal});return await r.json()}finally{clearTimeout(t)}};
   try{
