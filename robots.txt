@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://rijaal503-prog.github.io/maqaar/sitemap.xml

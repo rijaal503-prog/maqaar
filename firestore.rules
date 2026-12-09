@@ -32,9 +32,11 @@ service cloud.firestore {
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.active == false
         && request.resource.data.pending == true
-        && !('verified' in request.resource.data));
+        && !('verified' in request.resource.data)
+        && !('plan' in request.resource.data)
+        && !('founder' in request.resource.data));
       allow update: if isAdmin() || (ownsDoc(id)
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['active', 'ownerUid', 'sample', 'pending', 'verified']));
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['active', 'ownerUid', 'sample', 'pending', 'verified', 'plan', 'founder']));
       allow delete: if isAdmin();
     }
 
@@ -51,6 +53,21 @@ service cloud.firestore {
         && request.resource.data.text is string && request.resource.data.text.size() <= 300
         && request.resource.data.keys().hasOnly(['doctorId', 'uid', 'stars', 'text', 'name', 'createdAt']);
       allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    match /consultData/{bid} {
+      allow create: if signedIn()
+        && exists(/databases/$(database)/documents/bookings/$(bid))
+        && bk(bid).uid == request.auth.uid
+        && bk(bid).mode == 'Sawir'
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.doctorId == bk(bid).doctorId
+        && request.resource.data.photos is list && request.resource.data.photos.size() >= 1 && request.resource.data.photos.size() <= 3
+        && request.resource.data.keys().hasOnly(['photos', 'area', 'dur', 'q', 'uid', 'doctorId', 'createdAt']);
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid) || ownsDoc(resource.data.doctorId);
+      allow update: if isAdmin() || (ownsDoc(resource.data.doctorId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answer', 'answeredAt']));
       allow delete: if isAdmin();
     }
 
