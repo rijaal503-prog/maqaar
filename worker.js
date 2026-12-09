@@ -122,7 +122,10 @@ export default {
         }
 
         // --- /charge: dir codsiga PIN-ka ---
-        const acc = walletAccount(body.account || b.payFrom || b.phone);
+        let acc = walletAccount(body.account || b.payFrom || b.phone);
+        // Premier Wallet (Premier Bank): Sifalo waxay rabtaa 00252 + lambarka, gateway "pbwallet"
+        if (acc && body.wallet === "pbwallet") acc = { account: "00252" + acc.local, local: acc.local, gateway: "pbwallet" };
+        else if (!acc && body.wallet === "pbwallet") { const x = String(body.account || "").replace(/\D/g, "").replace(/^(00)?252/, "").replace(/^0/, ""); if (/^[679]\d{8}$/.test(x)) acc = { account: "00252" + x, local: x, gateway: "pbwallet" }; }
         if (!acc) return reply({ ok: false, msg: "Lambarka lacagta sax ma aha. Tusaale: 615123456, 634123456, 907123456 ama 625123456." }, 400);
         // 252 + lambarka (eDahab iyo Waafi labadaba waa la xaqiijiyay inay gaaraan shirkadda)
         const forms = [acc.account];
