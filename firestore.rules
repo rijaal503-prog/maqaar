@@ -9,6 +9,10 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/owners/$(pid))
         && get(/databases/$(database)/documents/owners/$(pid)).data.email == request.auth.token.email;
     }
+    function isStaff(pid) {
+      return verified()
+        && exists(/databases/$(database)/documents/staff/$(pid + '_' + request.auth.token.email.lower()));
+    }
     function bk(bid) { return get(/databases/$(database)/documents/bookings/$(bid)).data; }
 
     match /admins/{uid} {
@@ -24,6 +28,18 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/doctors/$(pid))
         && get(/databases/$(database)/documents/doctors/$(pid)).data.ownerUid == request.auth.uid);
       allow update, delete: if isAdmin();
+    }
+
+    match /staff/{id} {
+      allow read: if isAdmin()
+        || (verified() && resource.data.email == request.auth.token.email.lower())
+        || ownsDoc(resource.data.pid);
+      allow create: if isAdmin() || (ownsDoc(request.resource.data.pid)
+        && id == request.resource.data.pid + '_' + request.resource.data.email
+        && request.resource.data.email is string && request.resource.data.email.size() < 120
+        && request.resource.data.keys().hasOnly(['pid', 'email', 'name', 'createdAt']));
+      allow update: if false;
+      allow delete: if isAdmin() || ownsDoc(resource.data.pid);
     }
 
     match /doctors/{id} {
@@ -87,7 +103,8 @@ service cloud.firestore {
     match /bookings/{id} {
       allow read: if isAdmin()
         || (signedIn() && resource.data.uid == request.auth.uid)
-        || ownsDoc(resource.data.doctorId);
+        || ownsDoc(resource.data.doctorId)
+        || isStaff(resource.data.doctorId);
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'pending'
         && request.resource.data.name is string && request.resource.data.name.size() < 100
@@ -103,7 +120,11 @@ service cloud.firestore {
         || (signedIn() && resource.data.uid == request.auth.uid
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['payTried','payTriedAt']))
         || (ownsDoc(resource.data.doctorId)
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','paid','paidAt','refundReq']));
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','paid','paidAt','refundReq','arrivedAt']))
+        || (isStaff(resource.data.doctorId)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','arrivedAt'])
+            && request.resource.data.status in ['pending', 'confirmed', 'done']
+            && resource.data.status != 'cancelled');
       allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
     }
   }

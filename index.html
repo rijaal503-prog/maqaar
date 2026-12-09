@@ -645,6 +645,19 @@ html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
 .dstrip.frs{background:linear-gradient(90deg,#e7f8ee,#f3fbf6);color:#0f6b36}
 .dban.frban{background:linear-gradient(120deg,#0f7a3a,#16a34a 60%,#2fbf71)!important}
 .promo.frp2{background:linear-gradient(120deg,#0f7a3a,#16a34a 55%,#2fbf71);box-shadow:0 10px 26px #16a34a40}
+
+.vbox{background:#fff;border-radius:22px;padding:14px;margin:10px 0 14px;border:1.5px solid #cfe7d8;box-shadow:0 10px 26px -18px #0f3d2660}
+.vh{display:flex;gap:10px;align-items:center;margin-bottom:10px}.vh i{flex:none;width:40px;height:40px;border-radius:12px;background:var(--grad);color:#fff;display:grid;place-items:center}.vh i svg{width:21px;height:21px}.vh b{display:block;font:800 16px var(--h)}.vh small{display:block;font-size:12.5px;color:var(--mut)}
+.vin{display:flex;gap:8px}.vin .in{flex:1;font-size:16px;letter-spacing:.3px}.vin button{flex:none;width:52px;border:0;border-radius:14px;background:var(--b);color:#fff;display:grid;place-items:center;cursor:pointer}.vin button svg{width:24px;height:24px}
+.vc{margin-top:10px;border-radius:18px;overflow:hidden;border:1.5px solid var(--line)}.vs{padding:12px 14px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px}.vs b{font:800 19px var(--h);letter-spacing:.3px}.vs span{font-size:13px;font-weight:700;opacity:.95}
+.vo .vs{background:linear-gradient(120deg,#0f7a3a,#16a34a)}.vf .vs{background:linear-gradient(120deg,#0e7490,#14a3b8)}.vx .vs{background:linear-gradient(120deg,#b3261e,#e5484d)}
+.vcb{padding:12px 14px;display:flex;flex-direction:column;gap:3px;font-size:13.5px;background:#fff}.vcb>b{font:800 17px var(--h)}.vcb span{color:var(--mut)}.vcb a{color:var(--b);font-weight:700}
+.var{font-style:normal;margin-top:8px;align-self:flex-start;background:#e7f8ee;color:#0f6b36;font-weight:800;padding:8px 12px;border-radius:12px}
+.vnone{margin-top:10px;padding:12px;border-radius:14px;background:#fff4f2;color:#b3261e;font-weight:700;font-size:13.5px}
+.unp{color:#b3261e;font-weight:800;white-space:nowrap;font-size:13px}.arr{flex:none;width:34px;height:34px;border-radius:50%;background:#e7f8ee;color:#0f6b36;display:grid;place-items:center;font-weight:900;margin-left:8px}
+.arrb{flex:none;margin-left:8px;border:1.5px solid #bfe3cb;background:#fff;color:var(--ok);font:800 12.5px var(--f);padding:8px 10px;border-radius:12px;cursor:pointer}
+.scov{position:fixed;inset:0;background:#000;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center}.scov video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scfr{position:relative;width:240px;height:240px;border:3px solid #fff;border-radius:24px;box-shadow:0 0 0 2000px #0008}.scov p{position:relative;color:#fff;font-weight:700;margin-top:18px}.scx{position:absolute;top:18px;right:18px;z-index:2;border:0;background:#fff;color:#111;font:800 14px var(--f);padding:10px 14px;border-radius:999px}
 /* v23 modern refresh */
 .cg i{color:var(--b)}.cg i svg{width:24px;height:24px}
 .cg{border:1px solid #edf2ee;box-shadow:0 1px 2px #0f3d2608,0 8px 20px -14px #0f3d2640;transition:transform .2s,box-shadow .2s}.cg:hover{transform:translateY(-3px);box-shadow:0 14px 26px -14px #0f3d2666}
@@ -848,7 +861,7 @@ const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){re
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2600)}
 
 // ---------- Xaaladda ----------
-const D={reviews:[],providers:[],my:[],all:[],allProv:[],counts:{},isAdmin:false,email:"",ready:false,user:null,ownPids:[],own:[],ownProv:[],owners:{}};
+const D={reviews:[],providers:[],my:[],all:[],allProv:[],counts:{},isAdmin:false,email:"",ready:false,user:null,ownPids:[],own:[],ownProv:[],owners:{},staffPids:[],staffB:[],staffProv:[],ownStaff:[]};
 const ms=x=>!x?0:typeof x==="number"?x:x.toMillis?x.toMillis():x.seconds?x.seconds*1000:0;
 const dms=ds=>{const[y,m,d]=String(ds||"").split("-").map(Number);return y?new Date(y,m-1,d).getTime():0};
 const monthStart=()=>{const t=new Date();return ymd(new Date(t.getFullYear(),t.getMonth(),1))};
@@ -884,7 +897,7 @@ const calUrl=b=>{const[y,m,d]=b.date.split("-"),[h,mi]=String(b.time).split(":")
 const roomUrl=(b,audio)=>`https://meet.jit.si/Maqaar-${encodeURIComponent(String(b.id).replace(/[^A-Za-z0-9]/g,""))}#config.prejoinPageEnabled=false&config.startWithVideoMuted=${audio?"true":"false"}&userInfo.displayName=%22${encodeURIComponent(audio?"Maqaar":"Maqaar")}%22`;
 const callBox=(b,admin)=>{if(!(b.status==="pending"||b.status==="confirmed")||b.date<today())return "";
   return `<div class="callb"><span>${admin?"La xiriir macmiilka":"Dhakhtarku wuu kugu soo wici karaa halkan"}</span><div><a href="${esc(roomUrl(b,false))}" target="_blank" rel="noopener" data-act="callopen">📹 Fiidiyow</a><a href="${esc(roomUrl(b,true))}" target="_blank" rel="noopener" data-act="callopen">🎧 Cod</a>${admin&&b.phone?`<a href="tel:${esc(b.phone)}">📞 Taleefan</a>`:""}</div></div>`};
-const findB=id=>[...D.all,...D.own,...D.my].find(x=>x.id===id);
+const findB=id=>[...D.all,...D.own,...(D.staffB||[]),...D.my].find(x=>x.id===id);
 const S={payNet:"",payMode:PAY_ONLINE?"now":"later",tab:"find",q:"",kind:"",city:"",gender:"",prov:null,svc:0,mode:"Xarunta",day:today(),time:null,art:null,msg:null,edit:null,login:false};
 let profile=ls.get("maqaar_pf",{});
 
@@ -916,11 +929,14 @@ function demoApi(){
     async setStatus(b,s){const x=bk.find(y=>y.id===b.id);if(x){x.status=s;if(s==="cancelled"&&x.paid)x.refundReq=true}save();emit()},
     async setPaid(b){const x=bk.find(y=>y.id===b.id);if(x){x.paid=true;x.paidAt=Date.now()}save();emit()},
     async deleteMine(){bk=[];save();emit()},
-    async login(email){if(String(email||"").startsWith("xarun")){D.ownPids=["s1","s3"];D.ownProv=provs.filter(p=>D.ownPids.includes(p.id));D.user={email,verified:true};const f=()=>{D.own=bk.filter(b=>D.ownPids.includes(b.doctorId))};f();api._f=f}else{D.isAdmin=true;D.user={email:"tusaale@maqaar.so",verified:true}}D.email=D.user.email;rerender()},
+    async login(email){if(String(email||"").startsWith("qaabil")){D.staffPids=["s1"];D.staffProv=provs.filter(p=>D.staffPids.includes(p.id));D.user={email,verified:true};const f=()=>{D.staffB=bk.filter(b=>D.staffPids.includes(b.doctorId))};f();api._f=f;D.email=email;rerender();return}if(String(email||"").startsWith("xarun")){D.ownPids=["s1","s3"];D.ownProv=provs.filter(p=>D.ownPids.includes(p.id));D.user={email,verified:true};const f=()=>{D.own=bk.filter(b=>D.ownPids.includes(b.doctorId))};f();api._f=f}else{D.isAdmin=true;D.user={email:"tusaale@maqaar.so",verified:true}}D.email=D.user.email;rerender()},
     async signup(email){D.user={email,verified:false};rerender()},
     async google(){return this.login("admin@demo")},
     async resend(){},async recheck(){D.user.verified=true;rerender()},
-    async logout(){D.isAdmin=false;D.user=null;D.ownPids=[];D.own=[];rerender()},
+    async logout(){D.isAdmin=false;D.user=null;D.ownPids=[];D.own=[];D.staffPids=[];D.staffB=[];rerender()},
+    async addStaff(pid,email,name){D.ownStaff=[...(D.ownStaff||[]).filter(x=>x.id!==pid+"_"+email),{id:pid+"_"+email,pid,email,name}];rerender()},
+    async delStaff(id){D.ownStaff=(D.ownStaff||[]).filter(x=>x.id!==id);rerender()},
+    async arrived(b){const x=bk.find(y=>y.id===b.id);if(x){x.arrivedAt=Date.now();if(x.status==="pending")x.status="confirmed"}save();emit()},
     async payTry(id){const x=bk.find(y=>y.id===id);if(x){x.payTried=true;x.payTriedAt=Date.now()}save();emit()},
     async setOwner(pid,email){if(email)D.owners[pid]=email;else delete D.owners[pid];rerender()},
     async saveProv(p){if(p.id){const i=provs.findIndex(x=>x.id===p.id);provs[i]=p;emit();return p.id}const id="s"+Date.now();provs.push({...p,id});emit();return id},
@@ -938,15 +954,22 @@ async function firebaseApi(){
   const base=`https://www.gstatic.com/firebasejs/${FB_VER}/`;
   const [{initializeApp},A,F]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-auth.js"),import(base+"firebase-firestore.js")]);
   const app=initializeApp(firebaseConfig),auth=A.getAuth(app),db=F.getFirestore(app);
-  let unMy=null,unAll=null,unAllP=null,unSlots=null,uid=null,unOwn=[],unOwnQ=null,unOwners=null,unPaid=null,unPay=null;
+  let unSt=[],unStQ=null,unMy=null,unAll=null,unAllP=null,unSlots=null,uid=null,unOwn=[],unOwnQ=null,unOwners=null,unPaid=null,unPay=null;
   const subOwner=u=>{
     unOwnQ&&unOwnQ();unOwnQ=null;unOwn.forEach(f=>f());unOwn=[];D.ownPids=[];D.own=[];D.ownProv=[];
+    unStQ&&unStQ();unStQ=null;unSt.forEach(f=>f());unSt=[];D.staffPids=[];D.staffB=[];D.staffProv=[];D.ownStaff=[];
     if(!u||u.isAnonymous||!u.email||!u.emailVerified)return;
     const em=u.email.toLowerCase();
+    unStQ=F.onSnapshot(F.query(F.collection(db,"staff"),F.where("email","==",em)),async s=>{
+      unSt.forEach(f=>f());unSt=[];const pids=[...new Set(s.docs.map(d=>d.data().pid))];D.staffPids=pids;const per={};D.staffB=[];
+      D.staffProv=(await Promise.all(pids.map(async id=>{try{const d=await F.getDoc(F.doc(db,"doctors",id));return d.exists()?norm({id,...d.data()}):null}catch(e){return null}}))).filter(Boolean);
+      pids.forEach(pid=>unSt.push(F.onSnapshot(F.query(F.collection(db,"bookings"),F.where("doctorId","==",pid)),x=>{per[pid]=x.docs.map(d=>({id:d.id,...d.data()}));D.staffB=Object.values(per).flat();watchNew("staff",D.staffB);rerender()},e=>console.error(e))));
+      rerender()},e=>console.error(e));
     unOwnQ=F.onSnapshot(F.query(F.collection(db,"owners"),F.where("email","==",em)),async s=>{
       unOwn.forEach(f=>f());unOwn=[];const pids=s.docs.map(d=>d.id);D.ownPids=pids;const per={};D.own=[];
       D.ownProv=(await Promise.all(pids.map(async id=>{try{const d=await F.getDoc(F.doc(db,"doctors",id));return d.exists()?norm({id,...d.data()}):null}catch(e){return null}}))).filter(Boolean);
       const pp={};D.ownPay=[];pids.forEach(pid=>unOwn.push(F.onSnapshot(F.query(F.collection(db,"payouts"),F.where("pid","==",pid)),x=>{pp[pid]=x.docs.map(d=>({id:d.id,...d.data()}));D.ownPay=Object.values(pp).flat();rerender()},()=>{})));
+      const ss={};D.ownStaff=[];pids.forEach(pid=>unOwn.push(F.onSnapshot(F.query(F.collection(db,"staff"),F.where("pid","==",pid)),x=>{ss[pid]=x.docs.map(d=>({id:d.id,...d.data()}));D.ownStaff=Object.values(ss).flat();rerender()},()=>{})));
       pids.forEach(pid=>unOwn.push(F.onSnapshot(F.query(F.collection(db,"bookings"),F.where("doctorId","==",pid)),x=>{per[pid]=x.docs.map(d=>({id:d.id,...d.data()}));D.own=Object.values(per).flat();watchNew("own",D.own);rerender()},e=>{console.error(e);toast("Ballamada xarunta lama soo qaadi karo. Hubi xeerarka Firestore.")})));
       rerender();
     },e=>console.error(e));
@@ -1002,6 +1025,9 @@ async function firebaseApi(){
     async signup(email,pw){const c=await A.createUserWithEmailAndPassword(auth,email,pw);await A.sendEmailVerification(c.user);D.user={email:c.user.email,verified:false};rerender()},
     async resend(){if(auth.currentUser)await A.sendEmailVerification(auth.currentUser)},
     async recheck(){const u=auth.currentUser;if(!u)return;await u.reload();await u.getIdToken(true);D.user={email:u.email,verified:!!u.emailVerified};subOwner(u);rerender()},
+    async addStaff(pid,email,name){email=String(email).trim().toLowerCase();await F.setDoc(F.doc(db,"staff",pid+"_"+email),{pid,email,name:String(name||"").slice(0,60),createdAt:F.serverTimestamp()})},
+    async delStaff(id){await F.deleteDoc(F.doc(db,"staff",id))},
+    async arrived(b){await F.updateDoc(F.doc(db,"bookings",b.id),{arrivedAt:F.serverTimestamp(),status:b.status==="pending"?"confirmed":b.status})},
     async setOwner(pid,email){if(email)await F.setDoc(F.doc(db,"owners",pid),{email});else await F.deleteDoc(F.doc(db,"owners",pid))},
     async deleteMine(){const w=F.writeBatch(db);D.my.forEach(b=>{if(b.slotId&&b.status!=="cancelled"&&b.status!=="done")w.delete(F.doc(db,"slots",b.slotId));w.delete(F.doc(db,"bookings",b.id))});await w.commit()},
     async login(email,pw){await A.signInWithEmailAndPassword(auth,email,pw)},
@@ -1056,10 +1082,10 @@ function schedProv(){return [...(D.ownProv||[]),...(D.allProv||[])].find(x=>x.id
 function shrinkImg(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{let q=.8,mx=640;const go=()=>{const k=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);const u=c.toDataURL("image/jpeg",q);if(u.length>200000&&(q>.45||mx>360)){q-=.1;mx=Math.max(360,mx-80);return go()}res(u)};go()};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
 function receipt(b){const p=(D.providers||[]).find(x=>x.id===b.doctorId)||{};const no="MQ-"+String(b.id).slice(-8).toUpperCase(),pd=b.paidAt?new Date(ms(b.paidAt)):null;
   const row=(k,v)=>v?`<tr><td>${k}</td><td>${esc(v)}</td></tr>`:"";
-  const html=`<!doctype html><html lang="so"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rasiid ${no} · Maqaar</title><style>body{font:15px/1.5 system-ui,sans-serif;color:#14241a;background:#f4f6f3;margin:0;padding:24px}.r{max-width:460px;margin:0 auto;background:#fff;border-radius:18px;padding:26px;box-shadow:0 10px 30px #0001}.h{display:flex;justify-content:space-between;align-items:center;border-bottom:2px dashed #e1e8e3;padding-bottom:14px}.h b{font-size:24px;color:#17663a}.ok{background:#e8f6ee;color:#17663a;font-weight:800;padding:6px 12px;border-radius:999px;font-size:13px}table{width:100%;border-collapse:collapse;margin-top:14px}td{padding:7px 0;border-bottom:1px solid #eef2ef;vertical-align:top}td:first-child{color:#5d6b62;width:42%}.t{display:flex;justify-content:space-between;font-size:20px;font-weight:800;margin-top:16px}.f{margin-top:18px;font-size:12.5px;color:#5d6b62;text-align:center}button{display:block;margin:18px auto 0;border:0;background:#17663a;color:#fff;font:700 15px system-ui;padding:12px 24px;border-radius:999px;cursor:pointer}@media print{body{background:#fff;padding:0}.r{box-shadow:none}button{display:none}}</style></head><body><div class="r"><div class="h"><div><b>Maqaar</b><div style="font-size:12px;color:#5d6b62">Qurux · Caafimaad · Daryeel</div></div><span class="ok">${b.refunded?"LA CELIYAY":"LA BIXIYAY ✓"}</span></div>
+  const html=`<!doctype html><html lang="so"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rasiid ${no} · Maqaar</title><style>body{font:15px/1.5 system-ui,sans-serif;color:#14241a;background:#f4f6f3;margin:0;padding:24px}.r{max-width:460px;margin:0 auto;background:#fff;border-radius:18px;padding:26px;box-shadow:0 10px 30px #0001}.h{display:flex;justify-content:space-between;align-items:center;border-bottom:2px dashed #e1e8e3;padding-bottom:14px}.h b{font-size:24px;color:#17663a}.ok{background:#e8f6ee;color:#17663a;font-weight:800;padding:6px 12px;border-radius:999px;font-size:13px}table{width:100%;border-collapse:collapse;margin-top:14px}td{padding:7px 0;border-bottom:1px solid #eef2ef;vertical-align:top}td:first-child{color:#5d6b62;width:42%}.t{display:flex;justify-content:space-between;font-size:20px;font-weight:800;margin-top:16px}.f{margin-top:18px;font-size:12.5px;color:#5d6b62;text-align:center}button{display:block;margin:18px auto 0;border:0;background:#17663a;color:#fff;font:700 15px system-ui;padding:12px 24px;border-radius:999px;cursor:pointer}.qr{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:18px;padding-top:16px;border-top:2px dashed #e1e8e3}.qr small{color:#5d6b62;font-size:12.5px;text-align:center}@media print{body{background:#fff;padding:0}.r{box-shadow:none}button{display:none}}</style></head><body><div class="r"><div class="h"><div><b>Maqaar</b><div style="font-size:12px;color:#5d6b62">Qurux · Caafimaad · Daryeel</div></div><span class="ok">${b.refunded?"LA CELIYAY":"LA BIXIYAY ✓"}</span></div>
   <table>${row("Rasiid #",no)}${row("Taariikhda lacagta",pd?pd.toLocaleString():"")}${row("Macmiilka",b.name)}${row("Telefoon",b.phone)}${row("Lambarka lacagta",b.payFrom)}${row("Adeegga",b.service)}${row(b.kind==="doctor"||p.kind==="doctor"?"Dhakhtarka":"Xarunta",b.doctorName)}${row("Goobta",[p.address,p.city].filter(Boolean).join(", "))}${row("Ballanta",pretty(b.date)+" · "+b.time)}${row("Nooca",b.mode)}${row("Tixraaca lacagta",b.payRef)}</table>
   <div class="t"><span>Wadarta</span><span>$${esc(b.fee)}</span></div>${b.disc?`<div style="font-size:13px;color:#b4361f;text-align:right">Dhimis -${esc(b.disc)}% (qiimihii hore $${esc(b.origFee)})</div>`:""}
-  <div class="f">Mahadsanid in aad isticmaashay Maqaar. Su'aalo? Fur bogga Caawimaad ee Maqaar.</div><button onclick="print()">🖨️ Daabac / PDF</button></div></body></html>`;
+  ${b.paid&&!b.refunded?`<div class="qr"><div id="qr"></div><small>Tus qofka qaabilaadda: QR-kan ama koodhka <b>${no}</b></small></div>`:""}<div class="f">Mahadsanid in aad isticmaashay Maqaar. Su'aalo? Fur bogga Caawimaad ee Maqaar.</div><button onclick="print()">🖨️ Daabac / PDF</button></div><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><script>try{new QRCode(document.getElementById("qr"),{text:${JSON.stringify(rcUrl(b))},width:150,height:150,colorDark:"#0f3d26"})}catch(e){}<\/script></body></html>`;
   const w=window.open("","_blank");if(!w)return toast("Fadlan oggolow pop-up si rasiidka u furmo.");w.document.open();w.document.write(html);w.document.close()}
 function dlCSV(name,cols,rows){const q=v=>{v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};const t="\ufeff"+[cols.map(c=>q(c[0])).join(","),...rows.map(r=>cols.map(c=>q(c[1](r))).join(","))].join("\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv;charset=utf-8"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
@@ -1409,10 +1435,43 @@ function renderMine(sc){
    (up.length?`<span class="lbl" style="margin-top:4px">Kuwa soo socda</span>${up.map(b=>bkCard(b,false)).join("")}`:"")+(old.length?`<span class="lbl">Kuwii hore</span>${old.map(b=>bkCard(b,false)).join("")}`:""));
   sc.innerHTML+=`<div style="margin-top:22px;display:flex;gap:8px"><button class="ghost danger" data-act="delmine">Tirtir xogtayda</button></div><p class="mt"><a href="privacy.html" target="_blank" rel="noopener" style="color:var(--b);font-weight:700">Qarsoodiga (Privacy)</a> · Xaalad degdeg ah? Wac isbitaalka kuugu dhow.</p>`;
 }
+const rcNo=b=>"MQ-"+String(b.id).slice(-8).toUpperCase();
+const rcUrl=b=>`${location.origin}${location.pathname}?rc=${encodeURIComponent(b.id)}`;
+function vfind(all,q){q=String(q||"").trim();if(!q)return [];const u=q.toUpperCase().replace(/^MQ-?/,""),dg=q.replace(/\D/g,""),lo=q.toLowerCase();
+  return all.filter(b=>b.id===q||(u.length>=4&&String(b.id).slice(-8).toUpperCase().includes(u))||(dg.length>=4&&String(b.phone||"").replace(/\D/g,"").includes(dg))||(dg.length>=4&&String(b.payFrom||"").replace(/\D/g,"").includes(dg))||(lo.length>=3&&String(b.name||"").toLowerCase().includes(lo))).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)).slice(0,6)}
+function vcard(b){const fee=Number(b.fee)||0,ok=b.paid&&!b.refunded,fr=b.payMode==="free"||fee<=0,canc=b.status==="cancelled";
+  const st=canc?["vx","✖ LA JOOJIYAY",b.refunded?"Lacagta waa la celiyay":"Ballantan waa la joojiyay"]:ok?["vo","✓ LA BIXIYAY",`$${fee} · ${b.payRef?esc(b.payRef):"EVC/Zaad"}`]:fr?["vf","🎁 BILAASH","Lacag looma baahna"]:["vx","✗ LAMA BIXIN",`$${fee} ayaa la rabaa`];
+  const ar=b.arrivedAt?new Date(ms(b.arrivedAt)||Number(b.arrivedAt)):null;
+  return `<div class="vc ${st[0]}"><div class="vs"><b>${st[1]}</b><span>${st[2]}</span></div><div class="vcb"><b>${esc(b.name)}</b><span>📱 <a href="tel:${esc(b.phone)}">${esc(b.phone)}</a> · ${esc(rcNo(b))}</span><span>${esc(b.service)} · ${esc(b.doctorName||"")}</span><span>📅 ${b.date===today()?"<b>Maanta</b>":esc(pretty(b.date))} · ${esc(b.time)} · ${esc(b.mode||"")}</span>
+   ${canc?"":ar?`<em class="var">✓ Wuu yimid · ${ar.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</em>`:`<button class="btn" style="margin-top:8px;min-height:44px" data-act="arrived" data-id="${esc(b.id)}">✓ Wuu yimid</button>`}</div></div>`}
+function verifyBox(all){const r=vfind(all,S.vq);return `<div class="vbox"><div class="vh"><i>${SI.shield}</i><div><b>Hubi bukaanka</b><small>Geli koodhka rasiidka (MQ-…), lambarka ama magaca · ama iska akhri QR-ka</small></div></div>
+  <div class="vin"><input class="in" id="vq" placeholder="MQ-7Q2M9XA4 ama 615…" value="${esc(S.vq||"")}" autocomplete="off">${"BarcodeDetector" in window?`<button data-act="vscan" title="Iska akhri QR" aria-label="Iska akhri QR">${SI.cam}</button>`:""}</div>
+  ${S.vq?(r.length?r.map(vcard).join(""):`<div class="vnone">Lama helin. Hubi koodhka ama lambarka.</div>`):""}</div>`}
+function renderStaff(sc){const names=D.staffProv.map(p=>p.name).join(", ")||"Xarunta";header("Qaabilaadda",false,`<button class="x" data-act="logout">Ka bax</button>`);
+  const t=today(),tm=new Date(Date.now()+864e5),tmr=`${tm.getFullYear()}-${String(tm.getMonth()+1).padStart(2,"0")}-${String(tm.getDate()).padStart(2,"0")}`;
+  const L=d=>D.staffB.filter(b=>b.date===d&&b.status!=="cancelled").sort((a,b)=>a.time.localeCompare(b.time));const td=L(t),tw=L(tmr);
+  const row=b=>{const ok=b.paid&&!b.refunded,fr=b.payMode==="free"||!(Number(b.fee)>0);return `<div class="lrow"><span class="av" style="width:44px;height:44px;border-radius:14px;font-size:13px;background:var(--grad);color:#fff">${esc(b.time)}</span><span style="flex:1;min-width:0"><b>${esc(b.name)}</b><br><span class="mt">${esc(b.service)} · ${esc(b.doctorName||"")} · <a href="tel:${esc(b.phone)}" style="color:var(--b);font-weight:700">${esc(b.phone)}</a></span></span>${ok?`<span class="paid">✓ $${esc(b.fee)}</span>`:fr?`<span class="paid">🎁</span>`:`<span class="unp">✗ $${esc(b.fee)}</span>`}${b.arrivedAt?`<span class="arr" title="Wuu yimid">✓</span>`:`<button class="arrb" data-act="arrived" data-id="${esc(b.id)}">Yimid</button>`}</div>`};
+  sc.innerHTML=`<div class="mt" style="margin:0 0 8px">${esc(names)} · ${esc(D.user?D.user.email:"")}</div>${bellBtn()}${verifyBox(D.staffB)}
+   <div class="kpis" style="grid-template-columns:repeat(3,1fr)"><div class="kpi"><b>${td.length}</b><span>Ballamada maanta</span></div><div class="kpi ok"><b>${td.filter(b=>b.paid).length}</b><span>La bixiyay</span></div><div class="kpi"><b>${td.filter(b=>b.arrivedAt).length}</b><span>Yimid</span></div></div>
+   <span class="lbl">📅 Maanta (${td.length})</span>${td.length?`<div class="card" style="padding:4px 12px">${td.map(row).join("")}</div>`:`<div class="empty" style="padding:18px">Maanta ballan ma jiro.</div>`}
+   <span class="lbl">Berri (${tw.length})</span>${tw.length?`<div class="card" style="padding:4px 12px">${tw.map(row).join("")}</div>`:`<div class="empty" style="padding:18px">Berri ballan ma jiro.</div>`}
+   <div class="mt" style="margin-top:14px;text-align:center">Lacagaha iyo tirakoobka waxaa arka milkiilaha xarunta oo keliya.</div>`}
+function staffBox(){return `<div class="card stbox"><b class="ah">👥 Shaqaalaha qaabilaadda</b><div class="mt" style="margin:2px 0 8px">Ku dar email-ka qofka miiska qaabilaadda. Wuxuu arkayaa ballamaha iyo in lacagta la bixiyay, wuuna hubin karaa rasiidka. Lacagaha iyo tirakoobka ma arkayo.</div>
+  ${(D.ownStaff||[]).map(x=>`<div class="lrow"><span class="av" style="width:36px;height:36px;border-radius:12px;font-size:13px">${esc(ini(x.name||x.email))}</span><span style="flex:1;min-width:0"><b>${esc(x.name||"Shaqaale")}</b><br><span class="mt">${esc(x.email)}${D.ownProv.length>1?` · ${esc((D.ownProv.find(p=>p.id===x.pid)||{}).name||"")}`:""}</span></span><button class="ghost danger" style="flex:none;min-height:36px;padding:4px 10px" data-act="stdel" data-id="${esc(x.id)}">Ka saar</button></div>`).join("")}
+  <div class="g2" style="margin-top:6px"><input class="in" id="st_em" type="email" placeholder="qaabilaad@gmail.com"><input class="in" id="st_nm" maxlength="60" placeholder="Magaca (tusaale Amina)"></div>
+  ${D.ownProv.length>1?`<select class="in" id="st_pid" style="margin-top:6px">${D.ownProv.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select>`:""}
+  <button class="btn" style="margin-top:8px" data-act="stadd">➕ Ku dar shaqaale</button><div class="mt" style="margin-top:6px">Shaqaaluhu wuxuu ku galayaa <b>Maamul → Ku gal Google</b>, isagoo isticmaalaya isla email-kaas.</div></div>`}
+async function vscan(){if(!("BarcodeDetector" in window))return toast("Taleefankani ma akhrin karo QR. Geli koodhka.");
+  const ov=document.createElement("div");ov.className="scov";ov.innerHTML=`<video playsinline muted></video><div class="scfr"></div><button class="scx">✕ Xir</button><p>QR-ka rasiidka dhig sanduuqa dhexdiisa</p>`;document.body.appendChild(ov);
+  let st=null,on=true;const stop=()=>{on=false;st&&st.getTracks().forEach(t=>t.stop());ov.remove()};ov.querySelector(".scx").onclick=stop;
+  try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});const v=ov.querySelector("video");v.srcObject=st;await v.play();const det=new BarcodeDetector({formats:["qr_code"]});
+   const loop=async()=>{if(!on)return;try{const r=await det.detect(v);if(r&&r[0]){const raw=r[0].rawValue||"";let id=raw;try{const u=new URL(raw);id=u.searchParams.get("rc")||raw}catch(e){}S.vq=id;stop();beep();render();return}}catch(e){}requestAnimationFrame(loop)};loop()}
+  catch(e){stop();toast("Kamaradda lama furi karo. Oggolow kamaradda ama geli koodhka.")}}
 function renderAdmin(sc){
   if(S.edit)return renderEdit(sc);
   if(D.isAdmin)return renderAdminMain(sc);
   if(D.ownPids.length)return renderOwner(sc);
+  if((D.staffPids||[]).length)return renderStaff(sc);
   if(D.user){header("Akoonkayga",false,`<button class="x" data-act="logout">Ka bax</button>`);
     sc.innerHTML=false?`<div class="card" style="text-align:center;padding:26px 18px"><div style="font-size:40px">📧</div><h3 style="font-size:20px;margin:8px 0">Xaqiiji email-kaaga</h3><p class="mt" style="font-size:15px">Waxaan link xaqiijin ah u dirnay <b>${esc(D.user.email)}</b>. Fur email-kaaga (eeg Spam haddii aanad arkin), riix link-ga, kadibna halkan ku soo noqo.</p><button class="btn" data-act="recheck">Waan xaqiijiyay</button><button class="ghost" style="width:100%;margin-top:10px" data-act="resend">Mar kale ii soo dir</button></div>`
      :`<div class="card login"><div class="li">🏥</div><h3>Ku biir Maqaar</h3><p class="mt">Diiwaangeli xaruntaada bilaash, kadibna halkan kala soco dadka kaa dalbaday website-ka, ballamaha iyo lacagaha.</p>
@@ -1462,13 +1521,13 @@ function renderOwner(sc){
   const pend=D.ownProv.filter(p=>!p.active);
   sc.innerHTML=`<div class="mt" style="margin:0 0 8px">Ku soo dhawoow${D.user?`, ${esc(D.user.email)}`:""}</div>
    ${pend.length?`<div class="warn" style="margin-top:0"><span class="ic">⏳</span><span style="flex:1;font-weight:600">${pend.map(p=>esc(p.name)).join(", ")}: waxay sugaysaa ansixinta maamulka Maqaar. Marka la ansixiyo, macaamiishu way arki doonaan, ballamahana halkan ayaad ka arki doontaa.</span></div>`:""}
-   ${bellBtn()}<div class="csvr"><span>⬇️ Soo deji (Excel):</span><button data-act="csv" data-v="own">Dhammaan ballamaha</button></div>${(()=>{const pays=D.ownPay||[],L=D.ownProv.map(p=>({p,...ledger(D.own,pays,p.id,rateOf(p))})),T=L.reduce((a,x)=>({net:a.net+x.net,sent:a.sent+x.sent,bal:a.bal+x.bal}),{net:0,sent:0,bal:0});const r2=x=>Math.round(x*100)/100;
+   ${bellBtn()}${verifyBox(D.own)}<div class="csvr"><span>⬇️ Soo deji (Excel):</span><button data-act="csv" data-v="own">Dhammaan ballamaha</button></div>${(()=>{const pays=D.ownPay||[],L=D.ownProv.map(p=>({p,...ledger(D.own,pays,p.id,rateOf(p))})),T=L.reduce((a,x)=>({net:a.net+x.net,sent:a.sent+x.sent,bal:a.bal+x.bal}),{net:0,sent:0,bal:0});const r2=x=>Math.round(x*100)/100;
      return `<div class="money"><div class="mh"><b>🏦 Lacagtaada</b><span>Kadib ${Math.round(rateOf(D.ownProv[0])*100)}% Maqaar</span></div><div class="m3"><div><small>La kasbaday</small><b>$${r2(T.net)}</b></div><div><small>La kuu diray</small><b>$${r2(T.sent)}</b></div><div class="hl"><small>Haraaga</small><b>$${r2(T.bal)}</b></div></div>
      ${pays.length?`<details><summary>Lacagihii laguu soo diray (${pays.length})</summary>${[...pays].sort((a,b)=>ms(b.at)-ms(a.at)).map(x=>`<div class="lrow"><span style="flex:1"><b>$${esc(x.amount)}</b> · ${esc(x.method||"")}<br><span class="mt">${x.at?new Date(ms(x.at)).toLocaleDateString():""}${x.ref?` · ${esc(x.ref)}`:""}</span></span></div>`).join("")}</details>`:""}
      <div class="mt" style="margin-top:8px">Lacagta bukaannadu bixiyaan waxay marka hore gashaa Maqaar. Maamulka Maqaar ayaa haraagaaga kuugu soo diraya EVC, Zaad ama bangi, halkanna waad ka arkaysaa.</div></div>`})()}
    ${D.ownProv.map(p=>{const pl=PLANS[p.plan]||PLANS.free;return `${seller(p)?"":`<button class="golive ${isLive(p)?"on":""}" data-act="golive" data-id="${esc(p.id)}"><i></i><span><b>${isLive(p)?"🟢 Hadda online ayaad tahay":"Ma u diyaar tahay la-tashi hadda?"}</b><small>${isLive(p)?`Ilaa ${new Date(Number(p.liveUntil)).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})} · riix si aad u damiso`:"Riix: bukaannada xaaladdooda sheegaya ayaa isla markiiba kuu soo wacaya (2 saac)"}</small></span></button>`}<div class="plan"><div><small>QORSHAHA · ${esc(p.name)}</small><b>${pl.n}${p.founder?" · ⭐ Aasaase":""}</b><span>${Math.round(pl.c*100)}% ballan kasta${pl.price?` · $${pl.price}/bishii`:""}</span></div>${p.plan&&p.plan!=="free"?"":p.proReq?`<em>⏳ Codsiga Pro waa la diray</em>`:`<button data-act="proreq" data-id="${esc(p.id)}" data-v="pro">⬆️ U gudub Pro · 5%</button>`}</div>`}).join("")}
    <div class="row">${D.ownProv.map(p=>`<button class="chip" data-act="ownedit" data-id="${esc(p.id)}">✏️ ${esc(p.name)}</button>${seller(p)?"":`<button class="chip" data-act="sched" data-id="${esc(p.id)}">🗓️ Jadwalka${D.ownProv.length>1?" · "+esc(p.name.split(" ")[0]):""}</button>`}`).join("")}<button class="chip" data-act="selfreg">➕ Xarun kale</button></div>`+dashHtml(D.own,D.ownProv,false)+
-   `<span class="lbl">Ballamaha soo socda (${up.length})</span>${up.length?up.map(b=>bkCard(b,true)).join(""):`<div class="empty">Ballan soo socda ma jiro.</div>`}`+acctFoot();
+   `<span class="lbl">Ballamaha soo socda (${up.length})</span>${up.length?up.map(b=>bkCard(b,true)).join(""):`<div class="empty">Ballan soo socda ma jiro.</div>`}`+staffBox()+acctFoot();
 }
 function renderAdminMain(sc){
   header("Maamul",false,`<button class="x" data-act="logout">Ka bax</button>`);
@@ -1648,6 +1707,10 @@ document.addEventListener("click",async e=>{
   else if(act==="podel"){if(!confirm("Tirtir diiwaankan lacag-bixinta?"))return;try{await api.delPayout(a.dataset.id)}catch(e){toast("Lama tirtirin.")}}
   else if(act==="bell"){try{const r=await Notification.requestPermission();toast(r==="granted"?"🔔 Ogeysiisyada waa la daaray ✓":"Ogeysiisyada waa la diiday. Ka daar settings-ka browser-ka.");beep();render()}catch(e){}}
   else if(act==="phdel"){grabEdit();S.edit.photo="";const y=sc.scrollTop;render();sc.scrollTop=y}
+  else if(act==="arrived"){const b=findB(a.dataset.id);if(!b)return;try{await api.arrived(b);toast("✓ Waa la calaamadeeyay: wuu yimid")}catch(e){toast("Lama kaydin. Isku day mar kale.")}}
+  else if(act==="vscan")vscan();
+  else if(act==="stadd"){const em=($("st_em").value||"").trim().toLowerCase(),nm=($("st_nm").value||"").trim(),pid=$("st_pid")?$("st_pid").value:(D.ownProv[0]||{}).id;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return toast("Geli email sax ah.");if(!pid)return;try{await api.addStaff(pid,em,nm);toast("✓ Shaqaalaha waa lagu daray")}catch(e){toast("Lama darin. Isku day mar kale.")}}
+  else if(act==="stdel"){if(!confirm("Ka saar shaqaalahan?"))return;try{await api.delStaff(a.dataset.id);toast("Waa laga saaray")}catch(e){toast("Lama saarin.")}}
   else if(act==="rcpt"){const b=findB(a.dataset.id)||(D.paidAll||[]).find(x=>x.id===a.dataset.id);if(b)receipt(b)}
   else if(act==="csv"){const k=a.dataset.v,d=today();
     if(k==="own")dlCSV(`maqaar-ballamaha-${d}.csv`,BK_COLS,[...D.own].sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time)));
@@ -1752,9 +1815,10 @@ async function saveEdit(){
 window.__mqOK=true;
 render();
 setTimeout(()=>{if(!D.ready){D.slow=true;render()}},12000);
+document.addEventListener("input",e=>{if(!e.target||e.target.id!=="vq")return;S.vq=e.target.value;clearTimeout(window.__vt);window.__vt=setTimeout(()=>{const n0=$("vq");const sc=$("scr"),pos=n0?n0.selectionStart:0,y=sc.scrollTop;render();sc.scrollTop=y;const n=$("vq");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}},300)});
 (async()=>{
   try{api=configured?await firebaseApi():demoApi()}catch(e){console.error(e);api=demoApi();toast("Firebase lama gaari karo. Nooca tusaalaha ayaa furan.")}
-  {const sp=new URLSearchParams(location.search),dp=sp.get("p");if(dp){S.deep=dp;history.replaceState(null,"",location.pathname)}if(sp.get("biz")){S.biz=true;history.replaceState(null,"",location.pathname)}}
+  {const sp=new URLSearchParams(location.search),dp=sp.get("p");if(dp){S.deep=dp;history.replaceState(null,"",location.pathname)}if(sp.get("biz")){S.biz=true;history.replaceState(null,"",location.pathname)}const rc=sp.get("rc");if(rc){S.vq=rc;S.tab="admin";history.replaceState(null,"",location.pathname)}}
   api.start();
   {const qp=new URLSearchParams(location.search),pd=qp.get("paid"),pfl=qp.get("payfail");
    if(pd||pfl){history.replaceState(null,"",location.pathname);S.tab="mine";
