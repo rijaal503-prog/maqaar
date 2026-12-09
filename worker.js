@@ -1,0 +1,474 @@
+// =====================================================================
+//  MAQAAR — server-ka lacag-bixinta Sifalo Pay (Cloudflare Worker)
+//
+//  1) App-ku wuxuu u soo diraa  POST /start {bookingId}
+//     → server-ku wuxuu Sifalo ka furaa bog lacag-bixin (EVC, Zaad,
+//       Sahal, eDahab, kaadh), wuxuuna app-ka u celiyaa link-ga.
+//  2) Marka macmiilku bixiyo, Sifalo wuxuu ku soo celinayaa
+//     GET /return/<bookingId>?sid=...  → server-ku wuxuu Sifalo ka
+//     hubiyaa (verify), kadibna ballanta Firebase-ka ku calaamadiyaa
+//     "paid: true", kadibna macmiilka dib ugu celiyaa app-ka.
+//
+//  3) Lacag toos ah (PIN taleefanka):  POST /charge {bookingId, account}
+//     iyo  POST /status {bookingId}  (hubin inta PIN-ka la sugayo)
+//
+//  Sirta (Settings → Variables and Secrets) — HA KU QORIN KOODHKAN:
+//    SIFALO_USER      API username-ka Sifalo (su_...)
+//    SIFALO_KEY       API key-ga Sifalo            (Secret)
+//    SIFALO_MODE      "live" ama "sandbox"
+//    FB_API_KEY       Firebase apiKey
+//    FB_PROJECT       maqaar
+//    PAY_EMAIL        email-ka koontada lacag-bixinta (Firebase user)
+//    PAY_PASSWORD     furaha sirta ah ee koontadaas  (Secret)
+//    APP_URL          https://rijaal503-prog.github.io/maqaar/
+//
+//  4) Ogeysiisyada taleefanka (Web Push) — sir cusub looma baahna:
+//     GET  /push/key       furaha guud (VAPID) — worker-ka ayaa abuura mar keliya
+//     POST /push/sub       {pid, endpoint, idToken}  milkiile/shaqaale ayaa is-diiwaangeliya
+//     POST /push/notify    {bookingId, idToken}      bukaanka kadib ballanta
+//     POST /push/test      {pid, idToken}            tijaabo
+//     GET  /push/msg?id=   service worker-ka ayaa fariinta akhriya
+// =====================================================================
+
+const SIFALO = {
+  live: {
+    gateway: "https://api.sifalopay.com/gateway/",
+    verify: "https://api.sifalopay.com/gateway/verify.php",
+    checkout: "https://pay.sifalo.com/checkout/",
+  },
+  sandbox: {
+    gateway: "https://spay-api.sifalo.net/gateway/",
+    verify: "https://spay-api.sifalo.net/gateway/verify.php",
+    checkout: "https://pay.sifalo.net/checkout/",
+  },
+};
+const ID_RE = /^[A-Za-z0-9_\-]{6,200}$/;
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    const app = env.APP_URL || "https://rijaal503-prog.github.io/maqaar/";
+    const appOrigin = new URL(app).origin;
+    const cors = {
+      "Access-Control-Allow-Origin": appOrigin,
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
+    };
+    const reply = (obj, status = 200) =>
+      new Response(JSON.stringify(obj), { status, headers: { ...cors, "Content-Type": "application/json" } });
+    const back = (q) => Response.redirect(`${app}${app.includes("?") ? "&" : "?"}${q}`, 302);
+    const sf = SIFALO[env.SIFALO_MODE === "sandbox" ? "sandbox" : "live"];
+
+    if (req.method === "OPTIONS") return new Response(null, { headers: cors });
+
+    // ---------- 4) Ogeysiisyada taleefanka ----------
+    if (url.pathname.startsWith("/push/")) {
+      try { return await pushRoute(req, env, url, reply, app); }
+      catch (e) { return reply({ ok: false, msg: "Ogeysiiska khalad ayaa ka dhacay.", err: String(e && e.message || e).slice(0, 160) }, 500); }
+    }
+
+    // ---------- 1) Bilow lacag-bixinta ----------
+    if (req.method === "POST" && (url.pathname === "/" || url.pathname === "/start")) {
+      let body;
+      try { body = await req.json(); } catch (e) { return reply({ ok: false, msg: "Codsi khaldan." }, 400); }
+      const bookingId = String(body.bookingId || "");
+      if (!ID_RE.test(bookingId)) return reply({ ok: false, msg: "Ballan lama helin." }, 400);
+      try {
+        const token = await fbSignIn(env);
+        const b = await getBooking(env, token, bookingId);
+        if (!b) return reply({ ok: false, msg: "Ballan lama helin." }, 404);
+        if (b.paid === true) return reply({ ok: true, already: true, msg: "Lacagta horay ayaa loo bixiyay ✓" });
+        if (b.status === "cancelled") return reply({ ok: false, msg: "Ballantan waa la joojiyay." }, 400);
+        const amount = Number(b.fee);
+        if (!(amount > 0)) return reply({ ok: false, msg: "Qiimaha ballanta lama garanayo." }, 400);
+
+        const returnUrl = `${url.origin}/return/${bookingId}`;
+        const s = await sifaloStart(env, sf, { amount, orderId: bookingId, returnUrl });
+        if (!s.ok) return reply({ ok: false, msg: s.msg || "Sifalo lama gaari karo hadda. Isku day mar kale." }, 502);
+        return reply({ ok: true, url: s.url });
+      } catch (e) {
+        return reply({ ok: false, msg: "Khalad ayaa dhacay. Isku day mar kale.", err: String(e && e.message || e).slice(0, 160) }, 500);
+      }
+    }
+
+    // ---------- 1b) Lacag toos ah: PIN ayaa taleefanka macmiilka ku soo booda ----------
+    if (req.method === "POST" && (url.pathname === "/charge" || url.pathname === "/status")) {
+      let body;
+      try { body = await req.json(); } catch (e) { return reply({ ok: false, msg: "Codsi khaldan." }, 400); }
+      const bookingId = String(body.bookingId || "");
+      if (!ID_RE.test(bookingId)) return reply({ ok: false, msg: "Ballan lama helin." }, 400);
+      try {
+        const token = await fbSignIn(env);
+        const b = await getBooking(env, token, bookingId);
+        if (!b) return reply({ ok: false, msg: "Ballan lama helin." }, 404);
+        if (b.paid === true) return reply({ ok: true, paid: true, msg: "Lacagta waa la helay ✓" });
+        if (b.status === "cancelled") return reply({ ok: false, msg: "Ballantan waa la joojiyay." }, 400);
+        const amount = Number(b.fee);
+        if (!(amount > 0)) return reply({ ok: false, msg: "Qiimaha ballanta lama garanayo." }, 400);
+
+        // --- /status: hubi lacag sugaysa ---
+        if (url.pathname === "/status") {
+          if (!b.paySid) return reply({ ok: false, pending: false, msg: "Lacag-bixin lama bilaabin." });
+          const v = await sifaloVerify(sf, b.paySid);
+          const okAmount = v.amount == null || Math.abs(Number(v.amount) - amount) < 0.01;
+          if (v.success && okAmount) { await markPaid(env, token, bookingId, b.paySid, v.method); return reply({ ok: true, paid: true, msg: "Lacagta waa la helay ✓" }); }
+          if (v.code === "603" || v.code == null) return reply({ ok: true, pending: true, msg: "Weli waa la sugayaa PIN-ka." });
+          return reply({ ok: false, msg: codeMsg(v.code, v.response) });
+        }
+
+        // --- /charge: dir codsiga PIN-ka ---
+        const acc = walletAccount(body.account || b.payFrom || b.phone);
+        if (!acc) return reply({ ok: false, msg: "Lambarka lacagta sax ma aha. Tusaale: 615123456, 634123456, 907123456 ama 625123456." }, 400);
+        const r = await fetch(sf.gateway, {
+          method: "POST",
+          headers: { Authorization: basicAuth(env), "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            account: acc.account, gateway: acc.gateway, amount: amount.toFixed(2), currency: "USD",
+            order_id: bookingId, webhook_url: `${url.origin}/hook/${bookingId}`,
+          }),
+        });
+        let j = {};
+        try { j = JSON.parse(await r.text()); } catch (e) {}
+        const code = String(j.code ?? "");
+        const sid = String(j.sid || "");
+        if (sid) await patchFields(env, token, bookingId, { paySid: { stringValue: sid.slice(0, 80) }, payFrom: { stringValue: acc.account } });
+        if (code === "601") { await markPaid(env, token, bookingId, sid, acc.gateway); return reply({ ok: true, paid: true, msg: "Lacagta waa la helay ✓" }); }
+        if (code === "603") return reply({ ok: true, pending: true, msg: "Geli PIN-ka taleefankaaga." });
+        return reply({ ok: false, msg: codeMsg(code, j.response) });
+      } catch (e) {
+        return reply({ ok: false, msg: "Khalad ayaa dhacay. Isku day mar kale.", err: String(e && e.message || e).slice(0, 160) }, 500);
+      }
+    }
+
+    // ---------- 1c) Webhook-ka Sifalo: had iyo jeer waa la hubiyaa (verify) ----------
+    if (req.method === "POST" && url.pathname.startsWith("/hook/")) {
+      const bookingId = url.pathname.slice("/hook/".length);
+      if (!ID_RE.test(bookingId)) return new Response("bad", { status: 400 });
+      try {
+        let sid = "";
+        try { const t = await req.text(); try { sid = JSON.parse(t).sid || ""; } catch (e) { sid = new URLSearchParams(t).get("sid") || ""; } } catch (e) {}
+        const token = await fbSignIn(env);
+        const b = await getBooking(env, token, bookingId);
+        if (!b || b.paid === true) return new Response("ok");
+        sid = sid || b.paySid || "";
+        if (!sid) return new Response("ok");
+        const v = await sifaloVerify(sf, sid);
+        const okAmount = v.amount == null || Math.abs(Number(v.amount) - Number(b.fee)) < 0.01;
+        const okOrder = v.orderId == null || String(v.orderId) === bookingId;
+        if (v.success && okAmount && okOrder) await markPaid(env, token, bookingId, sid, v.method);
+        return new Response("ok");
+      } catch (e) { return new Response("err", { status: 500 }); }
+    }
+
+    // ---------- 2) Sifalo ayaa macmiilka soo celinaya ----------
+    if (req.method === "GET" && url.pathname.startsWith("/return/")) {
+      // Sifalo waxay ku dari kartaa ?sid=...&order_id=... ; si ammaan ah u akhri
+      const rawId = decodeURIComponent(url.pathname.slice("/return/".length)).split(/[?&]/)[0];
+      const bookingId = ID_RE.test(rawId) ? rawId : String(url.searchParams.get("order_id") || "");
+      const sid = String(url.searchParams.get("sid") || (url.pathname.match(/sid=([^&/]+)/) || [])[1] || "");
+      if (!ID_RE.test(bookingId)) return back("payfail=1");
+      if (!sid) return back(`payfail=${encodeURIComponent(bookingId)}`);
+      try {
+        const token = await fbSignIn(env);
+        const b = await getBooking(env, token, bookingId);
+        if (!b) return back("payfail=1");
+        if (b.paid === true) return back(`paid=${encodeURIComponent(bookingId)}`);
+        const v = await sifaloVerify(sf, sid);
+        const okAmount = v.amount == null || Math.abs(Number(v.amount) - Number(b.fee)) < 0.01;
+        const okOrder = v.orderId == null || String(v.orderId) === bookingId;
+        if (!(v.success && okAmount && okOrder)) return back(`payfail=${encodeURIComponent(bookingId)}`);
+        await markPaid(env, token, bookingId, sid, v.method);
+        return back(`paid=${encodeURIComponent(bookingId)}`);
+      } catch (e) {
+        return back(`payfail=${encodeURIComponent(bookingId)}`);
+      }
+    }
+
+    return reply({ ok: true, msg: "Maqaar payments (Sifalo)" });
+  },
+};
+
+// ---------------- Sifalo ----------------
+function basicAuth(env) {
+  return "Basic " + btoa(`${env.SIFALO_USER}:${env.SIFALO_KEY}`);
+}
+
+async function sifaloStart(env, sf, { amount, orderId, returnUrl }) {
+  const payload = { amount: amount.toFixed(2), gateway: "checkout", currency: "USD", return_url: returnUrl, order_id: orderId };
+  // Marka hore JSON, haddii aysan shaqeyn form-urlencoded
+  const tries = [
+    { "Content-Type": "application/json", body: JSON.stringify(payload) },
+    { "Content-Type": "application/x-www-form-urlencoded", body: new URLSearchParams(payload).toString() },
+  ];
+  let lastMsg = "";
+  for (const t of tries) {
+    const r = await fetch(sf.gateway, {
+      method: "POST",
+      headers: { Authorization: basicAuth(env), "Content-Type": t["Content-Type"], Accept: "application/json" },
+      body: t.body,
+    });
+    const txt = await r.text();
+    let j = {};
+    try { j = JSON.parse(txt); } catch (e) {}
+    const d = j.data && typeof j.data === "object" ? j.data : j;
+    const key = d.key || d.payment_key || j.key;
+    const token = d.token || d.payment_token || j.token;
+    if (key && token) {
+      return { ok: true, url: `${sf.checkout}?key=${encodeURIComponent(key)}&token=${encodeURIComponent(token)}` };
+    }
+    const link = d.checkout_url || d.url || d.link;
+    if (link && /^https:\/\//.test(link)) return { ok: true, url: link };
+    if (r.status === 401 || r.status === 403) return { ok: false, msg: "Furayaasha Sifalo waa khalad (401). Hubi SIFALO_USER iyo SIFALO_KEY." };
+    lastMsg = String(j.message || j.msg || j.error || "").slice(0, 160);
+  }
+  return { ok: false, msg: lastMsg ? `Sifalo: ${lastMsg}` : "" };
+}
+
+async function sifaloVerify(sf, sid) {
+  const tries = [
+    { ct: "application/json", body: JSON.stringify({ sid }) },
+    { ct: "application/x-www-form-urlencoded", body: new URLSearchParams({ sid }).toString() },
+  ];
+  for (const t of tries) {
+    const r = await fetch(sf.verify, { method: "POST", headers: { "Content-Type": t.ct, Accept: "application/json" }, body: t.body });
+    let j = {};
+    try { j = JSON.parse(await r.text()); } catch (e) { continue; }
+    const d = j.data && typeof j.data === "object" ? { ...j, ...j.data } : j;
+    if (d.status == null && d.code == null) continue;
+    return {
+      success: String(d.status).toLowerCase() === "success" && String(d.code) === "601",
+      amount: d.amount ?? null,
+      orderId: d.order_id ?? null,
+      method: d.payment_type || d.gateway || d.payment_method || d.method || "",
+      code: d.code == null ? null : String(d.code),
+      response: d.response || "",
+    };
+  }
+  return { success: false };
+}
+
+// 61/63/90 (Waafi: EVC, Zaad, Sahal) ama 62/65 (eDahab) → 2526xxxxxxxx
+function walletAccount(p) {
+  let x = String(p || "").replace(/\D/g, "");
+  if (x.startsWith("00")) x = x.slice(2);
+  if (x.startsWith("252")) x = x.slice(3);
+  if (x.startsWith("0")) x = x.slice(1);
+  if (!/^\d{9}$/.test(x)) return null;
+  const pre = x.slice(0, 2);
+  if (pre === "62" || pre === "65") return { account: "252" + x, gateway: "edahab" };
+  if (["61", "63", "90", "77", "68"].includes(pre)) return { account: "252" + x, gateway: "waafi" };
+  return null;
+}
+
+function codeMsg(code, response) {
+  if (code === "604") return "Haraaga lacagta kuma filna. Ku shubo, kadib isku day mar kale.";
+  if (code === "600") return `Lacag-bixinta waa la diiday${response ? ": " + String(response).slice(0, 80) : "."} Isku day mar kale.`;
+  if (code === "0" || code === "404") return "Server-ka lacagta khalad ayaa ka dhacay. Maamulka la xiriir.";
+  return "Lacag-bixinta lama dhammaystirin. Isku day mar kale.";
+}
+
+// ---------------- Firebase ----------------
+async function fbSignIn(env) {
+  const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${env.FB_API_KEY}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: env.PAY_EMAIL, password: env.PAY_PASSWORD, returnSecureToken: true }),
+  });
+  const j = await r.json();
+  if (!j.idToken) throw new Error("firebase-signin: " + ((j.error && j.error.message) || r.status));
+  return j.idToken;
+}
+
+function docUrl(env, id) {
+  return `https://firestore.googleapis.com/v1/projects/${env.FB_PROJECT || "maqaar"}/databases/(default)/documents/bookings/${id}`;
+}
+
+async function getBooking(env, token, id) {
+  const r = await fetch(docUrl(env, id), { headers: { Authorization: `Bearer ${token}` } });
+  if (!r.ok) return null;
+  const f = (await r.json()).fields || {};
+  const out = {};
+  for (const [k, v] of Object.entries(f)) out[k] = v.stringValue ?? v.integerValue ?? v.doubleValue ?? v.booleanValue ?? null;
+  return out;
+}
+
+async function patchFields(env, token, id, fields) {
+  const mask = Object.keys(fields).map((k) => `updateMask.fieldPaths=${k}`).join("&");
+  const r = await fetch(`${docUrl(env, id)}?${mask}`, {
+    method: "PATCH",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ fields }),
+  });
+  if (!r.ok) throw new Error("firestore-update");
+}
+
+async function markPaid(env, token, id, sid, method) {
+  const mask = ["paid", "payRef", "payNet", "paidAt"].map((k) => `updateMask.fieldPaths=${k}`).join("&");
+  const r = await fetch(`${docUrl(env, id)}?${mask}`, {
+    method: "PATCH",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ fields: {
+      paid: { booleanValue: true },
+      payRef: { stringValue: String(sid).slice(0, 80) },
+      payNet: { stringValue: `Sifalo${method ? " · " + String(method).slice(0, 20) : ""}` },
+      paidAt: { timestampValue: new Date().toISOString() },
+    } }),
+  });
+  if (!r.ok) throw new Error("firestore-update");
+}
+
+// ---------------- Ogeysiisyada (Web Push, payload la'aan) ----------------
+const PUSH_HOSTS = /^(fcm\.googleapis\.com|android\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.push\.apple\.com|[a-z0-9.-]+\.notify\.windows\.com|[a-z0-9.-]+\.push\.services\.mozilla\.com)$/;
+const b64u = (u8) => btoa(String.fromCharCode(...new Uint8Array(u8))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64uStr = (s) => b64u(new TextEncoder().encode(s));
+const sha = async (s) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 40);
+function jwtPayload(t) { try { return JSON.parse(atob(String(t).split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); } catch (e) { return {}; } }
+
+function fsBase(env) { return `https://firestore.googleapis.com/v1/projects/${env.FB_PROJECT || "maqaar"}/databases/(default)/documents`; }
+function unwrap(fields) {
+  const out = {};
+  for (const [k, v] of Object.entries(fields || {})) out[k] = v.stringValue ?? v.integerValue ?? v.doubleValue ?? v.booleanValue ?? v.timestampValue ?? null;
+  return out;
+}
+function wrap(obj) {
+  const f = {};
+  for (const [k, v] of Object.entries(obj)) {
+    if (typeof v === "boolean") f[k] = { booleanValue: v };
+    else if (typeof v === "number") f[k] = Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+    else f[k] = { stringValue: String(v) };
+  }
+  return f;
+}
+async function fsGet(env, token, path) {
+  const r = await fetch(`${fsBase(env)}/${path}`, { headers: { Authorization: `Bearer ${token}` } });
+  if (!r.ok) return null;
+  return unwrap((await r.json()).fields);
+}
+async function fsSet(env, token, path, obj, mustNotExist) {
+  const r = await fetch(`${fsBase(env)}/${path}${mustNotExist ? "?currentDocument.exists=false" : ""}`, {
+    method: "PATCH", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ fields: wrap(obj) }),
+  });
+  return r.ok;
+}
+async function fsDel(env, token, path) { await fetch(`${fsBase(env)}/${path}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }); }
+async function fsWhere(env, token, coll, field, value) {
+  const r = await fetch(`${fsBase(env)}:runQuery`, {
+    method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: coll }], where: { fieldFilter: { field: { fieldPath: field }, op: "EQUAL", value: { stringValue: value } } }, limit: 50 } }),
+  });
+  if (!r.ok) return [];
+  return (await r.json()).filter((x) => x.document).map((x) => ({ id: x.document.name.split("/").pop(), ...unwrap(x.document.fields) }));
+}
+
+async function getVapid(env, token) {
+  let d = await fsGet(env, token, "pushcfg/vapid");
+  if (d && d.pub && d.jwk) return { pub: d.pub, jwk: JSON.parse(d.jwk) };
+  const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  const j = await crypto.subtle.exportKey("jwk", kp.privateKey);
+  const jwk = { kty: j.kty, crv: j.crv, x: j.x, y: j.y, d: j.d };
+  const pub = b64u(await crypto.subtle.exportKey("raw", kp.publicKey));
+  const ok = await fsSet(env, token, "pushcfg/vapid", { pub, jwk: JSON.stringify(jwk) }, true);
+  if (!ok) { d = await fsGet(env, token, "pushcfg/vapid"); if (d && d.pub) return { pub: d.pub, jwk: JSON.parse(d.jwk) }; throw new Error("vapid"); }
+  return { pub, jwk };
+}
+
+async function vapidJwt(v, aud, app) {
+  const key = await crypto.subtle.importKey("jwk", v.jwk, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const head = b64uStr(JSON.stringify({ typ: "JWT", alg: "ES256" }));
+  const body = b64uStr(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: app }));
+  const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, new TextEncoder().encode(`${head}.${body}`));
+  return `${head}.${body}.${b64u(sig)}`;
+}
+
+async function sendPush(v, endpoint, urgent, app) {
+  const jwt = await vapidJwt(v, new URL(endpoint).origin, app);
+  const r = await fetch(endpoint, {
+    method: "POST",
+    headers: { TTL: urgent ? "600" : "86400", Urgency: urgent ? "high" : "normal", Authorization: `vapid t=${jwt}, k=${v.pub}`, "Content-Length": "0" },
+  });
+  return r.status;
+}
+
+// Milkiile ama shaqaale ma yahay? Waxaa la akhrinayaa isagoo isticmaalaya token-kiisa (xeerarka Firestore ayaa go'aaminaya)
+async function canManage(env, idToken, pid) {
+  if (await fsGet(env, idToken, `owners/${pid}`)) return true;
+  const em = String(jwtPayload(idToken).email || "").toLowerCase();
+  if (em && (await fsGet(env, idToken, `staff/${encodeURIComponent(pid + "_" + em)}`))) return true;
+  return false;
+}
+
+async function deliver(env, token, pid, msg, app) {
+  const v = await getVapid(env, token);
+  const subs = await fsWhere(env, token, "pushsubs", "pid", pid);
+  let sent = 0;
+  for (const s of subs) {
+    await fsSet(env, token, `pushmsg/${s.id}`, { ...msg, at: Date.now() });
+    try {
+      const st = await sendPush(v, s.endpoint, !!msg.urgent, app);
+      if (st === 404 || st === 410) await fsDel(env, token, `pushsubs/${s.id}`);
+      else if (st >= 200 && st < 300) sent++;
+    } catch (e) {}
+  }
+  return { sent, subs: subs.length };
+}
+
+async function pushRoute(req, env, url, reply, app) {
+  const P = url.pathname;
+  if (req.method === "GET" && P === "/push/key") {
+    const token = await fbSignIn(env);
+    return reply({ ok: true, key: (await getVapid(env, token)).pub });
+  }
+  if (req.method === "GET" && P === "/push/msg") {
+    const id = String(url.searchParams.get("id") || "");
+    if (!/^[a-f0-9]{40}$/.test(id)) return reply({ ok: false }, 400);
+    const token = await fbSignIn(env);
+    const m = await fsGet(env, token, `pushmsg/${id}`);
+    return reply(m ? { ok: true, title: m.title, body: m.body, url: m.url, tag: m.tag, urgent: m.urgent === true } : { ok: false });
+  }
+  if (req.method !== "POST") return reply({ ok: false }, 405);
+  let body;
+  try { body = await req.json(); } catch (e) { return reply({ ok: false, msg: "Codsi khaldan." }, 400); }
+  const idToken = String(body.idToken || "");
+  if (idToken.split(".").length !== 3) return reply({ ok: false, msg: "Fadlan gal." }, 401);
+
+  if (P === "/push/sub" || P === "/push/test") {
+    const pid = String(body.pid || "");
+    if (!/^[A-Za-z0-9_\-]{1,200}$/.test(pid)) return reply({ ok: false, msg: "Xarun lama helin." }, 400);
+    if (!(await canManage(env, idToken, pid))) return reply({ ok: false, msg: "Xaruntan uma lihid oggolaansho." }, 403);
+    const token = await fbSignIn(env);
+    if (P === "/push/test") {
+      const r = await deliver(env, token, pid, { title: "🔔 Maqaar · Tijaabo", body: "Ogeysiisyadu way shaqaynayaan ✓ Ballan kasta oo cusub halkan ayay kaaga imanaysaa.", url: `${app}?tab=admin`, tag: "test" }, app);
+      return reply({ ok: true, ...r });
+    }
+    let ep;
+    try { ep = new URL(String(body.endpoint || "")); } catch (e) { return reply({ ok: false, msg: "Endpoint khaldan." }, 400); }
+    if (ep.protocol !== "https:" || !PUSH_HOSTS.test(ep.hostname)) return reply({ ok: false, msg: "Endpoint lama aqbali karo." }, 400);
+    const id = await sha(ep.href);
+    await fsSet(env, token, `pushsubs/${id}`, { pid, endpoint: ep.href, at: Date.now() });
+    return reply({ ok: true, id });
+  }
+
+  if (P === "/push/notify") {
+    const bid = String(body.bookingId || "");
+    if (!ID_RE.test(bid)) return reply({ ok: false }, 400);
+    // Bukaanka keliya ayaa akhriyi kara ballantiisa: tani waxay caddaynaysaa inuu isagu sameeyay
+    const mine = await fsGet(env, idToken, `bookings/${bid}`);
+    if (!mine) return reply({ ok: false, msg: "Ballan lama helin." }, 404);
+    const token = await fbSignIn(env);
+    const b = await getBooking(env, token, bid);
+    if (!b || b.status === "cancelled") return reply({ ok: false });
+    const n = Number(b.pushN || 0);
+    if (n >= 2) return reply({ ok: true, skip: true });
+    await patchFields(env, token, bid, { pushN: { integerValue: String(n + 1) } });
+    const first = String(b.name || "Bukaan").trim().split(/\s+/)[0].slice(0, 20);
+    const fee = Number(b.fee) || 0;
+    const pay = b.paid === true ? " · ✓ La bixiyay" : fee > 0 ? "" : " · 🎁 Bilaash";
+    let msg;
+    if (b.mode === "Online" && /degdeg/i.test(String(b.service || ""))) msg = { title: "📹 Bukaan ayaa hadda kula hadlaya", body: `${first} · La-tashi degdeg ah${pay} · Fur Maqaar oo gal wicitaanka`, urgent: true, tag: "now-" + bid };
+    else if (b.mode === "Sawir") msg = { title: "📸 Su'aal sawir cusub", body: `${first} · ka jawaab 24 saac gudahood${pay}`, tag: "sawir-" + bid };
+    else msg = { title: "📅 Ballan cusub", body: `${first} · ${String(b.service || "").slice(0, 40)} · ${b.date} ${b.time}${pay}`, tag: "bk-" + bid };
+    const r = await deliver(env, token, String(b.doctorId || ""), { ...msg, url: `${app}?tab=admin` }, app);
+    return reply({ ok: true, ...r });
+  }
+  return reply({ ok: false }, 404);
+}
