@@ -1,5 +1,5 @@
 // Maqaar service worker: network-first, cache as offline fallback.
-const CACHE = "maqaar-v2";
+const CACHE = "maqaar-v3";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "privacy.html", "terms.html", "caawimaad.html"];
 
 self.addEventListener("install", e => {
