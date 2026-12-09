@@ -20,7 +20,7 @@
 //    FB_PROJECT       maqaar
 //    PAY_EMAIL        email-ka koontada lacag-bixinta (Firebase user)
 //    PAY_PASSWORD     furaha sirta ah ee koontadaas  (Secret)
-//    APP_URL          https://rijaal503-prog.github.io/maqaar/
+//    APP_URL          https://maqaar.com/
 //
 //  4) Ogeysiisyada taleefanka (Web Push) — sir cusub looma baahna:
 //     GET  /push/key       furaha guud (VAPID) — worker-ka ayaa abuura mar keliya
@@ -47,10 +47,15 @@ const ID_RE = /^[A-Za-z0-9_\-]{6,200}$/;
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
-    const app = env.APP_URL || "https://rijaal503-prog.github.io/maqaar/";
-    const appOrigin = new URL(app).origin;
+    // Domain-ka rasmiga ah: maqaar.com (github.io wuxuu si toos ah ugu wareejinayaa)
+    const app0 = env.APP_URL || "https://maqaar.com/";
+    const app = /github\.io/.test(app0) ? "https://maqaar.com/" : app0;
+    const ORIGINS = [new URL(app).origin, "https://maqaar.com", "https://www.maqaar.com", "https://rijaal503-prog.github.io"];
+    const reqOrigin = req.headers.get("Origin") || "";
+    const appOrigin = ORIGINS.includes(reqOrigin) ? reqOrigin : new URL(app).origin;
     const cors = {
       "Access-Control-Allow-Origin": appOrigin,
+      "Vary": "Origin",
       "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type",
     };
