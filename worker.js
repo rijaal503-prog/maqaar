@@ -124,19 +124,27 @@ export default {
         // --- /charge: dir codsiga PIN-ka ---
         const acc = walletAccount(body.account || b.payFrom || b.phone);
         if (!acc) return reply({ ok: false, msg: "Lambarka lacagta sax ma aha. Tusaale: 615123456, 634123456, 907123456 ama 625123456." }, 400);
-        const r = await fetch(sf.gateway, {
-          method: "POST",
-          headers: { Authorization: basicAuth(env), "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({
-            account: acc.account, gateway: acc.gateway, amount: amount.toFixed(2), currency: "USD",
-            order_id: bookingId, webhook_url: `${url.origin}/hook/${bookingId}`,
-          }),
-        });
-        let j = {};
-        try { j = JSON.parse(await r.text()); } catch (e) {}
-        const code = String(j.code ?? "");
+        // 252 + lambarka (eDahab iyo Waafi labadaba waa la xaqiijiyay inay gaaraan shirkadda)
+        const forms = [acc.account];
+        let j = {}, code = "";
+        for (const account of forms) {
+          const orderId = `${bookingId}_${Date.now().toString(36)}`; // order_id cusub isku day kasta
+          const r = await fetch(sf.gateway, {
+            method: "POST",
+            headers: { Authorization: basicAuth(env), "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({
+              account, gateway: acc.gateway, amount: amount.toFixed(2), currency: "USD",
+              order_id: orderId, webhook_url: `${url.origin}/hook/${bookingId}`,
+            }),
+          });
+          j = {};
+          try { j = JSON.parse(await r.text()); } catch (e) {}
+          code = String(j.code ?? "");
+          console.log("charge", JSON.stringify({ gw: acc.gateway, fmt: account.length, http: r.status, code, resp: String(j.response || j.message || "").slice(0, 120) }));
+        }
         const sid = String(j.sid || "");
         if (sid) await patchFields(env, token, bookingId, { paySid: { stringValue: sid.slice(0, 80) }, payFrom: { stringValue: acc.account } });
+        if (acc.gateway === "edahab" && code === "600") return reply({ ok: false, msg: codeMsg("600", "Receiver is not available") });
         if (code === "601") { await markPaid(env, token, bookingId, sid, acc.gateway); return reply({ ok: true, paid: true, msg: "Lacagta waa la helay ✓" }); }
         if (code === "603") return reply({ ok: true, pending: true, msg: "Geli PIN-ka taleefankaaga." });
         return reply({ ok: false, msg: codeMsg(code, j.response) });
@@ -159,7 +167,7 @@ export default {
         if (!sid) return new Response("ok");
         const v = await sifaloVerify(sf, sid);
         const okAmount = v.amount == null || Math.abs(Number(v.amount) - Number(b.fee)) < 0.01;
-        const okOrder = v.orderId == null || String(v.orderId) === bookingId;
+        const okOrder = v.orderId == null || String(v.orderId) === bookingId || String(v.orderId).startsWith(bookingId + "_");
         if (v.success && okAmount && okOrder) await markPaid(env, token, bookingId, sid, v.method);
         return new Response("ok");
       } catch (e) { return new Response("err", { status: 500 }); }
@@ -180,7 +188,7 @@ export default {
         if (b.paid === true) return back(`paid=${encodeURIComponent(bookingId)}`);
         const v = await sifaloVerify(sf, sid);
         const okAmount = v.amount == null || Math.abs(Number(v.amount) - Number(b.fee)) < 0.01;
-        const okOrder = v.orderId == null || String(v.orderId) === bookingId;
+        const okOrder = v.orderId == null || String(v.orderId) === bookingId || String(v.orderId).startsWith(bookingId + "_");
         if (!(v.success && okAmount && okOrder)) return back(`payfail=${encodeURIComponent(bookingId)}`);
         await markPaid(env, token, bookingId, sid, v.method);
         return back(`paid=${encodeURIComponent(bookingId)}`);
@@ -260,12 +268,13 @@ function walletAccount(p) {
   if (x.startsWith("0")) x = x.slice(1);
   if (!/^\d{9}$/.test(x)) return null;
   const pre = x.slice(0, 2);
-  if (pre === "62" || pre === "65") return { account: "252" + x, gateway: "edahab" };
-  if (["61", "63", "90", "77", "68"].includes(pre)) return { account: "252" + x, gateway: "waafi" };
+  if (pre === "62" || pre === "65") return { account: "252" + x, local: x, gateway: "edahab" };
+  if (["61", "63", "90", "77", "68"].includes(pre)) return { account: "252" + x, local: x, gateway: "waafi" };
   return null;
 }
 
 function codeMsg(code, response) {
+  if (/receiver is not available/i.test(String(response || ""))) return "Habkan lacag-bixinta (eDahab) hadda kuma shaqaynayo Maqaar. Fadlan isticmaal EVC Plus, Zaad ama Sahal.";
   if (code === "604") return "Haraaga lacagta kuma filna. Ku shubo, kadib isku day mar kale.";
   if (code === "600") return `Lacag-bixinta waa la diiday${response ? ": " + String(response).slice(0, 80) : "."} Isku day mar kale.`;
   if (code === "0" || code === "404") return "Server-ka lacagta khalad ayaa ka dhacay. Maamulka la xiriir.";

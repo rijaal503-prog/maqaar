@@ -9,7 +9,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Maqaar","url":"https://maqaar.com/","inLanguage":"so","description":"Ballanso dhakhaatiirta maqaarka iyo kiliinigyada maqaarka ee Soomaaliya."},{"@type":"Organization","name":"Maqaar","url":"https://maqaar.com/","logo":"https://maqaar.com/icon-512.png","email":"rijaal503@gmail.com","areaServed":["Muqdisho","Hargeysa","Nairobi"]}]}</script>
 <meta property="og:type" content="website"><meta property="og:site_name" content="Maqaar">
 <meta property="og:title" content="Maqaar · Ballanso dhakhtarka maqaarka">
-<meta property="og:description" content="Dhakhaatiirta maqaarka ee Soomaaliya: finanka, baro madow, cambaar, bahaq. Ballanso online, ku bixi EVC Plus, Zaad, Sahal ama eDahab.">
+<meta property="og:description" content="Dhakhaatiirta maqaarka ee Soomaaliya: finanka, baro madow, cambaar, bahaq. Ballanso online, ku bixi EVC Plus, Zaad ama Sahal.">
 <meta property="og:image" content="https://maqaar.com/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://maqaar.com/">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://maqaar.com/og.jpg">
@@ -760,6 +760,7 @@ const CATS={doctor:["Dermatology & Clinics","doctor",["Finanka","Nabarro","Caabu
  shop:["Skincare Products","shop",["Sunscreen","Kareem qoyaan","Sabuun","Serum"]]};
 const COMMISSION=0;
 const MAXB=3;
+const EDAHAB_OK=false,EDAHAB_TXT="eDahab weli kuma shaqaynayo Maqaar (waa la furayaa dhawaan). Fadlan ku bixi EVC Plus, Zaad ama Sahal.";
 const LIMIT_TXT="Maanta 3 ballan ayaad samaysay (xadka maalintii). Berri isku day, ama xarunta si toos ah u wac.";
 const LEG={salon:"facial",home:"massage",company:"shop"};
 const norm=p=>{if(LEG[p.kind]){p={...p,legacyKind:p.kind,kind:LEG[p.kind]};if(p.legacyKind==="home")p.homeService=true}return p};
@@ -1130,12 +1131,13 @@ function renderMatch(sc){
   ${L.map(p=>{const fee=isFree(p)?0:(Number(p.telePrice)||minPrice(p)||10);return `<div class="card mrow"><button class="mh" data-act="open" data-id="${esc(p.id)}"><span class="mav" style="${avStyle(p)}">${photoOk(p.photo)?"":esc(ini(p.name))}</span><span style="flex:1;min-width:0"><b>${esc(p.name)}${VB(p)}${FB(p)}</b><small>${esc(kls(p))} · 📍 ${esc(p.city||"")}${rate(p.id).n?` · ${STAR} ${rate(p.id).avg.toFixed(1)}`:""}</small>${isLive(p)?`<em class="lvb">🟢 Hadda online</em>`:""}</span></button>
    <div class="mact">${isLive(p)&&p.online?`<button class="mbig" data-act="nowcall" data-id="${esc(p.id)}">📹 La hadal hadda · ${money(fee)}</button>`:""}${p.tele?`<button data-act="symtele" data-id="${esc(p.id)}">📸 Sawir u dir</button>`:""}<button data-act="open" data-id="${esc(p.id)}">📅 Ballanso</button></div></div>`}).join("")||`<div class="empty">Weli dhakhtar lama helin.</div>`}
   ${S.msg&&S.msg.now?`<div class="msg ${S.msg.err?"err":""}" id="msg">${esc(S.msg.t)}${S.msg.room?`<a class="wabig" style="background:var(--b)" href="${esc(S.msg.room)}" target="_blank" rel="noopener">📹 Gal wicitaanka hadda</a>`:""}${S.msg.wa?`<a class="wabig" href="${esc(S.msg.wa)}" target="_blank" rel="noopener">💬 U sheeg dhakhtarka WhatsApp</a>`:""}</div>`:""}
-  ${S.needMe?`<div class="card" id="needme" style="margin-top:12px;border:2px solid var(--b)"><b class="ah">Xogtaada (hal mar oo keliya)</b><label class="lbl" for="nm">Magacaaga</label><input class="in" id="nm" value="${esc(profile.name||"")}"><label class="lbl" for="ph">Lambarkaaga (EVC · Zaad · Sahal · eDahab)</label><input class="in" id="ph" type="tel" inputmode="tel" placeholder="61xxxxxxx" value="${esc(profile.phone||"")}"><button class="btn" style="margin-top:10px" data-act="nowcall" data-id="${esc(S.needMe)}">📹 Sii wad · bixi & la hadal</button></div>`:""}
+  ${S.needMe?`<div class="card" id="needme" style="margin-top:12px;border:2px solid var(--b)"><b class="ah">Xogtaada (hal mar oo keliya)</b><label class="lbl" for="nm">Magacaaga</label><input class="in" id="nm" value="${esc(profile.name||"")}"><label class="lbl" for="ph">Lambarkaaga (EVC Plus · Zaad · Sahal)</label><input class="in" id="ph" type="tel" inputmode="tel" placeholder="61xxxxxxx" value="${esc(profile.phone||"")}"><button class="btn" style="margin-top:10px" data-act="nowcall" data-id="${esc(S.needMe)}">📹 Sii wad · bixi & la hadal</button></div>`:""}
   <div class="mt" style="text-align:center;margin-top:14px;font-size:12px">Natiijadan waa hagid keliya, ma aha baaritaan caafimaad. Dhakhtarka ayaa go'aaminaya.</div>`;
 }
 async function nowCall(btn,p){grabForm();const nm=(profile.name||"").trim(),ph=(profile.phone||"").replace(/\s/g,""),fee=isFree(p)?0:(Number(p.telePrice)||minPrice(p)||10);
   const fail=x=>{S.msg={now:1,err:1,t:x};render();const m=$("msg");m&&m.scrollIntoView({behavior:"smooth",block:"center"})};
   if(nm.length<3||!/^\+?\d{9,15}$/.test(ph)){S.needMe=p.id;render();return}
+  if(fee>0&&!EDAHAB_OK&&/^(\+?252)?6[25]\d{7}$/.test(ph))return fail(EDAHAB_TXT);
   btn.disabled=true;btn.textContent="Waa la dirayaa…";
   try{const d=new Date(),tm=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
     const bid=await api.bookNow({doctorId:p.id,doctorName:p.name,city:p.city,kind:p.kind||"",category:"skin",service:"La-tashi degdeg ah (online)",serviceMins:20,fee,date:today(),time:tm,mode:"Online",address:"",name:nm.slice(0,99),phone:ph,reason:String(S.match.t||"").slice(0,300),status:"pending",payMode:fee>0?"auto":"free",payFrom:fee>0?ph:"",paid:false});
@@ -1156,7 +1158,7 @@ function renderTele(sc){
    <label class="lbl" for="t_q">Su'aashaada</label><textarea class="in" id="t_q" maxlength="600" placeholder="Tusaale: Finan ayaa wajigayga ka soo baxa 3 bilood, kareem waan isticmaalay laakiin ma bogsan…">${esc(t.q||"")}</textarea></section>
   <section class="fs"><div class="fsh"><span>3</span><div><b>Xogtaada & lacagta</b></div></div>
    ${profile.reg?`<div class="me" style="margin-top:12px;box-shadow:none"><span class="mav">${esc(ini(profile.name||"?"))}</span><div><b>${esc(profile.name||"")}</b><small>📱 ${esc(profile.phone||"")} · lacagta halkan ayaa laga jarayaa</small></div></div>`
-   :`<label class="lbl" for="nm">Magacaaga</label><input class="in" id="nm" value="${esc(profile.name||"")}" autocomplete="name"><label class="lbl" for="ph">Lambarkaaga (EVC Plus · Zaad · Sahal · eDahab)</label><input class="in" id="ph" type="tel" inputmode="tel" placeholder="61xxxxxxx" value="${esc(profile.phone||"")}">`}
+   :`<label class="lbl" for="nm">Magacaaga</label><input class="in" id="nm" value="${esc(profile.name||"")}" autocomplete="name"><label class="lbl" for="ph">Lambarkaaga (EVC Plus · Zaad · Sahal)</label><input class="in" id="ph" type="tel" inputmode="tel" placeholder="61xxxxxxx" value="${esc(profile.phone||"")}">`}
    <label class="tcons"><input type="checkbox" id="t_ok" ${t.ok?"checked":""}><span>Waan oggolahay in sawirradayda iyo su'aashayda uu arko <b>${esc(p.name)}</b> oo keliya. Tani ma aha xaalad degdeg ah.</span></label></section>
   ${S.msg&&S.msg.tele?`<div class="msg err" id="msg">${esc(S.msg.t)}</div>`:""}
   <div class="fsave"><button class="btn dark" data-act="tsend">📸 Dir & bixi ${money(price)}</button></div>
@@ -1168,7 +1170,7 @@ async function sendTele(btn){grabTele();const t=S.tele,p=D.providers.find(x=>x.i
   const fail=x=>{S.msg={tele:1,t:x};const y=sc.scrollTop;render();sc.scrollTop=y;const m=$("msg");m&&m.scrollIntoView({behavior:"smooth",block:"center"})};
   if(!t.photos.length)return fail("Ku dar ugu yaraan hal sawir.");if(!t.area)return fail("Dooro meesha uu ku yaal.");if(!t.dur)return fail("Dooro muddada.");
   if((t.q||"").trim().length<10)return fail("Qor su'aashaada (ugu yaraan 10 xaraf).");if(nm.length<3)return fail("Geli magacaaga oo buuxa.");
-  if(!/^\+?\d{9,15}$/.test(ph))return fail("Geli lambarkaaga EVC / Zaad oo buuxa (tusaale 615123456).");if(!t.ok)return fail("Fadlan sax geli oggolaanshaha.");
+  if(!/^\+?\d{9,15}$/.test(ph))return fail("Geli lambarkaaga EVC / Zaad oo buuxa (tusaale 615123456).");if(price>0&&!EDAHAB_OK&&/^(\+?252)?6[25]\d{7}$/.test(ph))return fail(EDAHAB_TXT);if(!t.ok)return fail("Fadlan sax geli oggolaanshaha.");
   ls.set("maqaar_pf",profile);btn.disabled=true;btn.textContent="Waa la dirayaa…";
   try{const bid=await api.bookConsult({doctorId:p.id,doctorName:p.name,city:p.city,kind:p.kind||"",category:"skin",service:"La-tashi sawir",serviceMins:0,fee:price,date:today(),time:"—",mode:"Sawir",address:"",name:nm.slice(0,99),phone:ph,reason:t.q.trim().slice(0,300),status:"pending",payMode:price>0?"auto":"free",payFrom:price>0?ph:"",paid:false},
       {photos:t.photos,area:t.area,dur:t.dur,q:t.q.trim().slice(0,600)});
@@ -1213,7 +1215,7 @@ function renderSched(sc){
 function renderBiz(sc){
   header("Maqaar Business",true);
     const B=[["📅","Ballamo online 24/7","Bukaanku wuu ku ballansanayaa xitaa marka aad xiran tahay. Taleefan iyo safaf dambe ma jiraan."],
-   ["💳","Lacag toos ah","EVC Plus, Zaad, Sahal iyo eDahab. Bukaanku wuu bixinayaa ka hor ballanta, sidaas darteed ballamo la seegay way yaraanayaan."],
+   ["💳","Lacag toos ah","EVC Plus, Zaad iyo Sahal (eDahab dhawaan). Bukaanku wuu bixinayaa ka hor ballanta, sidaas darteed ballamo la seegay way yaraanayaan."],
    ["📹","La-tashi fiidiyow & cod","Bukaanno ka kala yimid gobollada iyo qurbaha. Wicitaanku wuxuu ka furmayaa ballanta dhexdeeda, app kale looma baahna."],
    ["📸","La-tashi sawir (tele-derm)","Bukaanku sawir iyo su'aal ayuu soo dirayaa oo EVC ku bixinayaa. Adiguna waqtigaaga ayaad uga jawaabaysaa, xitaa adigoo guriga jooga."],
    ["📊","Dashboard-kaaga","Arag inta maanta ballansatay, inta lacag bixisay iyo dakhliga bishan, waqti kasta."],
@@ -1235,7 +1237,7 @@ function renderBiz(sc){
   <div class="sec"><h3>Sida loo biiro</h3></div>
   <div class="bsteps">${[["Google ku gal","Hal riix, sirta lama xasuusto."],["Buuxi foomka","Nooca, adeegyada, qiimaha iyo saacadaha."],["Bilow ballamaha","Marka la ansixiyo, bukaannadu way ku arkayaan."]].map((x,i)=>`<div><span>${i+1}</span><b>${x[0]}</b><small>${x[1]}</small></div>`).join("")}</div>
   <div class="sec"><h3>Qiimaha</h3></div>
-  <div class="tiers"><div class="tier hot" style="grid-column:1/-1"><em>Xarun kasta</em><b>Bilaash · wax walba</b><div class="tp">$0<small> weligiis</small></div><div class="tc">0% commission · lacag bille ah ma jirto</div><ul>${["Bog + ballamo online","Lacag EVC / Zaad / Sahal / eDahab","La-tashi fiidiyow & sawir","Dashboard, tirakoob + Excel","Shaqaalaha qaabilaadda","Dalabyo, qiimo dhimis & maalmo bilaash","Calaamadda ✓ La xaqiijiyay"].map(z=>`<li>✓ ${z}</li>`).join("")}</ul></div></div>
+  <div class="tiers"><div class="tier hot" style="grid-column:1/-1"><em>Xarun kasta</em><b>Bilaash · wax walba</b><div class="tp">$0<small> weligiis</small></div><div class="tc">0% commission · lacag bille ah ma jirto</div><ul>${["Bog + ballamo online","Lacag EVC Plus / Zaad / Sahal","La-tashi fiidiyow & sawir","Dashboard, tirakoob + Excel","Shaqaalaha qaabilaadda","Dalabyo, qiimo dhimis & maalmo bilaash","Calaamadda ✓ La xaqiijiyay"].map(z=>`<li>✓ ${z}</li>`).join("")}</ul></div></div>
   <div class="bprice"><div><small>DHAKHAATIIRTA AASAASAHA · ${FOUNDERS} BOOS OO KELIYA</small><b>${Math.max(0,FOUNDERS-D.providers.filter(p=>p.founder).length)} boos ayaa haray</b><span>${FOUNDERS}-ka dhakhtar ee ugu horreeya waxay helayaan calaamadda <strong>⭐ Aasaase</strong> oo boggooda ka muuqata iyo <strong>kor u muuqasho</strong> liiska dhakhaatiirta.</span></div></div>
   <div class="sec"><h3>Ku habboon</h3></div>
   <div class="wrap">${VK.map(k=>`<span class="chip" style="cursor:default">${esc(k[1])}</span>`).join("")}</div>
@@ -1377,7 +1379,7 @@ function renderProv(sc){
   <div class="mt" style="margin-top:4px">🕘 ${hoursTxt(p)} · Saacadaha la xariiqay way buuxsameen.</div>
   ${profile.reg&&!S.editMe?`<div class="me"><span class="mav">${esc(ini(profile.name||"?"))}</span><div><b>${esc(profile.name||"")}</b><small>📱 ${esc(profile.phone||"")} · ✓ Waa lagu diiwaangeliyay</small></div><button data-act="editme">Beddel</button></div>`
   :`<label class="lbl" for="nm">Magacaaga</label><input class="in" id="nm" value="${esc(profile.name||"")}" autocomplete="name" placeholder="Magaca oo buuxa">
-  <label class="lbl" for="ph">${PAY_ONLINE&&payAmt(p)>0?"Lambarkaaga (EVC Plus · Zaad · Sahal · eDahab)":"Telefoonkaaga"}</label><input class="in" id="ph" type="tel" inputmode="tel" placeholder="61xxxxxxx" value="${esc(profile.phone||"")}" autocomplete="tel">
+  <label class="lbl" for="ph">${PAY_ONLINE&&payAmt(p)>0?"Lambarkaaga (EVC Plus · Zaad · Sahal)":"Telefoonkaaga"}</label><input class="in" id="ph" type="tel" inputmode="tel" placeholder="61xxxxxxx" value="${esc(profile.phone||"")}" autocomplete="tel">
   ${PAY_ONLINE&&payAmt(p)>0?`<div class="mt" style="margin-top:6px">Lacagta waxaa laga jarayaa lambarkan, si toos ahna waa lagu diiwaangelinayaa. Email iyo code looma baahna.</div>`:""}`}
   ${S.mode==="Guriga"?`<label class="lbl" for="ad">Cinwaanka guriga</label><input class="in" id="ad" placeholder="Degmada, xaafadda, calaamad u dhow" value="${esc(profile.addr||"")}" maxlength="200">`:""}
   <label class="lbl" for="rs">Faahfaahin (ikhtiyaari)</label><textarea class="in" id="rs" maxlength="300" placeholder="Tusaale: finan ayaan qabaa, maqaarkaygu wuu xasaasi yahay…">${esc(S.reason||"")}</textarea>
@@ -1385,7 +1387,7 @@ function renderProv(sc){
   ${S.msg?`<div class="msg ${S.msg.err?"err":""}" id="msg">${esc(S.msg.t)}${!S.msg.err&&S.msg.amt?payBtn(S.msg.amt,S.msg.bid):""}${S.msg.err?"":`${S.msg.wa?`<a class="wabig" href="${esc(S.msg.wa)}" target="_blank" rel="noopener">💬 U sheeg ${esc(p.name)} WhatsApp</a>`:""}<br><b style="color:var(--b);cursor:pointer" data-act="gomine">Eeg ballamahayga →</b>`}</div>`:""}
   <button class="btn" id="bookbtn" data-act="book"></button>
   <div class="mt" style="text-align:center;margin-top:8px;font-size:12px">Markaad ballansato waxaad aqbashay <a href="terms.html" target="_blank" rel="noopener" style="color:var(--b);font-weight:700">Shuruudaha</a>. Joojin ${REFUND_H} saacadood ka hor = lacag celin buuxda.</div>
-  ${PAY_ONLINE?`<div class="mt" style="text-align:center;margin-top:8px">Lacag-bixin ammaan ah: EVC Plus, Zaad, Sahal, eDahab.</div>`:""}`}`;
+  ${PAY_ONLINE?`<div class="mt" style="text-align:center;margin-top:8px">Lacag-bixin ammaan ah: EVC Plus, Zaad, Sahal.</div>`:""}`}`;
   const b=$("bookbtn");if(b)setBookBtn(b);
 }
 const payAmt=p=>{const s=(p.services||[])[S.svc];return s?dP(p,s.price):0};
@@ -1396,7 +1398,7 @@ function payHtml(p){
     return `<div class="pay" id="payblock"><h3>Lacag-bixinta · $${amt}</h3><p class="mt" style="margin:6px 0 0">Marka aad riixdo <b style="color:var(--ink)">Ballanso</b>, waxaa soo baxaya badhanka <b style="color:var(--ink)">Bixi EVC Plus</b>. Riix, kadib taleefankaaga ayaa ku weydiinaya PIN-ka. Geli si aad u bixiso.</p></div>`}
   S.payMode="now";if(!(amt>0))return "";
   return `<div class="pay" id="payblock"><h3>💳 Lacag-bixinta · $${amt}</h3>
-   <div class="paym"><span>EVC Plus</span><span>Zaad</span><span>Sahal</span><span>eDahab</span></div>
+   <div class="paym"><span>EVC Plus</span><span>Zaad</span><span>Sahal</span><span style="opacity:.55">eDahab · dhawaan</span></div>
    ${S.altPay?`<label class="lbl" for="pf" style="margin-top:10px">Lambarka kale ee lacagta laga jarayo</label>
    <input class="in" id="pf" type="tel" inputmode="tel" placeholder="61xxxxxxx · 63xxxxxxx · 90xxxxxxx · 62xxxxxxx" value="${esc(S.payFrom||"")}"><button class="linkb" data-act="altpay">↩ Ka bixi lambarkayga</button>`:`<button class="linkb" data-act="altpay">Lambar kale ka bixi?</button>`}
    <p class="mt" style="margin:8px 0 0">Marka aad riixdo <b style="color:var(--ink)">Ballanso</b>, taleefankaaga waxaa ku soo boodaya codsi lacag oo ah <b style="color:var(--ink)">$${amt}</b>. Fariintu waxay ku qori doontaa <b style="color:var(--ink)">SIFALOPAY</b>, oo ah shirkadda lacagta u qaabilsan Maqaar. Dooro 1 (Haa), kadib geli PIN-kaaga.</p></div>`;
@@ -1808,11 +1810,13 @@ async function book(btn){
   if(!S.time||past(S.day,S.time))return fail("Saacaddan way dhaaftay. Dooro mid kale.");
   const s0=(p.services||[])[S.svc]||{name:"",price:0,mins:0},s={...s0,price:dP(p,s0.price)};
   const pay=PAY_ONLINE&&Number(s.price)>0,pf=(S.altPay?(S.payFrom||""):ph).replace(/\s/g,"");
+  if(pay&&!EDAHAB_OK&&/^(\+?252)?6[25]\d{7}$/.test(pf))return fail(EDAHAB_TXT);
   if(pay&&!/^\+?\d{9,15}$/.test(pf))return fail(S.altPay?"Geli lambarka lacagta laga jarayo (tusaale 615123456).":"Geli lambarkaaga EVC / Zaad oo buuxa (tusaale 615123456).");
   ls.set("maqaar_pf",profile);btn.disabled=true;btn.textContent="Waa la dirayaa…";
+  const T0=S.time,D0=S.day;
   try{
     const bid=await api.book({doctorId:p.id,doctorName:p.name,city:p.city,kind:p.kind||"",category:"skin",service:s.name,serviceMins:Number(s.mins)||0,fee:Number(s.price)||0,...(dOn(p)?{disc:Number(p.disc),origFee:Number(s0.price)||0}:{}),
-      skinType:profile.type||"",date:S.day,time:S.time,mode:S.mode==="Guriga"?"Guriga":S.mode==="Online"?"Online":"Xarunta",address:S.mode==="Guriga"?ad.slice(0,200):"",
+      skinType:profile.type||"",date:D0,time:T0,mode:S.mode==="Guriga"?"Guriga":S.mode==="Online"?"Online":"Xarunta",address:S.mode==="Guriga"?ad.slice(0,200):"",
       name:nm.slice(0,99),phone:ph,reason:(S.reason||"").trim().slice(0,300),status:"pending",
       payMode:pay?"auto":(Number(s.price)>0?"ussd":(isFree(p)?"free":"later")),payFrom:pay?pf:"",paid:false});
     let payTxt="";
@@ -1821,7 +1825,7 @@ async function book(btn){
     if(!(Number(s.price)>0))payTxt=" 🎁 Waa bilaash, lacag ma bixinaysid.";
     if(!pay&&!PAY_ONLINE&&Number(s.price)>0)payTxt=` Hadda bixi $${Number(s.price)} adigoo riixaya badhanka hoose.`;
     const paidOk=/✓/.test(payTxt);
-    S.msg={bid,wa:waMsg(p.whatsapp||p.phone,`Salaan ${p.name}, waxaan Maqaar ka ballansaday: ${s.name}, ${pretty(S.day)} saacadda ${S.time}. Magaca: ${nm}, Tel: ${ph}.${paidOk?` Lacagta $${s.price} waa la bixiyay ✓.`:""}`),amt:pay?0:Number(s.price)||0,err:pay&&!paidOk,t:`Ballanta waa la diray: ${s.name}, ${pretty(S.day)} saacadda ${S.time}.${payTxt} ${p.name} ayaa kugala soo xiriiri doona ${ph}.`};S.time=null;S.reason="";
+    S.msg={bid,wa:waMsg(p.whatsapp||p.phone,`Salaan ${p.name}, waxaan Maqaar ka ballansaday: ${s.name}, ${pretty(D0)} saacadda ${T0}. Magaca: ${nm}, Tel: ${ph}.${paidOk?` Lacagta $${s.price} waa la bixiyay ✓.`:""}`),amt:pay?0:Number(s.price)||0,err:pay&&!paidOk,t:`Ballanta waa la diray: ${s.name}, ${pretty(D0)} saacadda ${T0}.${payTxt} ${p.name} ayaa kugala soo xiriiri doona ${ph}.`};S.time=null;S.reason="";
     render();toast("Ballanta waa la diray ✓");const m=$("msg");m&&m.scrollIntoView({behavior:"smooth",block:"center"});
   }catch(err){fail(err&&err.message==="TAKEN"?"Saacaddan way buuxsantay. Fadlan dooro saacad kale.":err&&err.message==="LIMIT"?LIMIT_TXT:"Ballanta lama dirin. Internetka hubi oo isku day mar kale.")}
 }
