@@ -630,6 +630,15 @@ html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
 @media(prefers-reduced-motion:reduce){.hxf{animation:none}}
 .hxp{white-space:nowrap}
 @media(max-width:899px){.hxs{flex-wrap:wrap}.hxs .sbox{flex:1 1 100%}.hxs .cpill{height:38px;font-size:13px}.hxs .cpill select{max-width:none}}
+.symb{margin-top:14px;background:#fff;border-radius:22px;padding:14px;box-shadow:0 14px 34px -18px #0f3d2650;border:1.5px solid #d7ebdf}
+.symh{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}.symh>span{flex:0 0 40px;height:40px;border-radius:12px;background:var(--bl);display:grid;place-items:center;font-size:20px}.symh b{display:block;font:800 15.5px var(--h)}.symh small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}.symh .lv{display:inline;font:800 12px var(--f);color:#128c4a}
+.symb textarea{min-height:70px;resize:vertical}
+.symq{background:var(--grad);color:#fff;border-radius:20px;padding:14px 16px}.symq small{font:800 10.5px var(--f);letter-spacing:.08em;text-transform:uppercase;opacity:.8}.symq p{margin:4px 0 0;font:700 16px var(--h)}.symq .mt{color:#ffffffcc!important}.symq .chip.on{background:#fff;color:var(--b);border-color:#fff}
+.mrow{padding:12px}.mh{display:flex;gap:12px;align-items:center;width:100%;border:0;background:none;padding:0;text-align:left;cursor:pointer;font-family:var(--f);color:var(--ink)}.mh b{display:block;font:800 15.5px var(--h)}.mh small{display:block;font-size:12.5px;color:var(--mut)}
+.lvb{display:inline-block;font-style:normal;margin-top:4px;font:800 11px var(--f);background:#e7f8ee;color:#128c4a;padding:3px 8px;border-radius:999px;animation:lvp 1.8s ease-in-out infinite}@keyframes lvp{50%{opacity:.6}}
+.mact{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.mact button{flex:1 1 auto;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:700 13px var(--f);padding:10px;border-radius:12px;cursor:pointer}.mact .mbig{flex:1 1 100%;background:#128c4a;border-color:#128c4a;color:#fff;font-size:14.5px}
+.lvn{background:#128c4a!important;color:#fff!important}
+.golive{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 10px;border:1.5px dashed #128c4a;background:#f1faf4;border-radius:18px;padding:12px 14px;text-align:left;cursor:pointer;font-family:var(--f);color:var(--ink)}.golive i{flex:0 0 14px;height:14px;border-radius:50%;background:#b8c4bd}.golive.on{border-style:solid;background:#e7f8ee}.golive.on i{background:#22c55e;box-shadow:0 0 0 5px #22c55e33;animation:lvp 1.8s infinite}.golive b{display:block;font:800 14.5px var(--h)}.golive small{display:block;font-size:12px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -749,6 +758,10 @@ const kl=k=>(KINDS.find(x=>x[0]===k)||KINDS[0])[2];
 const FOCUS=["doctor","laser"];
 const VK=FOCUS?KINDS.filter(k=>FOCUS.includes(k[0])):KINDS;
 const CONCERNS=[["🔴","Finanka","Finanka"],["🟤","Baro madow","Baro madow"],["🩹","Cambaar","Cambaar"],["⚪","Bahaq","Bahaq"],["🌸","Xasaasiyad","Xasaasiyad"],["💇","Timo daadasho","Timo daadasho"],["🍄","Fangas","Fangas"],["🧴","Psoriasis","Psoriasis"],["〰️","Nabarro & calaamado","Nabarro"],["⚠️","Kareem cadayn","Kareem"],["💅","Ciddiyaha","Ciddiyaha"],["👶","Carruurta","Carruurta"]];
+const SYM=[["Finanka",["finan","finanka","pimple","acne","nabarro yar","dhibco cas","fin "]],["Baro madow",["madow","baro","dhibic","dhibco","melasma","midab","iftiin","cadow"]],["Cambaar",["cambaar","cuncun","qalal","eczema","qolof","jeex"]],["Bahaq",["bahaq","caddaan","cad cad","vitiligo","midab lumay"]],["Xasaasiyad",["xasaasiyad","allergy","barar","casaan","ruux","finan cas"]],["Timo daadasho",["timo","tin","bidaar","daadasho","madax"]],["Fangas",["fangas","fungus","cagaha","lugaha","shiish","ringworm"]],["Ciddiyaha",["ciddi","ciddiyaha","nail"]],["Psoriasis",["psoriasis","qolof","xuub"]],["Nabarro",["nabar","calaamad","scar","stretch","jeexjeex"]],["Kareem",["kareem","cadayn","cadeyn","iftiimin","bleach","waxyeelo"]],["Carruurta",["ilmo","ilmaha","carruur","cunug","dhallaan"]],["Kaaro & burooyin",["kaar","buro","burooyin","bar weyn","mole"]]];
+const RED=["dhiig","neef","qandho","afka barar","indhaha barar","wejiga barar","neefsasho","miyir","xanuun daran","degdeg","faafaya si dhakhso"];
+function matchSym(t){t=" "+String(t||"").toLowerCase()+" ";return SYM.filter(x=>x[1].some(k=>t.includes(k))).map(x=>x[0])}
+const isLive=p=>!!p.liveUntil&&Number(p.liveUntil)>Date.now();
 const PLANS={free:{n:"Bilaash",c:.10,price:0},pro:{n:"Pro",c:.05,price:29},clinic:{n:"Kiliinig",c:.03,price:79}};
 const rateOf=p=>(PLANS[(p||{}).plan]||PLANS.free).c;
 const FOUNDERS=30;
@@ -825,6 +838,7 @@ function demoApi(){
     async book(b){const p=provs.find(x=>x.id===b.doctorId);const used=bk.filter(x=>x.doctorId===b.doctorId&&x.date===b.date&&x.time===b.time&&x.status!=="cancelled").length+(busy(b.doctorId,b.date,b.time)?(p.capacity||1):0);if(used>=(p.capacity||1))throw new Error("TAKEN");const id="b"+Date.now();bk.push({...b,id,createdAt:Date.now()});save();emit();return id},
     async cancel(b,refund){const x=bk.find(y=>y.id===b.id);if(x){x.status="cancelled";if(refund)x.refundReq=true}save();emit()},
     async reschedule(b,date,time){const x=bk.find(y=>y.id===b.id);if(x){x.date=date;x.time=time;x.rescheduled=true}save();emit()},
+    async bookNow(b){const id="b"+Date.now();bk.push({...b,id,createdAt:Date.now()});save();emit();return id},
     async bookConsult(b,c){const id="b"+Date.now();bk.push({...b,id,createdAt:Date.now()});(window.__cd=window.__cd||{})[id]={...c};save();emit();return id},
     async getConsult(bid){return (window.__cd||{})[bid]||null},
     async answerConsult(b,t){(window.__cd=window.__cd||{})[b.id]={...(window.__cd[b.id]||{}),answer:t,answeredAt:Date.now()};const x=bk.find(y=>y.id===b.id);if(x)x.status="done";save();emit()},
@@ -906,6 +920,7 @@ async function firebaseApi(){
     async reschedule(b,date,time){const p=D.providers.find(x=>x.id===b.doctorId)||{},cap=Math.max(1,Number(p.capacity)||1);
       await F.runTransaction(db,async tx=>{let sid=null;for(let n=1;n<=cap;n++){const id=slotId(b.doctorId,date,time,n);const snap=await tx.get(F.doc(db,"slots",id));if(!snap.exists()){sid=id;break}}if(!sid)throw new Error("TAKEN");
         tx.set(F.doc(db,"slots",sid),{doctorId:b.doctorId,date,time,uid,bookingId:b.id});if(b.slotId)tx.delete(F.doc(db,"slots",b.slotId));tx.update(F.doc(db,"bookings",b.id),{date,time,slotId:sid,rescheduled:true})})},
+    async bookNow(b){const ref=await F.addDoc(F.collection(db,"bookings"),{...b,uid,createdAt:F.serverTimestamp()});return ref.id},
     async bookConsult(b,c){const ref=await F.addDoc(F.collection(db,"bookings"),{...b,uid,createdAt:F.serverTimestamp()});await F.setDoc(F.doc(db,"consultData",ref.id),{...c,uid,doctorId:b.doctorId,createdAt:F.serverTimestamp()});return ref.id},
     async getConsult(bid){const d=await F.getDoc(F.doc(db,"consultData",bid));return d.exists()?d.data():null},
     async answerConsult(b,t){await F.updateDoc(F.doc(db,"consultData",b.id),{answer:t.slice(0,1500),answeredAt:F.serverTimestamp()});await F.updateDoc(F.doc(db,"bookings",b.id),{status:"done"})},
@@ -962,6 +977,7 @@ function render(){
   if(S.biz)renderBiz(sc);
   else if(S.sched&&S.tab==="admin")renderSched(sc);
   else if(S.tele&&S.tab==="find")renderTele(sc);
+  else if(S.match&&S.tab==="find"&&!S.prov)renderMatch(sc);
   else if(S.tab==="find"&&S.prov)renderProv(sc);
   else if(S.tab==="find")renderFind(sc);
   else if(S.tab==="learn")renderLearn(sc);
@@ -980,6 +996,29 @@ function receipt(b){const p=(D.providers||[]).find(x=>x.id===b.doctorId)||{};con
 function dlCSV(name,cols,rows){const q=v=>{v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};const t="\ufeff"+[cols.map(c=>q(c[0])).join(","),...rows.map(r=>cols.map(c=>q(c[1](r))).join(","))].join("\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv;charset=utf-8"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 const BK_COLS=[["Taariikh",b=>b.date],["Saacad",b=>b.time],["Xarun",b=>b.doctorName],["Adeeg",b=>b.service],["Macmiil",b=>b.name],["Telefoon",b=>b.phone],["Lambarka lacagta",b=>b.payFrom],["Qiime $",b=>b.fee],["La bixiyay",b=>b.paid?"Haa":"Maya"],["Xaalad",b=>b.status],["Lacag celin",b=>b.refunded?"La celiyay":b.refundReq?"La sugayo":""],["Nooc",b=>b.mode]];
+function renderMatch(sc){
+  const t=S.match.t,m=matchSym(t),red=RED.some(k=>String(t).toLowerCase().includes(k));header("Dhakhaatiirta kugu habboon",true);
+  const PV=D.providers.filter(inF).filter(p=>p.bookable!==false);
+  const sc2=p=>{const sp=(p.specs||[]).join(" ").toLowerCase();return (isLive(p)?100:0)+m.filter(x=>sp.includes(x.toLowerCase().split(" ")[0])).length*10+(p.kind==="doctor"?5:0)+(p.verified?3:0)+(p.tele?2:0)+rate(p.id).avg};
+  const L=[...PV].sort((a,b)=>sc2(b)-sc2(a)).slice(0,8);
+  sc.innerHTML=`<div class="symq"><small>Xaaladdaada</small><p>“${esc(t)}”</p>${m.length?`<div class="wrap" style="margin-top:6px">${m.map(x=>`<span class="chip on">✓ ${esc(x)}</span>`).join("")}</div>`:`<div class="mt">Waxaan kuu soo bandhignay dhakhaatiirta maqaarka ee guud.</div>`}</div>
+  ${red?`<div class="warn" style="margin-top:12px"><span class="ic">🚨</span><span style="flex:1"><b>Calaamadahan waxay noqon karaan xaalad degdeg ah.</b> Haddii neefsashadu kugu adag tahay, wejigu bararo, ama dhiig badan jiro, isla markiiba tag isbitaalka kuugu dhow.</span></div>`:""}
+  <div class="sec"><h3>${L.some(isLive)?"🟢 Kuwa hadda diyaarka ah ayaa ugu horreeya":"Dhakhaatiirta kugu habboon"}</h3><span>${L.length}</span></div>
+  ${L.map(p=>{const fee=Number(p.telePrice)||minPrice(p)||10;return `<div class="card mrow"><button class="mh" data-act="open" data-id="${esc(p.id)}"><span class="mav" style="${avStyle(p)}">${photoOk(p.photo)?"":esc(ini(p.name))}</span><span style="flex:1;min-width:0"><b>${esc(p.name)}${VB(p)}${FB(p)}</b><small>${esc(kls(p))} · 📍 ${esc(p.city||"")}${rate(p.id).n?` · ${STAR} ${rate(p.id).avg.toFixed(1)}`:""}</small>${isLive(p)?`<em class="lvb">🟢 Hadda online</em>`:""}</span></button>
+   <div class="mact">${isLive(p)&&p.online?`<button class="mbig" data-act="nowcall" data-id="${esc(p.id)}">📹 La hadal hadda · $${fee}</button>`:""}${p.tele?`<button data-act="symtele" data-id="${esc(p.id)}">📸 Sawir u dir</button>`:""}<button data-act="open" data-id="${esc(p.id)}">📅 Ballanso</button></div></div>`}).join("")||`<div class="empty">Weli dhakhtar lama helin.</div>`}
+  ${S.msg&&S.msg.now?`<div class="msg ${S.msg.err?"err":""}" id="msg">${esc(S.msg.t)}${S.msg.room?`<a class="wabig" style="background:var(--b)" href="${esc(S.msg.room)}" target="_blank" rel="noopener">📹 Gal wicitaanka hadda</a>`:""}${S.msg.wa?`<a class="wabig" href="${esc(S.msg.wa)}" target="_blank" rel="noopener">💬 U sheeg dhakhtarka WhatsApp</a>`:""}</div>`:""}
+  ${S.needMe?`<div class="card" id="needme" style="margin-top:12px;border:2px solid var(--b)"><b class="ah">Xogtaada (hal mar oo keliya)</b><label class="lbl" for="nm">Magacaaga</label><input class="in" id="nm" value="${esc(profile.name||"")}"><label class="lbl" for="ph">Lambarkaaga (EVC · Zaad · Sahal · eDahab)</label><input class="in" id="ph" type="tel" inputmode="tel" placeholder="61xxxxxxx" value="${esc(profile.phone||"")}"><button class="btn" style="margin-top:10px" data-act="nowcall" data-id="${esc(S.needMe)}">📹 Sii wad · bixi & la hadal</button></div>`:""}
+  <div class="mt" style="text-align:center;margin-top:14px;font-size:12px">Natiijadan waa hagid keliya, ma aha baaritaan caafimaad. Dhakhtarka ayaa go'aaminaya.</div>`;
+}
+async function nowCall(btn,p){grabForm();const nm=(profile.name||"").trim(),ph=(profile.phone||"").replace(/\s/g,""),fee=Number(p.telePrice)||minPrice(p)||10;
+  const fail=x=>{S.msg={now:1,err:1,t:x};render();const m=$("msg");m&&m.scrollIntoView({behavior:"smooth",block:"center"})};
+  if(nm.length<3||!/^\+?\d{9,15}$/.test(ph)){S.needMe=p.id;render();return}
+  btn.disabled=true;btn.textContent="Waa la dirayaa…";
+  try{const d=new Date(),tm=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+    const bid=await api.bookNow({doctorId:p.id,doctorName:p.name,city:p.city,kind:p.kind||"",category:"skin",service:"La-tashi degdeg ah (online)",serviceMins:20,fee,date:today(),time:tm,mode:"Online",address:"",name:nm.slice(0,99),phone:ph,reason:String(S.match.t||"").slice(0,300),status:"pending",payMode:"auto",payFrom:ph,paid:false});
+    const r=await payNow(bid,fee,ph),ok=r&&r.ok;if(ok){profile.reg={phone:ph,at:Date.now()};ls.set("maqaar_pf",profile)}
+    S.msg={now:1,err:!ok,t:ok?`✓ Lacagta waa la helay. ${p.name} waxaa loo diray ogeysiis, wicitaanka ku sug.`:"Codsiga waa la diray laakiin lacagtu ma dhicin. Ka bixi Ballamahayga.",room:ok?roomUrl({id:bid},false):"",wa:waMsg(p.whatsapp||p.phone,`Salaan ${p.name}, waxaan Maqaar ka codsaday la-tashi degdeg ah hadda. Magaca: ${nm}, Tel: ${ph}. Xaaladda: ${S.match.t}`)};render();const m=$("msg");m&&m.scrollIntoView({behavior:"smooth",block:"center"})
+  }catch(e){btn.disabled=false;fail("Lama dirin. Isku day mar kale.")}}
 function renderTele(sc){
   const t=S.tele,p=D.providers.find(x=>x.id===t.pid);if(!p){S.tele=null;return render()}
   const price=Number(p.telePrice)||10;header("La-tashi sawir",true);
@@ -1097,7 +1136,7 @@ function dcard(p){const pr=(p.services||[]).map(s=>Number(s.price)).filter(x=>x>
   ${ns?`<div class="slots"><small>🟢 Waqti bannaan · ${ns.k===0?"Maanta":ns.k===1?"Berri":pretty(ns.ds)}</small><div>${ns.ts.map(t=>`<button class="sl" data-act="openslot" data-id="${esc(p.id)}" data-d="${ns.ds}" data-t="${t}">${t}</button>`).join("")}<button class="sl more" data-act="open" data-id="${esc(p.id)}">Wax kale ›</button></div></div>`:""}</div>`}
 function bigCard(p){const r=rate(p.id),m=minPrice(p),sp=(p.specs||[]).slice(0,2);
   return `<button class="bc" data-act="open" data-id="${esc(p.id)}"><span class="bci" style="--ag:${AG[p.kind]||""};${photoOk(p.photo)?`background-image:url('${p.photo}')`:""}">${photoOk(p.photo)?"":`<span class="bcin">${esc(ini(p.name))}</span><span class="bcic">${kic(p.kind)}</span>`}
-   ${p.verified?`<em class="bcv">✓ La xaqiijiyay</em>`:""}${dOn(p)?`<em class="bcd">-${Number(p.disc)}%</em>`:""}${p.online||p.tele?`<em class="bco">${p.tele?"📸":"📱"} Online</em>`:""}</span>
+   ${p.verified?`<em class="bcv">✓ La xaqiijiyay</em>`:""}${dOn(p)?`<em class="bcd">-${Number(p.disc)}%</em>`:""}${isLive(p)?`<em class="bco lvn">🟢 Hadda online</em>`:p.online||p.tele?`<em class="bco">${p.tele?"📸":"📱"} Online</em>`:""}</span>
    <span class="bcb"><b>${esc(p.name)}${FB(p)}</b><small>${esc(kls(p))}${p.years?` · ${esc(p.years)} sano`:""}</small>
    <span class="bcm">${r.n?`${STAR} <b>${r.avg.toFixed(1)}</b> (${r.n})`:`✨ Cusub`} · 📍 ${esc(p.city||"")}</span>
    ${sp.length?`<span class="bct">${sp.map(x=>`<i>${esc(x)}</i>`).join("")}</span>`:""}
@@ -1131,7 +1170,10 @@ function renderFind(sc){
    <div class="hxr" aria-hidden="true"><div class="hxi" style="background-image:url(${IMG.docx})"></div><span class="hxf f1">✓ La xaqiijiyay</span><span class="hxf f2">📸 Jawaab 24 saac</span><span class="hxf f3">💳 EVC · Zaad</span></div>
    <div class="hxs"><div class="sbox">${ICON.search}<input class="in" id="q" type="search" placeholder="Raadi dhakhtar, xaalad ama magaalo…" value="${esc(S.q)}" aria-label="Raadi"></div>
     <label class="cpill">${PIN}<select id="city" aria-label="Magaalada"><option value="">Magaalo kasta</option>${CITIES.map(c=>`<option ${S.city===c?"selected":""}>${esc(c)}</option>`).join("")}</select></label></div>
-   <div class="hxc">${CONCERNS.slice(0,5).map(c=>`<button data-act="sub" data-v="${esc(c[2])}">${c[0]} ${esc(c[1])}</button>`).join("")}</div></div>`
+   <div class="hxc">${CONCERNS.slice(0,5).map(c=>`<button data-act="sub" data-v="${esc(c[2])}">${c[0]} ${esc(c[1])}</button>`).join("")}</div></div>
+   <div class="symb"><div class="symh"><span>💬</span><div><b>Sheeg xaaladdaada, dhakhtar ayaa kuu soo baxaya</b><small>Qor waxa ku haya, isla markiiba waxaan kuu helaynaa dhakhtarka ku habboon${PV.some(isLive)?` · <b class="lv">🟢 ${PV.filter(isLive).length} hadda online</b>`:""}</small></div></div>
+    <textarea class="in" id="symt" maxlength="400" rows="2" placeholder="Tusaale: Finan iyo dhibco madow ayaa wajigayga ka soo baxay 2 bilood…">${esc(S.symT||"")}</textarea>
+    <button class="btn" style="margin-top:8px" data-act="symgo">🔎 Hel dhakhtar hadda</button></div>`
   :`<div class="sh ${FOCUS&&!filt?"cmp":""}"><p>${greet}${nm?`, ${esc(nm)}`:""} 👋</p><h1>${FOCUS?"Maqaarkaaga u geyso dhakhtar khabiir ah":"Maxaad maanta rabtaa?"}</h1>
    <div class="sbox">${ICON.search}<input class="in" id="q" type="search" placeholder="${FOCUS?"Raadi dhakhtar, xaalad ama magaalo…":"Raadi adeeg ama dhakhtar…"}" value="${esc(S.q)}" aria-label="Raadi"></div>
    <label class="cpill">${PIN}<select id="city" aria-label="Magaalada"><option value="">Magaalo kasta</option>${CITIES.map(c=>`<option ${S.city===c?"selected":""}>${esc(c)}</option>`).join("")}</select></label></div>`)+`
@@ -1352,7 +1394,7 @@ function renderOwner(sc){
      return `<div class="money"><div class="mh"><b>🏦 Lacagtaada</b><span>Kadib ${Math.round(rateOf(D.ownProv[0])*100)}% Maqaar</span></div><div class="m3"><div><small>La kasbaday</small><b>$${r2(T.net)}</b></div><div><small>La kuu diray</small><b>$${r2(T.sent)}</b></div><div class="hl"><small>Haraaga</small><b>$${r2(T.bal)}</b></div></div>
      ${pays.length?`<details><summary>Lacagihii laguu soo diray (${pays.length})</summary>${[...pays].sort((a,b)=>ms(b.at)-ms(a.at)).map(x=>`<div class="lrow"><span style="flex:1"><b>$${esc(x.amount)}</b> · ${esc(x.method||"")}<br><span class="mt">${x.at?new Date(ms(x.at)).toLocaleDateString():""}${x.ref?` · ${esc(x.ref)}`:""}</span></span></div>`).join("")}</details>`:""}
      <div class="mt" style="margin-top:8px">Lacagta bukaannadu bixiyaan waxay marka hore gashaa Maqaar. Maamulka Maqaar ayaa haraagaaga kuugu soo diraya EVC, Zaad ama bangi, halkanna waad ka arkaysaa.</div></div>`})()}
-   ${D.ownProv.map(p=>{const pl=PLANS[p.plan]||PLANS.free;return `<div class="plan"><div><small>QORSHAHA · ${esc(p.name)}</small><b>${pl.n}${p.founder?" · ⭐ Aasaase":""}</b><span>${Math.round(pl.c*100)}% ballan kasta${pl.price?` · $${pl.price}/bishii`:""}</span></div>${p.plan&&p.plan!=="free"?"":p.proReq?`<em>⏳ Codsiga Pro waa la diray</em>`:`<button data-act="proreq" data-id="${esc(p.id)}" data-v="pro">⬆️ U gudub Pro · 5%</button>`}</div>`}).join("")}
+   ${D.ownProv.map(p=>{const pl=PLANS[p.plan]||PLANS.free;return `${seller(p)?"":`<button class="golive ${isLive(p)?"on":""}" data-act="golive" data-id="${esc(p.id)}"><i></i><span><b>${isLive(p)?"🟢 Hadda online ayaad tahay":"Ma u diyaar tahay la-tashi hadda?"}</b><small>${isLive(p)?`Ilaa ${new Date(Number(p.liveUntil)).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})} · riix si aad u damiso`:"Riix: bukaannada xaaladdooda sheegaya ayaa isla markiiba kuu soo wacaya (2 saac)"}</small></span></button>`}<div class="plan"><div><small>QORSHAHA · ${esc(p.name)}</small><b>${pl.n}${p.founder?" · ⭐ Aasaase":""}</b><span>${Math.round(pl.c*100)}% ballan kasta${pl.price?` · $${pl.price}/bishii`:""}</span></div>${p.plan&&p.plan!=="free"?"":p.proReq?`<em>⏳ Codsiga Pro waa la diray</em>`:`<button data-act="proreq" data-id="${esc(p.id)}" data-v="pro">⬆️ U gudub Pro · 5%</button>`}</div>`}).join("")}
    <div class="row">${D.ownProv.map(p=>`<button class="chip" data-act="ownedit" data-id="${esc(p.id)}">✏️ ${esc(p.name)}</button>${seller(p)?"":`<button class="chip" data-act="sched" data-id="${esc(p.id)}">🗓️ Jadwalka${D.ownProv.length>1?" · "+esc(p.name.split(" ")[0]):""}</button>`}`).join("")}<button class="chip" data-act="selfreg">➕ Xarun kale</button></div>`+dashHtml(D.own,D.ownProv,false)+
    `<span class="lbl">Ballamaha soo socda (${up.length})</span>${up.length?up.map(b=>bkCard(b,true)).join(""):`<div class="empty">Ballan soo socda ma jiro.</div>`}`+acctFoot();
 }
@@ -1462,11 +1504,11 @@ function grabForm(){const nm=$("nm"),ph=$("ph");if(ph&&profile.reg&&ph.value.rep
 
 // ---------- Ficillada ----------
 document.addEventListener("click",async e=>{
-  const tb=e.target.closest("[data-tab]");if(tb){grabForm();S.tab=tb.dataset.tab;S.biz=false;S.sched=null;S.resch=null;S.tele=null;S.prov=null;S.art=null;S.msg=null;S.edit=null;vt(()=>{render();$("scr").scrollTop=0});return}
+  const tb=e.target.closest("[data-tab]");if(tb){grabForm();S.tab=tb.dataset.tab;S.biz=false;S.sched=null;S.resch=null;S.tele=null;S.match=null;S.prov=null;S.art=null;S.msg=null;S.edit=null;vt(()=>{render();$("scr").scrollTop=0});return}
   const f=e.target.closest("[data-f]");if(f){S[f.dataset.f]=S[f.dataset.f]===f.dataset.v?"":f.dataset.v;if(f.dataset.f==="kind")S.q="";render();if(f.classList.contains("ccard")&&S.kind)setTimeout(()=>{const l=$("list");l&&l.scrollIntoView({behavior:"smooth",block:"start"})},50);return}
   const a=e.target.closest("[data-act]");if(!a)return;const act=a.dataset.act,sc=$("scr"),v=a.dataset.v;
   if(act==="open"){const p=D.providers.find(x=>x.id===a.dataset.id);if(!p)return;S.prov=p;S.svc=0;S.time=null;S.msg=null;S.reason="";S.payMode=PAY_ONLINE?"now":"later";S.payNet="";S.payRef="";S.mode="Xarunta";S.day=today();api.watchSlots(p.id,S.day);vt(()=>{render();sc.scrollTop=0})}
-  else if(act==="back"){if(S.biz)S.biz=false;else if(S.sched)S.sched=null;else if(S.tele)S.tele=null;else if(S.tab==="learn")S.art=null;else if(S.edit)S.edit=null;else S.prov=null;S.msg=null;render();sc.scrollTop=0}
+  else if(act==="back"){if(S.biz)S.biz=false;else if(S.sched)S.sched=null;else if(S.tele)S.tele=null;else if(S.match&&!S.prov){S.match=null;S.needMe=null;S.msg=null}else if(S.tab==="learn")S.art=null;else if(S.edit)S.edit=null;else S.prov=null;S.msg=null;render();sc.scrollTop=0}
   else if(act==="tolearn"){S.tab="learn";S.art=null;S.prov=null;render();sc.scrollTop=0}
   else if(act==="art"){grabForm();S.tab="learn";S.art=a.dataset.id;S.prov=null;render();sc.scrollTop=0}
   else if(act==="todoc"){S.tab="find";S.prov=null;S.art=null;S.kind="doctor";render()}
@@ -1547,6 +1589,10 @@ document.addEventListener("click",async e=>{
   else if(act==="czoom"){S.cz=S.cz===v?null:v;const y=sc.scrollTop;render();sc.scrollTop=y}
   else if(act==="cans"){const b=findB(a.dataset.id),ta=$("ca_"+a.dataset.id),t=(ta&&ta.value||"").trim();if(!b)return;if(t.length<10)return toast("Qor jawaab buuxda.");a.disabled=true;try{await api.answerConsult(b,t);D.cd[b.id]={...D.cd[b.id],answer:t,answeredAt:Date.now()};toast("Jawaabta waa la diray ✓");render()}catch(e){a.disabled=false;toast("Lama dirin. Isku day mar kale.")}}
   else if(act==="proreq"){const p=(D.ownProv||[]).find(x=>x.id===a.dataset.id);if(!p)return;try{const {id,legacyKind,...d}=p;await api.saveProv({...d,id,proReq:a.dataset.v||"pro"});p.proReq=a.dataset.v||"pro";toast("Codsigaaga waa la diray ✓ Maamulka ayaa kula soo xiriiraya.");render()}catch(e){toast("Lama dirin.")}}
+  else if(act==="symgo"){const t=($("symt")&&$("symt").value||"").trim();S.symT=t;if(t.length<4)return toast("Qor xaaladdaada (tusaale: finan wajiga).");S.match={t};S.needMe=null;S.msg=null;vt(()=>{render();sc.scrollTop=0})}
+  else if(act==="nowcall"){const p=D.providers.find(x=>x.id===a.dataset.id);if(p){if(S.needMe)grabForm();const keep=S.needMe;S.needMe=null;await nowCall(a,p);if(!S.msg&&keep)S.needMe=keep}}
+  else if(act==="symtele"){S.tele={pid:a.dataset.id,photos:[],area:"",dur:"",q:S.match?S.match.t:"",ok:false};S.msg=null;vt(()=>{render();sc.scrollTop=0})}
+  else if(act==="golive"){const p=(D.ownProv||[]).find(x=>x.id===a.dataset.id);if(!p)return;const on=!isLive(p),lu=on?Date.now()+2*36e5:0;try{const {id,legacyKind,...d}=p;await api.saveProv({...d,id,liveUntil:lu,online:on?true:!!p.online});p.liveUntil=lu;if(on)p.online=true;toast(on?"🟢 Hadda online ayaad tahay (2 saac). Bukaannadu way ku arkayaan.":"Online-ka waa la damiyay.");render()}catch(e){toast("Lama beddelin.")}}
   else if(act==="editme"){S.editMe=true;render();const n=$("nm");n&&n.scrollIntoView({behavior:"smooth",block:"center"})}
   else if(act==="altpay"){grabForm();S.altPay=!S.altPay;if(!S.altPay)S.payFrom="";render();const pb=$("payblock");pb&&pb.scrollIntoView({behavior:"smooth",block:"center"})}
   else if(act==="delmine"){if(!confirm("Dhammaan ballamahaaga iyo xogtaada waa la tirtirayaa. Ma hubtaa?"))return;try{await api.deleteMine();profile={};ls.set("maqaar_pf",{});toast("Xogtaada waa la tirtiray");render()}catch(err){toast("Lama tirtiri karo hadda.")}}
