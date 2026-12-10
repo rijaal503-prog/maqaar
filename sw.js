@@ -1,5 +1,5 @@
 // Maqaar service worker: network-first, cache as offline fallback.
-const CACHE = "maqaar-v4";
+const CACHE = "maqaar-v5";
 const PUSH_SERVER = "https://maqaar-pay.rijaal503.workers.dev";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "privacy.html", "terms.html", "caawimaad.html"];
 
@@ -16,10 +16,12 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
+  // Bogga (index.html) mar walba server-ka ayaa la weydiiyaa (ETag/304), si noocii ugu dambeeyay isla markiiba u muuqdo
+  const fresh = req.mode === "navigate" || /\.html$|\/$/.test(new URL(req.url).pathname);
   e.respondWith(
-    fetch(req)
+    (fresh ? fetch(req, { cache: "no-cache" }) : fetch(req))
       .then(res => {
-        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+        if (res.ok && res.type === "basic") { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
         return res;
       })
       .catch(() => caches.match(req).then(m => m || caches.match("index.html")))
