@@ -666,6 +666,11 @@ html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
 .mode2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}.mode2 button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:2px solid var(--line);background:#fff;border-radius:18px;padding:12px;cursor:pointer;font-family:var(--f);color:var(--ink)}.mode2 button i{font-style:normal;font-size:22px}.mode2 button b{font:800 14.5px var(--h)}.mode2 button small{font-size:11.5px;color:var(--mut);line-height:1.3}.mode2 button[aria-pressed=true]{border-color:var(--b);background:var(--bl)}.mode2 button[disabled]{opacity:.5;cursor:not-allowed}
 .fsh{display:block;text-align:center;font-size:11.5px;color:var(--mut);margin-top:6px;font-weight:600}
 .profoot{display:block;width:100%;margin:18px 0 6px;border:1px dashed var(--line);background:none;border-radius:14px;padding:12px;font:600 13px var(--f);color:var(--mut);cursor:pointer;text-align:center}.profoot b{color:var(--b)}
+.okw{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:8px 2px 20px;text-align:center}
+.okc{align-self:center;width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,#16a34a,#0f7a3a);color:#fff;display:grid;place-items:center;font-size:38px;box-shadow:0 12px 30px -10px #16a34a99;margin-top:10px}.okc svg{width:46px;height:46px}.okc.wait{background:linear-gradient(135deg,#e9a23b,#c27c14)}
+.okw h2{font:800 22px var(--h);margin:6px 0 0;color:var(--ink)}.okw>p{margin:0 0 4px;color:var(--mut);font-size:14px;line-height:1.5}
+.okcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:6px 14px;text-align:left}.okr{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.okr:last-child{border-bottom:0}.okr span{color:var(--mut)}.okr b{text-align:right}
+.btn.ghost2{background:#fff;color:var(--b);border:2px solid var(--b);box-shadow:none}.okwa{display:block;text-align:center;font:700 14px var(--f);color:#128c4a;padding:8px;text-decoration:none}
 /* v23 modern refresh */
 .cg i{color:var(--b)}.cg i svg{width:24px;height:24px}
 .cg{border:1px solid #edf2ee;box-shadow:0 1px 2px #0f3d2608,0 8px 20px -14px #0f3d2640;transition:transform .2s,box-shadow .2s}.cg:hover{transform:translateY(-3px);box-shadow:0 14px 26px -14px #0f3d2666}
@@ -894,7 +899,7 @@ let _seen={};
 function beep(){try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.001,c.currentTime);g.gain.exponentialRampToValueAtTime(.3,c.currentTime+.02);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.6);o.start();o.stop(c.currentTime+.65)}catch(e){}}
 function paidAlert(prev,list){if(!prev.size)return;const n=list.find(x=>x.paid&&prev.has(x.id)&&prev.get(x.id)===false);if(!n)return;try{beep()}catch(e){}
   toast(`✓ Lacagta waa la helay: $${n.fee} · ${n.service||""}. Rasiidka ka eeg Ballamahayga.`);
-  const m=S.msg;if(m&&(m.bid===n.id||(m.err&&/lacag/i.test(m.t||"")))){S.msg={bid:n.id,rid:n.id,t:`✓ Lacagta waa la helay ($${n.fee}). Ballantaada waa la xaqiijiyay: ${n.service||""}, ${pretty(n.date)} saacadda ${n.time}.`};render()}}
+  const m=S.msg;if(m&&(m.bid===n.id||(m.err&&/lacag/i.test(m.t||"")))){S.msg={bid:n.id,rid:n.id,done:m.done?{...m.done,paid:true}:null,t:`✓ Lacagta waa la helay ($${n.fee}). Ballantaada waa la xaqiijiyay: ${n.service||""}, ${pretty(n.date)} saacadda ${n.time}.`};render()}}
 function demoLim(b){const d0=new Date();d0.setHours(0,0,0,0);let L=[];try{L=JSON.parse(localStorage.getItem("maqaar_demo_bk")||"[]")}catch(e){}if(L.filter(x=>Number(x.createdAt)>=d0.getTime()&&(x.phone===b.phone)).length>=MAXB)throw new Error("LIMIT")}
 function watchNew(key,list){const ids=new Set(list.map(b=>b.id));if(!_seen[key]){_seen[key]=ids;return}const fresh=list.filter(b=>!_seen[key].has(b.id)&&b.status==="pending");_seen[key]=ids;
   fresh.forEach(b=>{const t=`🔔 Ballan cusub: ${b.name||""} · ${b.service||""} · ${pretty(b.date)} ${b.time||""}`;toast(t);beep();try{if(window.Notification&&Notification.permission==="granted")new Notification("Maqaar · Ballan cusub",{body:`${b.name||""} · ${b.service||""} · ${b.date} ${b.time}`,icon:"icon-192.png",tag:b.id})}catch(e){}})}
@@ -1370,7 +1375,9 @@ function rtimesHtml(){const rs=S.resch;if(!rs)return "";const b=D.my.find(x=>x.i
   return ts.map(t=>{const cur=rs.day===b.date&&t===b.time,off=cur||past(rs.day,t)||(D.counts[t]||0)>=cap;return `<button class="chip" data-act="rtime" data-v="${t}" aria-pressed="${rs.time===t}" ${off?"disabled":""}>${t}</button>`}).join("")}
 function setBookBtn(b){const s=(S.prov.services||[])[S.svc];b.disabled=!S.time;b.textContent=S.time?`Ballanso · ${S.time}${s?` · $${dP(S.prov,s.price)}`:""}`:"Dooro saacad"}
 function renderProv(sc){
-  const p=S.prov;header(kl(p.kind),true);
+  const p=S.prov;
+  if(S.msg&&S.msg.done&&S.msg.done.pid===p.id&&!S.msg.err)return renderDone(sc,p,S.msg);
+  header(kl(p.kind),true);
   const sel=seller(p),modes=["Xarunta",...(p.online&&!sel?["Online"]:[])];
   if(!modes.includes(S.mode))S.mode="Xarunta";
   const tel=String(p.phone||"").replace(/[^\d+]/g,""),wa=waNum(p.whatsapp||p.phone);
@@ -1408,6 +1415,25 @@ function renderProv(sc){
   <div class="mt" style="text-align:center;margin-top:8px;font-size:12px">🔒 Lacag-bixin ammaan ah · <a href="terms.html" target="_blank" rel="noopener" style="color:var(--b);font-weight:700">Shuruudaha</a> · Jooji ${REFUND_H} saac ka hor = lacag celin</div>`}`;
   const b=$("bookbtn");if(b)setBookBtn(b);
 }
+function renderDone(sc,p,m){const d=m.done;header("Ballantaada",true);
+  const ok=d.paid||d.free;
+  sc.innerHTML=`<div class="okw">
+   <div class="okc ${ok?"":"wait"}">${ok?SI.check:"⏳"}</div>
+   <h2>${ok?(d.free?"Ballantaada waa la xaqiijiyay":"Waa la bixiyay · Ballantaada waa la xaqiijiyay"):"Ballanta waa la diray"}</h2>
+   <p>${ok?`${d.md==="Online"?"Waqtiga ballanta, dhakhtarka ayaad la hadlaysaa fiidiyow ama cod.":"Waqtiga ballanta u tag xarunta."} Ballantaada iyo rasiidka waxaad mar walba ka helaysaa <b>Ballamahayga</b>.`:"Lacagta weli lama xaqiijin. Ka bixi Ballamahayga."}</p>
+   <div class="okcard">
+    <div class="okr"><span>${p.kind==="doctor"?"Dhakhtarka":"Xarunta"}</span><b>${esc(p.name)}</b></div>
+    <div class="okr"><span>Adeegga</span><b>${esc(d.sv)}</b></div>
+    <div class="okr"><span>Goorma</span><b>${esc(pretty(d.d))} · ${esc(d.tm)}</b></div>
+    <div class="okr"><span>Meesha</span><b>${d.md==="Online"?"📹 Online (fiidiyow / cod)":`🏥 ${esc(p.city)}${p.address?`, ${esc(p.address)}`:""}`}</b></div>
+    <div class="okr"><span>Lacagta</span><b>${d.free?"🎁 Bilaash":ok?`$${d.fee} · ✓ La bixiyay`:`$${d.fee} · lama bixin`}</b></div>
+   </div>
+   ${!ok&&m.amt?payBtn(m.amt,m.bid):""}
+   ${m.rid?`<button class="btn" data-act="rcpt" data-id="${esc(m.rid)}">🧾 Rasiidka lacagta</button>`:""}
+   <button class="btn ghost2" data-act="gomine">📅 Eeg ballamahayga</button>
+   ${m.wa?`<a class="okwa" href="${esc(m.wa)}" target="_blank" rel="noopener">💬 La xiriir ${esc(p.name)} (WhatsApp)</a>`:""}
+   <button class="linkb" data-act="okhome" style="margin-top:6px">← Ku noqo bogga hore</button>
+  </div>`}
 const payAmt=p=>{const s=(p.services||[])[S.svc];return s?dP(p,s.price):0};
 function payHtml(p){
   // Lacag-bixin toos ah oo keliya (WaafiPay). Inta server-ka la xirayo, qaybtan ma muuqato.
@@ -1762,6 +1788,7 @@ document.addEventListener("click",async e=>{
     if(pushOK()&&configured&&((D.ownPids||[]).length||(D.staffPids||[]).length)){a.disabled=true;a.textContent="Waa la daarayaa…";try{await enablePush();toast("🔔 Ogeysiisyada taleefanka waa la daaray ✓");setTimeout(()=>pushTest(true),800)}catch(err){console.error(err);toast("Lama daarin. Internetka hubi oo isku day mar kale.")}}else{toast("🔔 Ogeysiisyada waa la daaray ✓")}beep();render()}catch(e){}}
   else if(act==="pushtest"){pushTest(false)}
   else if(act==="phdel"){grabEdit();S.edit.photo="";const y=sc.scrollTop;render();sc.scrollTop=y}
+  else if(act==="okhome"){S.msg=null;S.prov=null;S.tab="find";render();sc.scrollTop=0}
   else if(act==="pmore"){grabForm();S.pmore=!S.pmore;const y=sc.scrollTop;render();sc.scrollTop=y}
   else if(act==="showrs"){grabForm();S.showRs=true;const y=sc.scrollTop;render();sc.scrollTop=y;const r=$("rs");r&&r.focus()}
   else if(act==="pmw"){S.pbw=v==="pb";S.card=v==="card";const y=sc.scrollTop;render();sc.scrollTop=y}
@@ -1850,8 +1877,8 @@ async function book(btn){
     if(!(Number(s.price)>0))payTxt=" 🎁 Waa bilaash, lacag ma bixinaysid.";
     if(!pay&&!PAY_ONLINE&&Number(s.price)>0)payTxt=` Hadda bixi $${Number(s.price)} adigoo riixaya badhanka hoose.`;
     const paidOk=/✓/.test(payTxt);
-    S.msg={bid,rid:paidOk&&Number(s.price)>0?bid:"",wa:waMsg(p.whatsapp||p.phone,`Salaan ${p.name}, waxaan Maqaar ka ballansaday: ${s.name}, ${pretty(D0)} saacadda ${T0}. Magaca: ${nm}, Tel: ${ph}.${paidOk?` Lacagta $${s.price} waa la bixiyay ✓.`:""}`),amt:pay?0:Number(s.price)||0,err:pay&&!paidOk,t:`Ballanta waa la diray: ${s.name}, ${pretty(D0)} saacadda ${T0}.${payTxt} ${p.name} ayaa kugala soo xiriiri doona ${ph}.`};S.time=null;S.reason="";
-    render();toast("Ballanta waa la diray ✓");const m=$("msg");m&&m.scrollIntoView({behavior:"smooth",block:"center"});
+    S.msg={bid,rid:paidOk&&Number(s.price)>0?bid:"",wa:waMsg(p.whatsapp||p.phone,`Salaan ${p.name}, waxaan Maqaar ka ballansaday: ${s.name}, ${pretty(D0)} saacadda ${T0}. Magaca: ${nm}, Tel: ${ph}.${paidOk?` Lacagta $${s.price} waa la bixiyay ✓.`:""}`),amt:pay?0:Number(s.price)||0,err:pay&&!paidOk,done:{pid:p.id,sv:s.name,d:D0,tm:T0,fee:Number(s.price)||0,md:S.mode,paid:paidOk,free:!(Number(s.price)>0),ph},t:`Ballanta waa la diray: ${s.name}, ${pretty(D0)} saacadda ${T0}.${payTxt}`};S.time=null;S.reason="";
+    render();{const z=$("scr");if(z)z.scrollTop=0}
   }catch(err){fail(err&&err.message==="TAKEN"?"Saacaddan way buuxsantay. Fadlan dooro saacad kale.":err&&err.message==="LIMIT"?LIMIT_TXT:"Ballanta lama dirin. Internetka hubi oo isku day mar kale.")}
 }
 async function saveEdit(){
