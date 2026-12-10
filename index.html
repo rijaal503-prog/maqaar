@@ -1924,7 +1924,7 @@ async function saveEdit(){
   if(!v.phone.trim()&&!v.whatsapp.trim())return err("Geli telefoon ama WhatsApp si macaamiishu kuula soo xiriiraan.");
   if(v.ownerEmail&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.ownerEmail))return err("Email-ka milkiilaha sax ma aha.");
   if(v.mode==="self"){try{const {active,verified,plan,founder,...d}=data;await api.selfRegister(d);S.edit=null;S.msg=null;S.tab="admin";toast("Xaruntaada waa la diiwaangeliyay ✓ Waxay sugaysaa ansixinta.");render()}catch(e){err("Lama diiwaangelin. Ku gal Google, kadib isku day mar kale.")}return}
-  if(v.mode==="owner"){try{await api.saveProv({...data,active:!!v.active});S.edit=null;S.msg=null;toast("✓ Isbeddelka waa la sameeyay");render()}catch(e){err("Lama kaydin. Isku day mar kale.")}return}
+  if(v.mode==="owner"){const old=(D.ownProv||[]).find(x=>x.id===v.id)||{};const {legacyKind:_lk,id:_oid,...keep}=old;try{const nd={...keep,...data};["active","ownerUid","sample","pending","verified","plan","founder"].forEach(k=>{if(k in old)nd[k]=old[k];else delete nd[k]});await api.saveProv(nd);(D.ownProv||[]).forEach((x,i)=>{if(x.id===v.id)D.ownProv[i]=norm({...nd})});S.edit=null;S.msg=null;toast("✓ Isbeddelka waa la sameeyay");render()}catch(e){err("Lama kaydin. Isku day mar kale.")}return}
   try{const pid=await api.saveProv(data);if(pid&&(v.ownerEmail||"")!==(D.owners[pid]||""))await api.setOwner(pid,v.ownerEmail||"");S.edit=null;S.msg=null;toast("✓ Isbeddelka waa la sameeyay");render()}catch(e){err("Lama kaydin. Hubi in aad tahay maamul.")}
 }
 
