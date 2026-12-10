@@ -1411,10 +1411,10 @@ function payHtml(p){
     return `<div class="pay" id="payblock"><h3>Lacag-bixinta · $${amt}</h3><p class="mt" style="margin:6px 0 0">Marka aad riixdo <b style="color:var(--ink)">Ballanso</b>, waxaa soo baxaya badhanka <b style="color:var(--ink)">Bixi EVC Plus</b>. Riix, kadib taleefankaaga ayaa ku weydiinaya PIN-ka. Geli si aad u bixiso.</p></div>`}
   S.payMode="now";if(!(amt>0))return "";
   return `<div class="pay" id="payblock"><h3>💳 Lacag-bixinta · $${amt}</h3>
-   <div class="paym pmsel"><button type="button" data-act="pmw" data-v="" aria-pressed="${!S.pbw}">📱 EVC Plus · Zaad · Sahal</button><button type="button" data-act="pmw" data-v="pb" aria-pressed="${!!S.pbw}">🏦 Premier Wallet</button><span style="opacity:.55">eDahab · dhawaan</span></div>
+   <div class="paym pmsel"><button type="button" data-act="pmw" data-v="" aria-pressed="${!S.pbw&&!S.card}">📱 EVC Plus · Zaad · Sahal</button><button type="button" data-act="pmw" data-v="pb" aria-pressed="${!!S.pbw}">🏦 Premier Wallet</button><button type="button" data-act="pmw" data-v="card" aria-pressed="${!!S.card}">💳 Kaarka (Visa · Mastercard)</button><span style="opacity:.55">eDahab · dhawaan</span></div>
    ${S.altPay?`<label class="lbl" for="pf" style="margin-top:10px">Lambarka kale ee lacagta laga jarayo</label>
    <input class="in" id="pf" type="tel" inputmode="tel" placeholder="61xxxxxxx · 63xxxxxxx · 90xxxxxxx · 62xxxxxxx" value="${esc(S.payFrom||"")}"><button class="linkb" data-act="altpay">↩ Ka bixi lambarkayga</button>`:`<button class="linkb" data-act="altpay">Lambar kale ka bixi?</button>`}
-   <p class="mt" style="margin:8px 0 0">Marka aad riixdo <b style="color:var(--ink)">Ballanso</b>, taleefankaaga waxaa ku soo boodaya codsi lacag oo ah <b style="color:var(--ink)">$${amt}</b>. ${S.pbw?`Codsiga waxaa loo dirayaa <b style="color:var(--ink)">Premier Wallet</b>-kaaga (lambarka aad Premier Bank ku diiwaangashan tahay). Fur app-ka Premier Wallet oo ansixi.`:`Fariintu waxay ku qori doontaa <b style="color:var(--ink)">SIFALOPAY</b>, oo ah shirkadda lacagta u qaabilsan Maqaar. Dooro 1 (Haa), kadib geli PIN-kaaga.`}</p></div>`;
+   <p class="mt" style="margin:8px 0 0">Marka aad riixdo <b style="color:var(--ink)">Ballanso</b>, taleefankaaga waxaa ku soo boodaya codsi lacag oo ah <b style="color:var(--ink)">$${amt}</b>. ${S.card?`Marka aad riixdo <b style="color:var(--ink)">Ballanso</b>, waxaa laguu gudbinayaa <b style="color:var(--ink)">bogga lacag-bixinta ammaanka ah ee Sifalo</b>. Halkaas ku geli xogta kaarkaaga (Visa / Mastercard). Kadib si toos ah ayaad Maqaar ugu soo laabanaysaa. Maqaar ma arko lambarka kaarkaaga.`:S.pbw?`Codsiga waxaa loo dirayaa <b style="color:var(--ink)">Premier Wallet</b>-kaaga (lambarka aad Premier Bank ku diiwaangashan tahay). Fur app-ka Premier Wallet oo ansixi.`:`Fariintu waxay ku qori doontaa <b style="color:var(--ink)">SIFALOPAY</b>, oo ah shirkadda lacagta u qaabilsan Maqaar. Dooro 1 (Haa), kadib geli PIN-kaaga.`}</p></div>`;
 }
 async function payNow(bid,amt,phone){
   const w=$("wait"),tx=$("waittx"),pbw=!!S.pbw;tx.textContent=pbw?`Fur app-ka Premier Wallet: codsi lacag oo ah $${amt} (SIFALOPAY · Maqaar) ayaa kuu imanaya. Ansixi, kadibna halkan ku soo noqo. Ha xirin bogga.`:`Eeg taleefankaaga: fariin ayaa kuu imanaya oo leh "SIFALOPAY · $${amt}". SIFALOPAY waa shirkadda lacagta u qaabilsan Maqaar, waana ammaan. Dooro 1 (Haa), kadibna geli PIN-kaaga. Ha xirin bogga.`;w.hidden=false;
@@ -1422,6 +1422,10 @@ async function payNow(bid,amt,phone){
   const post=async(path,body,ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(base+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:c.signal});return await r.json()}finally{clearTimeout(t)}};
   try{
     if(!configured){await new Promise(r=>setTimeout(r,2000));await api.setPaid({id:bid});return {ok:true,msg:"Lacagta waa la helay ✓ (tusaale)"}}
+    if(S.card){tx.textContent="Waxaa laguu gudbinayaa bogga kaarka ee Sifalo…";
+      let k;try{k=await post("/start",{bookingId:bid},30000)}catch(e){k=null}
+      if(k&&k.ok&&k.url){location.href=k.url;await new Promise(r=>setTimeout(r,60000));return {ok:false,msg:"Bogga kaarka lama furin."}}
+      return {ok:false,msg:(k&&k.msg)||"Bogga kaarka lama furin. Isku day mar kale ama dooro EVC."}}
     let j;
     try{j=await post("/charge",{bookingId:bid,account:phone||"",wallet:pbw?"pbwallet":""},130000)}catch(e){j={ok:true,pending:true}}
     if(j&&j.paid)return {ok:true,msg:"Lacagta waa la helay ✓"};
@@ -1753,7 +1757,7 @@ document.addEventListener("click",async e=>{
     if(pushOK()&&configured&&((D.ownPids||[]).length||(D.staffPids||[]).length)){a.disabled=true;a.textContent="Waa la daarayaa…";try{await enablePush();toast("🔔 Ogeysiisyada taleefanka waa la daaray ✓");setTimeout(()=>pushTest(true),800)}catch(err){console.error(err);toast("Lama daarin. Internetka hubi oo isku day mar kale.")}}else{toast("🔔 Ogeysiisyada waa la daaray ✓")}beep();render()}catch(e){}}
   else if(act==="pushtest"){pushTest(false)}
   else if(act==="phdel"){grabEdit();S.edit.photo="";const y=sc.scrollTop;render();sc.scrollTop=y}
-  else if(act==="pmw"){S.pbw=v==="pb";const y=sc.scrollTop;render();sc.scrollTop=y}
+  else if(act==="pmw"){S.pbw=v==="pb";S.card=v==="card";const y=sc.scrollTop;render();sc.scrollTop=y}
   else if(act==="arrived"){const b=findB(a.dataset.id);if(!b)return;try{await api.arrived(b);toast("✓ Waa la calaamadeeyay: wuu yimid")}catch(e){toast("Lama kaydin. Isku day mar kale.")}}
   else if(act==="vscan")vscan();
   else if(act==="stadd"){const em=($("st_em").value||"").trim().toLowerCase(),nm=($("st_nm").value||"").trim(),pid=$("st_pid")?$("st_pid").value:(D.ownProv[0]||{}).id;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return toast("Geli email sax ah.");if(!pid)return;try{await api.addStaff(pid,em,nm);toast("✓ Shaqaalaha waa lagu daray")}catch(e){toast("Lama darin. Isku day mar kale.")}}
@@ -1824,7 +1828,7 @@ async function book(btn){
   if(!S.time||past(S.day,S.time))return fail("Saacaddan way dhaaftay. Dooro mid kale.");
   const s0=(p.services||[])[S.svc]||{name:"",price:0,mins:0},s={...s0,price:dP(p,s0.price)};
   const pay=PAY_ONLINE&&Number(s.price)>0,pf=(S.altPay?(S.payFrom||""):ph).replace(/\s/g,"");
-  if(pay&&!S.pbw&&!EDAHAB_OK&&/^(\+?252)?6[25]\d{7}$/.test(pf))return fail(EDAHAB_TXT);
+  if(pay&&!S.pbw&&!S.card&&!EDAHAB_OK&&/^(\+?252)?6[25]\d{7}$/.test(pf))return fail(EDAHAB_TXT);
   if(pay&&!/^\+?\d{9,15}$/.test(pf))return fail(S.altPay?"Geli lambarka lacagta laga jarayo (tusaale 615123456).":"Geli lambarkaaga EVC / Zaad oo buuxa (tusaale 615123456).");
   ls.set("maqaar_pf",profile);btn.disabled=true;btn.textContent="Waa la dirayaa…";
   const T0=S.time,D0=S.day;
@@ -1872,7 +1876,7 @@ document.addEventListener("input",e=>{if(!e.target||e.target.id!=="vq")return;S.
   api.start();
   {const qp=new URLSearchParams(location.search),pd=qp.get("paid"),pfl=qp.get("payfail");
    if(pd||pfl){history.replaceState(null,"",location.pathname);S.tab="mine";
-    setTimeout(()=>{toast(pd?"Lacagta waa la helay ✓ Ballantaada waa la xaqiijin doonaa.":"Lacagta lama dhammaystirin. Ka isku day Ballamahayga → Bixi hadda.");render()},1600)}}
+    setTimeout(()=>{toast(pd?"✓ Lacagta kaarka waa la helay. Ballantaada waa la xaqiijiyay, rasiidkana halkan ka eeg.":"Lacagta lama dhammaystirin. Ka isku day Ballamahayga → Bixi hadda.");render()},1600)}}
 })();
 setTimeout(()=>$("splash").classList.add("out"),1300);
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});

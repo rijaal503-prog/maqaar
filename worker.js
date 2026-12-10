@@ -94,7 +94,7 @@ export default {
         if (!(amount > 0)) return reply({ ok: false, msg: "Qiimaha ballanta lama garanayo." }, 400);
 
         const returnUrl = `${url.origin}/return/${bookingId}`;
-        const s = await sifaloStart(env, sf, { amount, orderId: bookingId, returnUrl });
+        const s = await sifaloStart(env, sf, { amount, orderId: `${bookingId}_${Date.now().toString(36)}`, returnUrl, webhookUrl: `${url.origin}/hook/${bookingId}` });
         if (!s.ok) return reply({ ok: false, msg: s.msg || "Sifalo lama gaari karo hadda. Isku day mar kale." }, 502);
         return reply({ ok: true, url: s.url });
       } catch (e) {
@@ -190,12 +190,13 @@ export default {
       const bookingId = ID_RE.test(rawId) ? rawId : String(url.searchParams.get("order_id") || "");
       const sid = String(url.searchParams.get("sid") || (url.pathname.match(/sid=([^&/]+)/) || [])[1] || "");
       if (!ID_RE.test(bookingId)) return back("payfail=1");
-      if (!sid) return back(`payfail=${encodeURIComponent(bookingId)}`);
       try {
         const token = await fbSignIn(env);
-        const b = await getBooking(env, token, bookingId);
+        let b = await getBooking(env, token, bookingId);
         if (!b) return back("payfail=1");
+        if (b.paid !== true && !sid) { await new Promise((r) => setTimeout(r, 2500)); b = await getBooking(env, token, bookingId) || b; } // webhook-ga ayaa laga yaabaa inuu horay u yimid
         if (b.paid === true) return back(`paid=${encodeURIComponent(bookingId)}`);
+        if (!sid) return back(`payfail=${encodeURIComponent(bookingId)}`);
         const v = await sifaloVerify(sf, sid);
         const okAmount = v.amount == null || Math.abs(Number(v.amount) - Number(b.fee)) < 0.01;
         const okOrder = v.orderId == null || String(v.orderId) === bookingId || String(v.orderId).startsWith(bookingId + "_");
@@ -216,8 +217,8 @@ function basicAuth(env) {
   return "Basic " + btoa(`${env.SIFALO_USER}:${env.SIFALO_KEY}`);
 }
 
-async function sifaloStart(env, sf, { amount, orderId, returnUrl }) {
-  const payload = { amount: amount.toFixed(2), gateway: "checkout", currency: "USD", return_url: returnUrl, order_id: orderId };
+async function sifaloStart(env, sf, { amount, orderId, returnUrl, webhookUrl }) {
+  const payload = { amount: amount.toFixed(2), gateway: "checkout", currency: "USD", return_url: returnUrl, order_id: orderId, ...(webhookUrl ? { webhook_url: webhookUrl } : {}) };
   // Marka hore JSON, haddii aysan shaqeyn form-urlencoded
   const tries = [
     { "Content-Type": "application/json", body: JSON.stringify(payload) },
