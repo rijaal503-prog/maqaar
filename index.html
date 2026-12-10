@@ -883,6 +883,9 @@ function ledger(bks,pays,pid,rate){rate=rate==null?COMMISSION:rate;const mine=bk
 const waMsg=(num,txt)=>{const n=waNum(num);return n?`https://wa.me/${n}?text=${encodeURIComponent(txt)}`:""};
 let _seen={};
 function beep(){try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.001,c.currentTime);g.gain.exponentialRampToValueAtTime(.3,c.currentTime+.02);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.6);o.start();o.stop(c.currentTime+.65)}catch(e){}}
+function paidAlert(prev,list){if(!prev.size)return;const n=list.find(x=>x.paid&&prev.has(x.id)&&prev.get(x.id)===false);if(!n)return;try{beep()}catch(e){}
+  toast(`✓ Lacagta waa la helay: $${n.fee} · ${n.service||""}. Rasiidka ka eeg Ballamahayga.`);
+  const m=S.msg;if(m&&m.err&&/lacag/i.test(m.t||"")){S.msg={ok:true,t:`✓ Lacagta waa la helay ($${n.fee}). Ballantaada: ${n.service||""}, ${pretty(n.date)} saacadda ${n.time}.`};render()}}
 function demoLim(b){const d0=new Date();d0.setHours(0,0,0,0);let L=[];try{L=JSON.parse(localStorage.getItem("maqaar_demo_bk")||"[]")}catch(e){}if(L.filter(x=>Number(x.createdAt)>=d0.getTime()&&(x.phone===b.phone)).length>=MAXB)throw new Error("LIMIT")}
 function watchNew(key,list){const ids=new Set(list.map(b=>b.id));if(!_seen[key]){_seen[key]=ids;return}const fresh=list.filter(b=>!_seen[key].has(b.id)&&b.status==="pending");_seen[key]=ids;
   fresh.forEach(b=>{const t=`🔔 Ballan cusub: ${b.name||""} · ${b.service||""} · ${pretty(b.date)} ${b.time||""}`;toast(t);beep();try{if(window.Notification&&Notification.permission==="granted")new Notification("Maqaar · Ballan cusub",{body:`${b.name||""} · ${b.service||""} · ${b.date} ${b.time}`,icon:"icon-192.png",tag:b.id})}catch(e){}})}
@@ -1017,7 +1020,7 @@ async function firebaseApi(){
       A.onAuthStateChanged(auth,async u=>{
         if(!u){D.isAdmin=false;D.user=null;subAdmin();subOwner(null);try{await A.signInAnonymously(auth)}catch(e){toast("Gelitaanka waa fashilmay. Internetka hubi.")}return}
         uid=u.uid;D.email=u.email||"";D.user=u.isAnonymous?null:{email:u.email||"",verified:!!u.emailVerified};
-        unMy&&unMy();unMy=F.onSnapshot(F.query(F.collection(db,"bookings"),F.where("uid","==",uid)),s=>{D.my=s.docs.map(d=>({id:d.id,...d.data()}));rerender()},()=>{});
+        unMy&&unMy();unMy=F.onSnapshot(F.query(F.collection(db,"bookings"),F.where("uid","==",uid)),s=>{{const prev=new Map((D.my||[]).map(x=>[x.id,!!x.paid]));D.my=s.docs.map(d=>({id:d.id,...d.data()}));paidAlert(prev,D.my)};rerender()},()=>{});
         try{D.isAdmin=(await F.getDoc(F.doc(db,"admins",uid))).exists()}catch(e){D.isAdmin=false}
         subAdmin();subOwner(u);rerender();
       });

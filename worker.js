@@ -45,7 +45,13 @@ const SIFALO = {
 const ID_RE = /^[A-Za-z0-9_\-]{6,200}$/;
 
 export default {
-  async fetch(req, env) {
+  // /charge wuxuu sii socdaa xitaa haddii macmiilku xiriirka gooyo (tusaale marka fariinta PIN-ka furanto)
+  async fetch(req, env, ctx) {
+    const p = this.main(req, env);
+    try { if (ctx && new URL(req.url).pathname === "/charge") ctx.waitUntil(p.catch(() => {})); } catch (e) {}
+    return p;
+  },
+  async main(req, env) {
     const url = new URL(req.url);
     // Domain-ka rasmiga ah: maqaar.com (github.io wuxuu si toos ah ugu wareejinayaa)
     const app0 = env.APP_URL || "https://maqaar.com/";
@@ -113,7 +119,8 @@ export default {
 
         // --- /status: hubi lacag sugaysa ---
         if (url.pathname === "/status") {
-          if (!b.paySid) return reply({ ok: false, pending: false, msg: "Lacag-bixin lama bilaabin." });
+          // paySid weli lama kaydin (codsigu wuu socdaa ama webhook ayaa iman doona): sug, ha u sheegin fashil
+          if (!b.paySid) return reply({ ok: true, pending: true, msg: "Weli waa la sugayaa xaqiijinta lacagta." });
           const v = await sifaloVerify(sf, b.paySid);
           const okAmount = v.amount == null || Math.abs(Number(v.amount) - amount) < 0.01;
           if (v.success && okAmount) { await markPaid(env, token, bookingId, b.paySid, v.method); return reply({ ok: true, paid: true, msg: "Lacagta waa la helay ✓" }); }
