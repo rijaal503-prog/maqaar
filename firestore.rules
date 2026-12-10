@@ -65,6 +65,16 @@ service cloud.firestore {
     }
 
     // Ogeysiisyada taleefanka: worker-ka (admin) oo keliya
+    // Xiriirka dhakhtarka: qarsoodi · maamulka iyo milkiilaha oo keliya
+    match /contacts/{pid} {
+      allow read: if isAdmin() || ownsDoc(pid);
+      allow create, update: if (isAdmin() || ownsDoc(pid))
+        && request.resource.data.keys().hasOnly(['phone', 'whatsapp'])
+        && request.resource.data.phone is string && request.resource.data.phone.size() <= 30
+        && request.resource.data.whatsapp is string && request.resource.data.whatsapp.size() <= 30;
+      allow delete: if isAdmin();
+    }
+
     match /pushcfg/{id} { allow read, write: if isAdmin(); }
     match /pushsubs/{id} { allow read, write: if isAdmin(); }
     match /pushmsg/{id} { allow read, write: if isAdmin(); }

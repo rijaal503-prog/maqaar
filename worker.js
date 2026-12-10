@@ -78,6 +78,12 @@ export default {
       catch (e) { return reply({ ok: false, msg: "Ogeysiiska khalad ayaa ka dhacay.", err: String(e && e.message || e).slice(0, 160) }, 500); }
     }
 
+    // ---------- 5) Xarun cusub ayaa is-diiwaangelisay → WhatsApp + ogeysiis maamulka ----------
+    if (req.method === "POST" && url.pathname === "/notify/reg") {
+      try { return await regRoute(req, env, reply, app); }
+      catch (e) { return reply({ ok: false, err: String(e && e.message || e).slice(0, 160) }, 500); }
+    }
+
     // ---------- 1) Bilow lacag-bixinta ----------
     if (req.method === "POST" && (url.pathname === "/" || url.pathname === "/start")) {
       let body;
@@ -419,6 +425,10 @@ async function sendPush(v, endpoint, urgent, app) {
 
 // Milkiile ama shaqaale ma yahay? Waxaa la akhrinayaa isagoo isticmaalaya token-kiisa (xeerarka Firestore ayaa go'aaminaya)
 async function canManage(env, idToken, pid) {
+  if (pid === "__admin") {
+    const uid = String(jwtPayload(idToken).user_id || jwtPayload(idToken).sub || "");
+    return !!(uid && /^[A-Za-z0-9]{1,128}$/.test(uid) && (await fsGet(env, idToken, `admins/${uid}`)));
+  }
   if (await fsGet(env, idToken, `owners/${pid}`)) return true;
   const em = String(jwtPayload(idToken).email || "").toLowerCase();
   if (em && (await fsGet(env, idToken, `staff/${encodeURIComponent(pid + "_" + em)}`))) return true;
@@ -500,4 +510,32 @@ async function pushRoute(req, env, url, reply, app) {
     return reply({ ok: true, ...r });
   }
   return reply({ ok: false }, 404);
+}
+
+// Xarun cusub: kaliya milkiilaha xarunta (owners/{pid}) ayaa codsan kara, hal mar oo keliya
+async function regRoute(req, env, reply, app) {
+  let body;
+  try { body = await req.json(); } catch (e) { return reply({ ok: false }, 400); }
+  const idToken = String(body.idToken || ""), pid = String(body.pid || "");
+  if (idToken.split(".").length !== 3 || !/^[A-Za-z0-9]{10,40}$/.test(pid)) return reply({ ok: false }, 400);
+  if (!(await fsGet(env, idToken, `owners/${pid}`))) return reply({ ok: false }, 403);
+  const token = await fbSignIn(env);
+  const d = await fsGet(env, token, `doctors/${pid}`);
+  if (!d || d.pending !== true) return reply({ ok: false, skip: true });
+  // hal mar oo keliya xarun kasta
+  if (!(await fsSet(env, token, `pushmsg/reg_${pid}`, { at: Date.now() }, true))) return reply({ ok: true, skip: true });
+  const c = (await fsGet(env, token, `contacts/${pid}`)) || {};
+  const when = new Date().toLocaleString("en-GB", { timeZone: "Africa/Nairobi", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const name = String(d.name || "").slice(0, 60), clinic = String(d.clinic || "").slice(0, 60), city = String(d.city || "").slice(0, 30);
+  const tel = String(c.phone || c.whatsapp || "").slice(0, 30);
+  const text = `🆕 Maqaar: ${name} ayaa is-diiwaangeliyay${clinic ? ` (${clinic}, ${city})` : city ? ` (${city})` : ""} · ${when}${tel ? ` · Tel ${tel}` : ""}. Ansixi: ${app}?tab=admin`;
+  const out = { ok: true, wa: false, push: 0 };
+  if (env.WA_PHONE && env.WA_KEY) {
+    try {
+      const r = await fetch(`https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent(env.WA_PHONE)}&text=${encodeURIComponent(text)}&apikey=${encodeURIComponent(env.WA_KEY)}`);
+      out.wa = r.ok;
+    } catch (e) {}
+  }
+  try { const r = await deliver(env, token, "__admin", { title: "🆕 Xarun cusub ayaa is-diiwaangelisay", body: `${name}${clinic ? ` · ${clinic}` : ""} · ${when}`, url: `${app}?tab=admin`, tag: "reg-" + pid }, app); out.push = r.sent; } catch (e) {}
+  return reply(out);
 }
