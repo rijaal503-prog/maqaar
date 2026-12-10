@@ -123,7 +123,7 @@ export default {
           if (!b.paySid) return reply({ ok: true, pending: true, msg: "Weli waa la sugayaa xaqiijinta lacagta." });
           const v = await sifaloVerify(sf, b.paySid);
           const okAmount = v.amount == null || Math.abs(Number(v.amount) - amount) < 0.01;
-          if (v.success && okAmount) { await markPaid(env, token, bookingId, b.paySid, v.method); return reply({ ok: true, paid: true, msg: "Lacagta waa la helay ✓" }); }
+          if (v.success && okAmount) { await markPaid(env, token, bookingId, b.paySid, v.method, b.status); return reply({ ok: true, paid: true, msg: "Lacagta waa la helay ✓" }); }
           if (v.code === "603" || v.code == null) return reply({ ok: true, pending: true, msg: "Weli waa la sugayaa PIN-ka." });
           return reply({ ok: false, msg: codeMsg(v.code, v.response) });
         }
@@ -155,7 +155,7 @@ export default {
         const sid = String(j.sid || "");
         if (sid) await patchFields(env, token, bookingId, { paySid: { stringValue: sid.slice(0, 80) }, payFrom: { stringValue: acc.account } });
         if (acc.gateway === "edahab" && code === "600") return reply({ ok: false, msg: codeMsg("600", "Receiver is not available") });
-        if (code === "601") { await markPaid(env, token, bookingId, sid, acc.gateway); return reply({ ok: true, paid: true, msg: "Lacagta waa la helay ✓" }); }
+        if (code === "601") { await markPaid(env, token, bookingId, sid, acc.gateway, b.status); return reply({ ok: true, paid: true, msg: "Lacagta waa la helay ✓" }); }
         if (code === "603") return reply({ ok: true, pending: true, msg: "Geli PIN-ka taleefankaaga." });
         return reply({ ok: false, msg: codeMsg(code, j.response) });
       } catch (e) {
@@ -178,7 +178,7 @@ export default {
         const v = await sifaloVerify(sf, sid);
         const okAmount = v.amount == null || Math.abs(Number(v.amount) - Number(b.fee)) < 0.01;
         const okOrder = v.orderId == null || String(v.orderId) === bookingId || String(v.orderId).startsWith(bookingId + "_");
-        if (v.success && okAmount && okOrder) await markPaid(env, token, bookingId, sid, v.method);
+        if (v.success && okAmount && okOrder) await markPaid(env, token, bookingId, sid, v.method, b.status);
         return new Response("ok");
       } catch (e) { return new Response("err", { status: 500 }); }
     }
@@ -200,7 +200,7 @@ export default {
         const okAmount = v.amount == null || Math.abs(Number(v.amount) - Number(b.fee)) < 0.01;
         const okOrder = v.orderId == null || String(v.orderId) === bookingId || String(v.orderId).startsWith(bookingId + "_");
         if (!(v.success && okAmount && okOrder)) return back(`payfail=${encodeURIComponent(bookingId)}`);
-        await markPaid(env, token, bookingId, sid, v.method);
+        await markPaid(env, token, bookingId, sid, v.method, b.status);
         return back(`paid=${encodeURIComponent(bookingId)}`);
       } catch (e) {
         return back(`payfail=${encodeURIComponent(bookingId)}`);
@@ -326,8 +326,10 @@ async function patchFields(env, token, id, fields) {
   if (!r.ok) throw new Error("firestore-update");
 }
 
-async function markPaid(env, token, id, sid, method) {
-  const mask = ["paid", "payRef", "payNet", "paidAt"].map((k) => `updateMask.fieldPaths=${k}`).join("&");
+// Lacag la helay → ballanta si toos ah ayaa loo xaqiijinayaa (dhakhtarku gacanta kuma xaqiijiyo)
+async function markPaid(env, token, id, sid, method, status) {
+  const confirm = status === "pending" || status == null;
+  const mask = ["paid", "payRef", "payNet", "paidAt", ...(confirm ? ["status", "confirmedAt"] : [])].map((k) => `updateMask.fieldPaths=${k}`).join("&");
   const r = await fetch(`${docUrl(env, id)}?${mask}`, {
     method: "PATCH",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
@@ -336,6 +338,7 @@ async function markPaid(env, token, id, sid, method) {
       payRef: { stringValue: String(sid).slice(0, 80) },
       payNet: { stringValue: `Sifalo${method ? " · " + String(method).slice(0, 20) : ""}` },
       paidAt: { timestampValue: new Date().toISOString() },
+      ...(confirm ? { status: { stringValue: "confirmed" }, confirmedAt: { timestampValue: new Date().toISOString() } } : {}),
     } }),
   });
   if (!r.ok) throw new Error("firestore-update");
@@ -483,7 +486,8 @@ async function pushRoute(req, env, url, reply, app) {
     if (!b || b.status === "cancelled") return reply({ ok: false });
     const n = Number(b.pushN || 0);
     if (n >= 2) return reply({ ok: true, skip: true });
-    await patchFields(env, token, bid, { pushN: { integerValue: String(n + 1) } });
+    const autoOk = b.status === "pending" && !(Number(b.fee) > 0);
+    await patchFields(env, token, bid, { pushN: { integerValue: String(n + 1) }, ...(autoOk ? { status: { stringValue: "confirmed" } } : {}) });
     const first = String(b.name || "Bukaan").trim().split(/\s+/)[0].slice(0, 20);
     const fee = Number(b.fee) || 0;
     const pay = b.paid === true ? " · ✓ La bixiyay" : fee > 0 ? "" : " · 🎁 Bilaash";

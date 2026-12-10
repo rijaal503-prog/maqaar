@@ -885,7 +885,7 @@ let _seen={};
 function beep(){try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.001,c.currentTime);g.gain.exponentialRampToValueAtTime(.3,c.currentTime+.02);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.6);o.start();o.stop(c.currentTime+.65)}catch(e){}}
 function paidAlert(prev,list){if(!prev.size)return;const n=list.find(x=>x.paid&&prev.has(x.id)&&prev.get(x.id)===false);if(!n)return;try{beep()}catch(e){}
   toast(`✓ Lacagta waa la helay: $${n.fee} · ${n.service||""}. Rasiidka ka eeg Ballamahayga.`);
-  const m=S.msg;if(m&&m.err&&/lacag/i.test(m.t||"")){S.msg={ok:true,t:`✓ Lacagta waa la helay ($${n.fee}). Ballantaada: ${n.service||""}, ${pretty(n.date)} saacadda ${n.time}.`};render()}}
+  const m=S.msg;if(m&&(m.bid===n.id||(m.err&&/lacag/i.test(m.t||"")))){S.msg={bid:n.id,rid:n.id,t:`✓ Lacagta waa la helay ($${n.fee}). Ballantaada waa la xaqiijiyay: ${n.service||""}, ${pretty(n.date)} saacadda ${n.time}.`};render()}}
 function demoLim(b){const d0=new Date();d0.setHours(0,0,0,0);let L=[];try{L=JSON.parse(localStorage.getItem("maqaar_demo_bk")||"[]")}catch(e){}if(L.filter(x=>Number(x.createdAt)>=d0.getTime()&&(x.phone===b.phone)).length>=MAXB)throw new Error("LIMIT")}
 function watchNew(key,list){const ids=new Set(list.map(b=>b.id));if(!_seen[key]){_seen[key]=ids;return}const fresh=list.filter(b=>!_seen[key].has(b.id)&&b.status==="pending");_seen[key]=ids;
   fresh.forEach(b=>{const t=`🔔 Ballan cusub: ${b.name||""} · ${b.service||""} · ${pretty(b.date)} ${b.time||""}`;toast(t);beep();try{if(window.Notification&&Notification.permission==="granted")new Notification("Maqaar · Ballan cusub",{body:`${b.name||""} · ${b.service||""} · ${b.date} ${b.time}`,icon:"icon-192.png",tag:b.id})}catch(e){}})}
@@ -1388,7 +1388,7 @@ function renderProv(sc){
   ${S.mode==="Guriga"?`<label class="lbl" for="ad">Cinwaanka guriga</label><input class="in" id="ad" placeholder="Degmada, xaafadda, calaamad u dhow" value="${esc(profile.addr||"")}" maxlength="200">`:""}
   <label class="lbl" for="rs">Faahfaahin (ikhtiyaari)</label><textarea class="in" id="rs" maxlength="300" placeholder="Tusaale: finan ayaan qabaa, maqaarkaygu wuu xasaasi yahay…">${esc(S.reason||"")}</textarea>
   ${payHtml(p)}
-  ${S.msg?`<div class="msg ${S.msg.err?"err":""}" id="msg">${esc(S.msg.t)}${!S.msg.err&&S.msg.amt?payBtn(S.msg.amt,S.msg.bid):""}${S.msg.err?"":`${S.msg.wa?`<a class="wabig" href="${esc(S.msg.wa)}" target="_blank" rel="noopener">💬 U sheeg ${esc(p.name)} WhatsApp</a>`:""}<br><b style="color:var(--b);cursor:pointer" data-act="gomine">Eeg ballamahayga →</b>`}</div>`:""}
+  ${S.msg?`<div class="msg ${S.msg.err?"err":""}" id="msg">${esc(S.msg.t)}${!S.msg.err&&S.msg.amt?payBtn(S.msg.amt,S.msg.bid):""}${S.msg.rid?`<button class="btn" style="margin-top:10px" data-act="rcpt" data-id="${esc(S.msg.rid)}">🧾 Rasiidka lacagta</button>`:""}${S.msg.err?"":`${S.msg.wa?`<a class="wabig" href="${esc(S.msg.wa)}" target="_blank" rel="noopener">💬 U sheeg ${esc(p.name)} WhatsApp</a>`:""}<br><b style="color:var(--b);cursor:pointer" data-act="gomine">Eeg ballamahayga →</b>`}</div>`:""}
   <button class="btn" id="bookbtn" data-act="book"></button>
   <div class="mt" style="text-align:center;margin-top:8px;font-size:12px">Markaad ballansato waxaad aqbashay <a href="terms.html" target="_blank" rel="noopener" style="color:var(--b);font-weight:700">Shuruudaha</a>. Joojin ${REFUND_H} saacadood ka hor = lacag celin buuxda.</div>
   ${PAY_ONLINE?`<div class="mt" style="text-align:center;margin-top:8px">Lacag-bixin ammaan ah: EVC Plus, Zaad, Sahal.</div>`:""}`}`;
@@ -1830,7 +1830,7 @@ async function book(btn){
     if(!(Number(s.price)>0))payTxt=" 🎁 Waa bilaash, lacag ma bixinaysid.";
     if(!pay&&!PAY_ONLINE&&Number(s.price)>0)payTxt=` Hadda bixi $${Number(s.price)} adigoo riixaya badhanka hoose.`;
     const paidOk=/✓/.test(payTxt);
-    S.msg={bid,wa:waMsg(p.whatsapp||p.phone,`Salaan ${p.name}, waxaan Maqaar ka ballansaday: ${s.name}, ${pretty(D0)} saacadda ${T0}. Magaca: ${nm}, Tel: ${ph}.${paidOk?` Lacagta $${s.price} waa la bixiyay ✓.`:""}`),amt:pay?0:Number(s.price)||0,err:pay&&!paidOk,t:`Ballanta waa la diray: ${s.name}, ${pretty(D0)} saacadda ${T0}.${payTxt} ${p.name} ayaa kugala soo xiriiri doona ${ph}.`};S.time=null;S.reason="";
+    S.msg={bid,rid:paidOk&&Number(s.price)>0?bid:"",wa:waMsg(p.whatsapp||p.phone,`Salaan ${p.name}, waxaan Maqaar ka ballansaday: ${s.name}, ${pretty(D0)} saacadda ${T0}. Magaca: ${nm}, Tel: ${ph}.${paidOk?` Lacagta $${s.price} waa la bixiyay ✓.`:""}`),amt:pay?0:Number(s.price)||0,err:pay&&!paidOk,t:`Ballanta waa la diray: ${s.name}, ${pretty(D0)} saacadda ${T0}.${payTxt} ${p.name} ayaa kugala soo xiriiri doona ${ph}.`};S.time=null;S.reason="";
     render();toast("Ballanta waa la diray ✓");const m=$("msg");m&&m.scrollIntoView({behavior:"smooth",block:"center"});
   }catch(err){fail(err&&err.message==="TAKEN"?"Saacaddan way buuxsantay. Fadlan dooro saacad kale.":err&&err.message==="LIMIT"?LIMIT_TXT:"Ballanta lama dirin. Internetka hubi oo isku day mar kale.")}
 }
