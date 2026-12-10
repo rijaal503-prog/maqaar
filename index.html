@@ -660,6 +660,7 @@ html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
 .scfr{position:relative;width:240px;height:240px;border:3px solid #fff;border-radius:24px;box-shadow:0 0 0 2000px #0008}.scov p{position:relative;color:#fff;font-weight:700;margin-top:18px}.scx{position:absolute;top:18px;right:18px;z-index:2;border:0;background:#fff;color:#111;font:800 14px var(--f);padding:10px 14px;border-radius:999px}
 .bell small{display:block;font-weight:600;font-size:12px;opacity:.8;margin-top:3px}.belt{margin-left:8px;border:1.5px solid currentColor;background:none;color:inherit;font:800 12px var(--f);padding:4px 10px;border-radius:999px;cursor:pointer}
 .pmsel{display:flex;flex-wrap:wrap;gap:6px}.pmsel button{border:1.5px solid var(--line);background:#fff;color:var(--ink);font:800 12.5px var(--f);padding:8px 12px;border-radius:999px;cursor:pointer}.pmsel button[aria-pressed=true]{border-color:var(--b);background:var(--bl);color:var(--b)}.pmsel span{align-self:center;font-size:12px;font-weight:700}
+@media (pointer:coarse),(max-width:900px){*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.hxf,.promo i,.lvb,.ldot,.golive.on i{animation:none!important}.hd{background:#fff!important}.tabs{background:#fff!important}}
 /* v23 modern refresh */
 .cg i{color:var(--b)}.cg i svg{width:24px;height:24px}
 .cg{border:1px solid #edf2ee;box-shadow:0 1px 2px #0f3d2608,0 8px 20px -14px #0f3d2640;transition:transform .2s,box-shadow .2s}.cg:hover{transform:translateY(-3px);box-shadow:0 14px 26px -14px #0f3d2666}
@@ -874,6 +875,9 @@ const rate=pid=>{const r=D.reviews.filter(x=>x.doctorId===pid);return {n:r.lengt
 const STAR='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="#f5a623" d="M12 2.5l2.9 6.2 6.7.7-5 4.6 1.4 6.6L12 17.3 6 20.6l1.4-6.6-5-4.6 6.7-.7z"/></svg>';
 const VB=p=>p&&p.verified?`<span class="vb" title="La xaqiijiyay">✓</span>`:"";
 const rateHtml=pid=>{const r=rate(pid);return r.n?`<span class="rt">${STAR}<b>${r.avg.toFixed(1)}</b><small>(${r.n})</small></span>`:`<span class="rt new">✨ Cusub</span>`};
+const BU=new Map();
+// Sawirrada data: hal mar ayaa loo beddelaa blob: URL gaaban, si dib-u-sawir kastaa aanu u akhrin 100KB qoraal ah
+const bu=u=>{u=String(u||"");if(!u.startsWith("data:"))return u;const k=u.length+":"+u.slice(-48);let r=BU.get(k);if(r)return r;try{const i=u.indexOf(","),mime=(u.slice(5,i).split(";")[0])||"image/jpeg",bin=atob(u.slice(i+1)),a=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)a[j]=bin.charCodeAt(j);r=URL.createObjectURL(new Blob([a],{type:mime}))}catch(e){r=u}BU.set(k,r);return r};
 const photoOk=u=>/^https:\/\/[^\s"'()<>]+$/.test(String(u||""))||(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(String(u||""))&&String(u).length<240000);
 const REFUND_H=3;
 const hrsTo=b=>(new Date(b.date+"T"+(b.time||"00:00")+":00")-new Date())/36e5;
@@ -907,7 +911,7 @@ async function enablePush(){const reg=await navigator.serviceWorker.ready;const 
   if(!ok)throw new Error("sub");ls.set("maqaar_push",1);return ok}
 async function pushTest(quiet){try{const t=await api.idToken(),pid=[...(D.ownPids||[]),...(D.staffPids||[])][0];if(!pid)return;const r=await (await fetch(PSV()+"/push/test",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pid,idToken:t})})).json();if(!quiet||!r.sent)toast(r.sent?"✓ Ogeysiis tijaabo ah ayaa loo diray. Eeg taleefankaaga.":"Ogeysiiska lama dirin. Riix badhanka mar kale.");if(!r.sent&&!r.subs){ls.set("maqaar_push",0);render()}}catch(e){toast("Tijaabadu ma dhicin.")}}
 async function pushNotify(bid){if(!configured||!bid)return;try{const t=await api.idToken();if(!t)return;fetch(PSV()+"/push/notify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({bookingId:bid,idToken:t}),keepalive:true}).catch(()=>{})}catch(e){}}
-const avStyle=p=>photoOk(p.photo)?`background-image:url('${p.photo}');background-size:cover;background-position:center;color:transparent`:"";
+const avStyle=p=>photoOk(p.photo)?`background-image:url('${bu(p.photo)}');background-size:cover;background-position:center;color:transparent`:"";
 const dOn=p=>Number(p.disc)>0&&Number(p.disc)<=90&&(!p.discEnd||p.discEnd>=today());
 const isFree=p=>!!(p&&p.freeOn)&&(!p.freeEnd||p.freeEnd>=today());
 const fLeft=p=>{if(!p.freeEnd)return "";const n=Math.round((new Date(p.freeEnd+"T23:59")-new Date())/864e5);return n<=0?"Maanta oo keliya":n===1?"Berri ayuu dhammaanayaa":`${n} maalmood ayaa haray`};
@@ -1091,13 +1095,18 @@ const badge=s=>{const v=ST[s]||ST.pending;return `<span class="badge" style="col
 const LOGO='<svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 10 C50 10 22 42 22 60 a28 28 0 0 0 56 0 C78 42 50 10 50 10Z" fill="#17663a"/><circle cx="50" cy="62" r="13" fill="#e7f3ec"/><path d="M84 10l3.5 9 9 3.5-9 3.5-3.5 9-3.5-9-9-3.5 9-3.5z" fill="#e9a23b"/></svg>';
 function header(title,back,extra=""){const home=title==="Maqaar"&&!back;$("hd").className="hd"+(home?" home":"");$("hd").innerHTML=(back?`<button class="back" data-act="back" aria-label="Dib u noqo">‹</button>`:LOGO)+(home?`<h2>Maqaar<span class="sub">Qurux · Caafimaad · Daryeel</span></h2><button class="hbtn" data-act="gomine" aria-label="Ballamahayga">${CAL}</button>`:`<h2>${esc(title)}</h2>`)+extra}
 
+let RR=0;
 function rerender(){
+  // xogta Firebase ee isku mar timaada hal mar ayaa la sawiraa (frame kasta ugu badnaan hal mar)
+  if(RR)return;RR=requestAnimationFrame(()=>{RR=0;
   // ha jebin qoraalka qofku qorayo: foomamka ballanta iyo maamulka si toos ah dib uma sawirmaan
   const a=document.activeElement;
   if(a&&a.matches&&a.matches("input,textarea")&&(S.prov||S.edit))return;
-  render();
+  if(document.hidden){RR=-1;return}
+  render()})
 }
-const vt=f=>{if(document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches){try{document.startViewTransition(f);return}catch(e){}}f()};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&RR===-1){RR=0;rerender()}});
+const vt=f=>{if(document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&!matchMedia("(pointer: coarse)").matches){try{document.startViewTransition(f);return}catch(e){}}f()};
 function inF(p){return !FOCUS||KS(p).some(k=>FOCUS.includes(k))}
 function render(){
   $("tabs").innerHTML=`<div class="brand">${LOGO.replace('fill="#17663a"','fill="#fff"').replace('fill="#e7f3ec"','fill="#2e8b57"')}<span>Maqaar<small>Qurux · Caafimaad · Daryeel</small></span></div>`+TABS.map(([k,l])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${ICON[k]}${l}</button>`).join("");
@@ -1154,7 +1163,7 @@ function renderTele(sc){
   sc.innerHTML=`<div class="me" style="margin-top:0"><span class="mav" style="${avStyle(p)}">${photoOk(p.photo)?"":esc(ini(p.name))}</span><div><b>${esc(p.name)}${VB(p)}</b><small>📸 Jawaab 24 saacadood gudahood · ${money(price)}</small></div></div>
   <div class="tsteps"><div><span>1</span>Sawir qaad</div><div><span>2</span>Su'aal qor</div><div><span>3</span>EVC ku bixi</div><div><span>4</span>Jawaab hel</div></div>
   <section class="fs"><div class="fsh"><span>1</span><div><b>Sawirrada (1–3)</b><small>Iftiin fiican, meel u dhow, aan madoobayn</small></div></div>
-   <div class="tph">${t.photos.map((u,i)=>`<div class="tpi" style="background-image:url(${u})"><button data-act="tdel" data-i="${i}" aria-label="Ka saar">✕</button></div>`).join("")}${t.photos.length<3?`<label class="tpi add" for="t_file">📷<small>Ku dar sawir</small></label>`:""}</div>
+   <div class="tph">${t.photos.map((u,i)=>`<div class="tpi" style="background-image:url(${bu(u)})"><button data-act="tdel" data-i="${i}" aria-label="Ka saar">✕</button></div>`).join("")}${t.photos.length<3?`<label class="tpi add" for="t_file">📷<small>Ku dar sawir</small></label>`:""}</div>
    <input type="file" id="t_file" accept="image/*" multiple hidden></section>
   <section class="fs"><div class="fsh"><span>2</span><div><b>Sharax dhibaatada</b></div></div>
    <span class="lbl">Xagee ku yaal?</span><div class="wrap">${AREAS.map(a=>`<button class="chip" data-act="tarea" data-v="${esc(a)}" aria-pressed="${t.area===a}">${esc(a)}</button>`).join("")}</div>
@@ -1185,7 +1194,7 @@ async function sendTele(btn){grabTele();const t=S.tele,p=D.providers.find(x=>x.i
 function consultBox(b,admin){if(b.mode!=="Sawir")return "";const c=(D.cd||{})[b.id];
   if(!c)return `<button class="ghost" style="width:100%;margin-top:10px" data-act="cload" data-id="${esc(b.id)}">📸 ${admin?"Eeg sawirrada & ka jawaab":"Eeg su'aashayda & jawaabta"}</button>`;
   if(c==="err")return `<div class="mt" style="margin-top:8px">Sawirrada lama soo dejin karo.</div>`;
-  return `<div class="cbox"><div class="tph">${(c.photos||[]).map((u,i)=>`<button class="tpi ${S.cz===b.id+i?"big":""}" style="background-image:url(${u})" data-act="czoom" data-v="${esc(b.id+i)}" aria-label="Weynee sawirka"></button>`).join("")}</div>
+  return `<div class="cbox"><div class="tph">${(c.photos||[]).map((u,i)=>`<button class="tpi ${S.cz===b.id+i?"big":""}" style="background-image:url(${bu(u)})" data-act="czoom" data-v="${esc(b.id+i)}" aria-label="Weynee sawirka"></button>`).join("")}</div>
    <div class="mt" style="margin-top:8px">📍 ${esc(c.area||"")} · ⏳ ${esc(c.dur||"")}</div><p class="cq">“${esc(c.q||"")}”</p>
    ${c.answer?`<div class="cans"><b>🩺 Jawaabta ${esc(b.doctorName)}</b><p>${esc(c.answer)}</p>${c.answeredAt?`<small>${new Date(ms(c.answeredAt)).toLocaleString()}</small>`:""}</div>`
    :admin?(b.paid||D.isAdmin?`<textarea class="in" id="ca_${esc(b.id)}" maxlength="1500" placeholder="Jawaabtaada: xaaladda, daaweynta, daawada iyo goorta uu kiliinigga imanayo…"></textarea><button class="btn" style="margin-top:8px" data-act="cans" data-id="${esc(b.id)}">🩺 Dir jawaabta</button>`:`<div class="mt">⏳ Bukaanku weli lacagta ma bixin.</div>`)
@@ -1264,7 +1273,7 @@ function dcard(p){const pr=(p.services||[]).map(s=>Number(s.price)).filter(x=>x>
   <div class="dtags">${(p.specs||[]).slice(0,4).map(s=>`<span>${esc(s)}</span>`).join("")}${p.online?'<span class="o">📱 Online</span>':""}${p.gender&&p.gender!=="Labadaba"?`<span class="w">${esc(p.gender)} oo keliya</span>`:""}${p.sample?'<span style="background:#eee;color:#666">Tusaale</span>':""}</div>
   ${ns?`<div class="slots"><small>🟢 Waqti bannaan · ${ns.k===0?"Maanta":ns.k===1?"Berri":pretty(ns.ds)}</small><div>${ns.ts.map(t=>`<button class="sl" data-act="openslot" data-id="${esc(p.id)}" data-d="${ns.ds}" data-t="${t}">${t}</button>`).join("")}<button class="sl more" data-act="open" data-id="${esc(p.id)}">Wax kale ›</button></div></div>`:""}</div>`}
 function bigCard(p){const r=rate(p.id),m=minPrice(p),sp=(p.specs||[]).slice(0,2);
-  return `<button class="bc" data-act="open" data-id="${esc(p.id)}"><span class="bci" style="--ag:${AG[p.kind]||""};${photoOk(p.photo)?`background-image:url('${p.photo}')`:""}">${photoOk(p.photo)?"":`<span class="bcin">${esc(ini(p.name))}</span><span class="bcic">${kic(p.kind)}</span>`}
+  return `<button class="bc" data-act="open" data-id="${esc(p.id)}"><span class="bci" style="--ag:${AG[p.kind]||""};${photoOk(p.photo)?`background-image:url('${bu(p.photo)}')`:""}">${photoOk(p.photo)?"":`<span class="bcin">${esc(ini(p.name))}</span><span class="bcic">${kic(p.kind)}</span>`}
    ${p.verified?`<em class="bcv">✓ La xaqiijiyay</em>`:""}${isFree(p)?`<em class="bcd frb">BILAASH</em>`:dOn(p)?`<em class="bcd">-${Number(p.disc)}%</em>`:""}${isLive(p)?`<em class="bco lvn">🟢 Hadda online</em>`:p.online||p.tele?`<em class="bco">${p.tele?"📸":"📱"} Online</em>`:""}</span>
    <span class="bcb"><b>${esc(p.name)}${FB(p)}</b><small>${esc(kls(p))}${p.years?` · ${esc(p.years)} sano`:""}</small>
    <span class="bcm">${r.n?`${STAR} <b>${r.avg.toFixed(1)}</b> (${r.n})`:`✨ Cusub`} · 📍 ${esc(p.city||"")}</span>
@@ -1283,12 +1292,12 @@ function renderFind(sc){
   const PW=p=>({clinic:2,pro:1}[p.plan]||0);const docs=PV.filter(p=>p.kind==="doctor").sort((a,b)=>(PW(b)-PW(a))||(!!b.verified-!!a.verified)||a.name.localeCompare(b.name));
   const cities=CITIES.filter(c=>D.providers.some(p=>p.city===c));
   const card=p=>p.kind==="doctor"?dcard(p):pcard(p);
-  const tile=(v,l,im)=>`<button class="tile" data-f="kind" data-v="${v}" aria-pressed="${S.kind===v}">${im?`<span class="im" style="background-image:url(${IMG[im]})"></span>`:`<span class="im ic" style="--c:${KI[v][0]};--cc:${KI[v][1]}">${kic(v)}</span>`}<b>${esc(l)}</b><small>${CAL}${seller({kind:v})?"Eeg":"Ballanso"}</small></button>`;
+  const tile=(v,l,im)=>`<button class="tile" data-f="kind" data-v="${v}" aria-pressed="${S.kind===v}">${im?`<span class="im" style="background-image:url(${bu(IMG[im])})"></span>`:`<span class="im ic" style="--c:${KI[v][0]};--cc:${KI[v][1]}">${kic(v)}</span>`}<b>${esc(l)}</b><small>${CAL}${seller({kind:v})?"Eeg":"Ballanso"}</small></button>`;
   const frees=PV.filter(isFree),deals=PV.filter(p=>dOn(p)&&!isFree(p)).sort((a,b)=>Number(b.disc)-Number(a.disc));
   const top=PV.filter(p=>rate(p.id).n>0).sort((a,b)=>(rate(b.id).avg-rate(a.id).avg)||(rate(b.id).n-rate(a.id).n)).slice(0,8);
   const others=PV.filter(p=>p.kind!=="doctor").sort((a,b)=>order(a.kind)-order(b.kind)||a.name.localeCompare(b.name));
   const hr=new Date().getHours(),greet=hr<12?"Subax wanaagsan":hr<18?"Galab wanaagsan":"Habeen wanaagsan",nm=(profile.name||"").trim().split(/\s+/)[0];
-  const cc=k=>`<button class="rc" data-f="kind" data-v="${k[0]}" aria-pressed="${S.kind===k[0]}"><span class="ri" style="background-image:url(${IMG[CATS[k[0]][1]]})"></span><b>${esc(k[2].replace("Daryeelka maqaarka & wajiga","Facial & maqaar").replace("Dukaan alaab maqaar","Alaabta").replace("Masaaj & nasasho","Masaaj").replace("Dhakhtar maqaar","Dhakhaatiir"))}</b></button>`;
+  const cc=k=>`<button class="rc" data-f="kind" data-v="${k[0]}" aria-pressed="${S.kind===k[0]}"><span class="ri" style="background-image:url(${bu(IMG[CATS[k[0]][1]])})"></span><b>${esc(k[2].replace("Daryeelka maqaarka & wajiga","Facial & maqaar").replace("Dukaan alaab maqaar","Alaabta").replace("Masaaj & nasasho","Masaaj").replace("Dhakhtar maqaar","Dhakhaatiir"))}</b></button>`;
   const ck=S.kind&&CATS[S.kind];
   const heroDocs=PV.filter(p=>p.kind==="doctor").slice(0,4),nCity=new Set(PV.map(p=>p.city)).size;
   sc.innerHTML=(FOCUS&&!filt?`<div class="hx"><i class="hb1"></i><i class="hb2"></i>
@@ -1296,7 +1305,7 @@ function renderFind(sc){
     <h1>Maqaarkaaga u geyso <em>dhakhtar khabiir ah</em></h1>
     <p>${greet}${nm?`, ${esc(nm)}`:""}. Ballanso daqiiqad gudaheed, ku bixi EVC ama Zaad, ama sawir u dir dhakhtarka.</p>
     ${heroDocs.length?`<div class="hxa">${heroDocs.map(p=>`<span style="${avStyle(p)}">${photoOk(p.photo)?"":esc(ini(p.name))}</span>`).join("")}<small><b>${PV.filter(p=>p.kind==="doctor").length} dhakhtar</b> · ${nCity} magaalo · diyaar maanta</small></div>`:""}</div>
-   <div class="hxr" aria-hidden="true"><div class="hxi" style="background-image:url(${IMG.docx})"></div><span class="hxf f1">${SI.check}La xaqiijiyay</span><span class="hxf f2">${SI.cam}Jawaab 24 saac</span><span class="hxf f3">${SI.card}EVC · Zaad</span></div>
+   <div class="hxr" aria-hidden="true"><div class="hxi" style="background-image:url(${bu(IMG.docx)})"></div><span class="hxf f1">${SI.check}La xaqiijiyay</span><span class="hxf f2">${SI.cam}Jawaab 24 saac</span><span class="hxf f3">${SI.card}EVC · Zaad</span></div>
    <div class="hxt"><span>${SI.shield}La xaqiijiyay</span><span>${SI.cam}Jawaab 24 saac</span><span>${SI.card}EVC · Zaad</span></div>
    <div class="hxs"><div class="sbox">${ICON.search}<input class="in" id="q" type="search" placeholder="Raadi dhakhtar, xaalad ama magaalo…" value="${esc(S.q)}" aria-label="Raadi"></div>
     <label class="cpill">${PIN}<select id="city" aria-label="Magaalada"><option value="">Magaalo kasta</option>${CITIES.map(c=>`<option ${S.city===c?"selected":""}>${esc(c)}</option>`).join("")}</select></label></div>
@@ -1643,7 +1652,7 @@ function renderEdit(sc){
    ${F.online&&!sel?sw("e_tele",v.tele,"📸 La-tashi sawir (tele-derm)","Bukaanku sawir + su'aal ayuu soo dirayaa, adiguna 24 saacadood gudahood ayaad ka jawaabaysaa")+`<div class="g2" style="margin-top:4px"><div><label class="lbl" for="e_tp">Qiimaha la-tashiga sawirka ($)</label><input class="in" id="e_tp" inputmode="decimal" value="${esc(v.telePrice||10)}"></div></div>`:""}</div>
    <span class="lbl">Waxa xaruntaadu leedahay</span><div class="wrap">${amen.map(x=>`<button class="chip" data-act="ea" data-v="${esc(x)}" aria-pressed="${(v.amen||[]).includes(x)}">${(v.amen||[]).includes(x)?"✓ ":""}${esc(x)}</button>`).join("")}</div>
    <div class="addx"><input class="in" id="e_xa" maxlength="40" placeholder="Wax kale? Tusaale: Ilmo-xannaane, Qol salaad"><button data-act="xa">+ Ku dar</button></div>`)}
-  ${sec(sel?6:7,"Sawir & sharaxaad","Xarumaha sawirka leh ayaa ballamo badan hela",`<div class="phup"><span class="pv" style="${photoOk(v.photo)?`background-image:url(${v.photo})`:""}">${photoOk(v.photo)?"":"🖼️"}</span><div><label class="ghost upb" for="e_file">📷 Ka soo qaado taleefanka</label><input type="file" id="e_file" accept="image/*" hidden>${photoOk(v.photo)?`<button class="linkb" style="margin:6px 0 0" data-act="phdel">Ka saar sawirka</button>`:""}<div class="mt" style="margin-top:4px">Sawirka si toos ah ayaa loo yareynayaa.</div></div></div>
+  ${sec(sel?6:7,"Sawir & sharaxaad","Xarumaha sawirka leh ayaa ballamo badan hela",`<div class="phup"><span class="pv" style="${photoOk(v.photo)?`background-image:url(${bu(v.photo)})`:""}">${photoOk(v.photo)?"":"🖼️"}</span><div><label class="ghost upb" for="e_file">📷 Ka soo qaado taleefanka</label><input type="file" id="e_file" accept="image/*" hidden>${photoOk(v.photo)?`<button class="linkb" style="margin:6px 0 0" data-act="phdel">Ka saar sawirka</button>`:""}<div class="mt" style="margin-top:4px">Sawirka si toos ah ayaa loo yareynayaa.</div></div></div>
    <details style="margin-top:8px"><summary class="mt" style="cursor:pointer">Ama ku dheji link (https)</summary><input class="in" id="e_photo" type="url" value="${/^https:/.test(v.photo||"")?esc(v.photo):""}" placeholder="https://…/sawir.jpg" style="margin-top:6px"></details>
    <label class="lbl" for="e_bio">Sharaxaad gaaban</label><textarea class="in" id="e_bio" maxlength="400" placeholder="${esc(F.bio)}">${esc(v.bio)}</textarea>`)}
   ${sec(sel?7:8,"🔥 Qiimo dhimis & dalab","Ikhtiyaari: wuxuu ka muuqanayaa \"Dalabyada\" ee bogga hore",`<div class="g2"><div><label class="lbl" for="e_disc">Dhimis %</label><select class="in" id="e_disc">${[0,5,10,15,20,25,30,40,50].map(x=>`<option value="${x}" ${Number(v.disc||0)===x?"selected":""}>${x?`-${x}%`:"Dalab ma jiro"}</option>`).join("")}</select></div><div><label class="lbl" for="e_dend">Dhammaad</label><input class="in" id="e_dend" type="date" min="${today()}" value="${esc(v.discEnd||"")}"></div></div>
