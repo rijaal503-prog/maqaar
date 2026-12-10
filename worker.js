@@ -349,6 +349,20 @@ async function markPaid(env, token, id, sid, method, status) {
     } }),
   });
   if (!r.ok) throw new Error("firestore-update");
+  // Isla markiiba dhakhtarka iyo qaabilaadda u dir ogeysiis: lacagta waa la bixiyay (hal mar oo keliya)
+  try { await notifyPaid(env, token, id); } catch (e) {}
+}
+
+async function notifyPaid(env, token, id) {
+  if (!(await fsSet(env, token, `pushmsg/paid_${String(id).slice(0, 120)}`, { at: Date.now() }, true))) return;
+  const b = await getBooking(env, token, id);
+  if (!b || !b.doctorId) return;
+  const app0 = env.APP_URL || "https://maqaar.com/";
+  const app = /github\.io/.test(app0) ? "https://maqaar.com/" : app0;
+  const first = String(b.name || "Bukaan").trim().split(/\s+/)[0].slice(0, 20);
+  const fee = Number(b.fee) || 0;
+  const what = b.mode === "Sawir" ? "📸 Su'aal sawir" : b.mode === "Online" ? "📹 La-tashi online" : String(b.service || "Ballan").slice(0, 40);
+  await deliver(env, token, String(b.doctorId), { title: `💰 Lacag la bixiyay · $${fee}`, body: `${first} · ${what}${b.date ? ` · ${b.date} ${b.time || ""}` : ""} · ✓ Ballantu waa la xaqiijiyay`, url: `${app}?tab=admin`, tag: "paid-" + id, urgent: b.mode === "Online" && /degdeg/i.test(String(b.service || "")) }, app);
 }
 
 // ---------------- Ogeysiisyada (Web Push, payload la'aan) ----------------
@@ -497,6 +511,8 @@ async function pushRoute(req, env, url, reply, app) {
     if (!b || b.status === "cancelled") return reply({ ok: false });
     const n = Number(b.pushN || 0);
     if (n >= 2) return reply({ ok: true, skip: true });
+    // Haddii lacagta la bixiyay, ogeysiiska "💰 Lacag la bixiyay" ayaa horay loo diray
+    if (b.paid === true && (await fsGet(env, token, `pushmsg/paid_${bid.slice(0, 120)}`))) return reply({ ok: true, skip: true, paid: true });
     const autoOk = b.status === "pending" && !(Number(b.fee) > 0);
     await patchFields(env, token, bid, { pushN: { integerValue: String(n + 1) }, ...(autoOk ? { status: { stringValue: "confirmed" } } : {}) });
     const first = String(b.name || "Bukaan").trim().split(/\s+/)[0].slice(0, 20);
