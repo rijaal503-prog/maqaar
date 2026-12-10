@@ -665,6 +665,7 @@ html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
 .pmb{display:block;margin-top:8px;border:0;background:none;color:var(--b);font:800 13px var(--f);padding:4px 0;cursor:pointer}.pmx{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .mode2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}.mode2 button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:2px solid var(--line);background:#fff;border-radius:18px;padding:12px;cursor:pointer;font-family:var(--f);color:var(--ink)}.mode2 button i{font-style:normal;font-size:22px}.mode2 button b{font:800 14.5px var(--h)}.mode2 button small{font-size:11.5px;color:var(--mut);line-height:1.3}.mode2 button[aria-pressed=true]{border-color:var(--b);background:var(--bl)}.mode2 button[disabled]{opacity:.5;cursor:not-allowed}
 .fsh{display:block;text-align:center;font-size:11.5px;color:var(--mut);margin-top:6px;font-weight:600}
+.profoot{display:block;width:100%;margin:18px 0 6px;border:1px dashed var(--line);background:none;border-radius:14px;padding:12px;font:600 13px var(--f);color:var(--mut);cursor:pointer;text-align:center}.profoot b{color:var(--b)}
 /* v23 modern refresh */
 .cg i{color:var(--b)}.cg i svg{width:24px;height:24px}
 .cg{border:1px solid #edf2ee;box-shadow:0 1px 2px #0f3d2608,0 8px 20px -14px #0f3d2640;transition:transform .2s,box-shadow .2s}.cg:hover{transform:translateY(-3px);box-shadow:0 14px 26px -14px #0f3d2666}
@@ -1088,6 +1089,8 @@ async function firebaseApi(){
 // ---------- Muuqaalka ----------
 const ICON={find:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>',learn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>',mine:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',admin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="m9 12 2 2 4-4"/></svg>'};
 const TABS=[["find","Hoyga"],["learn","Barasho"],["mine","Ballamo"],["admin","Maamul"]];
+// "Maamul" waxaa arka oo keliya dhakhaatiirta/xarumaha/shaqaalaha/maamulka — bukaanka looma muujiyo
+const isPro=()=>{if(S.biz&&S.tab!=="admin")return false;const p=S.tab==="admin"||D.isAdmin||(D.ownPids||[]).length>0||(D.staffPids||[]).length>0||!!S.edit;if(p)try{localStorage.setItem("maqaar_pro","1")}catch(e){}if(p)return true;try{return localStorage.getItem("maqaar_pro")==="1"}catch(e){return false}};
 ICON.find='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>';
 ICON.search='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>';
 const CAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
@@ -1113,7 +1116,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&RR===-1){
 const vt=f=>{if(document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&!matchMedia("(pointer: coarse)").matches){try{document.startViewTransition(f);return}catch(e){}}f()};
 function inF(p){return !FOCUS||KS(p).some(k=>FOCUS.includes(k))}
 function render(){
-  $("tabs").innerHTML=`<div class="brand">${LOGO.replace('fill="#17663a"','fill="#fff"').replace('fill="#e7f3ec"','fill="#2e8b57"')}<span>Maqaar<small>Qurux · Caafimaad · Daryeel</small></span></div>`+TABS.map(([k,l])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${ICON[k]}${l}</button>`).join("");
+  $("tabs").innerHTML=`<div class="brand">${LOGO.replace('fill="#17663a"','fill="#fff"').replace('fill="#e7f3ec"','fill="#2e8b57"')}<span>Maqaar<small>Qurux · Caafimaad · Daryeel</small></span></div>`+TABS.filter(([k])=>k!=="admin"||isPro()).map(([k,l])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${ICON[k]}${l}</button>`).join("");
   const sc=$("scr");sc.dataset.v=S.tab==="find"&&S.prov?"prov":S.tab==="find"?"home":"page";
   if(S.biz)renderBiz(sc);
   else if(S.sched&&S.tab==="admin")renderSched(sc);
@@ -1342,7 +1345,7 @@ function renderFind(sc){
    ${!FOCUS&&others.length?`<div class="sec"><h3>Xarumaha</h3><span>${others.length}</span></div><div class="dlist">${others.map(pcard).join("")}</div>`:""}
    ${FOCUS?`<div class="sec"><h3><i class="shi">${SI.book}</i>Wax ka baro maqaarkaaga</h3><span data-act="tolearn" style="cursor:pointer;color:var(--b)">Dhammaan ›</span></div><div class="hs">${ART.slice(0,5).map(x=>`<button class="lc ${x[1]==="Digniin"?"w":""}" data-act="art" data-id="${x[0]}">${arti(x[0])}<small>${esc(x[1])}</small><b>${esc(x[2])}</b><span>${esc(String(x[3][0]).slice(0,80))}…</span></button>`).join("")}</div>`:""}
    <div class="invite"><div><b><i class="ii">${SI.gift}</i>Casuun saaxiibadaa</b><span>U dir Maqaar saaxiibadaa si ay iyaguna u helaan dalabyada iyo qiimo dhimista.</span></div><button data-act="invite">La wadaag</button></div>
-   <div class="biz" data-act="joinbiz" role="button" tabindex="0"><b><i class="ii">${SI.chart}</i>Xarun ma leedahay?</b><span>Ku biir Maqaar bilaash: macaamiil cusub, ballamo online iyo dalabyo aad adigu dejiso.</span><i>Ku biir ›</i></div>`}
+   <button class="profoot" data-act="joinbiz">👩‍⚕️ Dhakhtar ama xarun ma tahay? <b>Halkan gal ›</b></button>`}
   <footer class="foot"><div><b>Maqaar</b> · Qurux · Caafimaad · Daryeel</div><div><span data-act="joinbiz" style="cursor:pointer">Ma leedahay xarun? Ku biir</span> · <a href="privacy.html" target="_blank" rel="noopener">Qarsoodiga</a> · <a href="terms.html" target="_blank" rel="noopener">Shuruudaha</a> · <a href="caawimaad.html" target="_blank" rel="noopener">Caawimaad</a></div></footer>`;
   const q=$("q");q.oninput=()=>{S.q=q.value;const pos=q.selectionStart;renderFind(sc);const n=$("q");n.focus();n.setSelectionRange(pos,pos)};
   q.onkeydown=e=>{if(e.key==="Enter"){const l=$("list");l&&l.scrollIntoView({behavior:"smooth"})}};
@@ -1876,7 +1879,7 @@ setTimeout(()=>{if(!D.ready){D.slow=true;render()}},12000);
 document.addEventListener("input",e=>{if(!e.target||e.target.id!=="vq")return;S.vq=e.target.value;clearTimeout(window.__vt);window.__vt=setTimeout(()=>{const n0=$("vq");const sc=$("scr"),pos=n0?n0.selectionStart:0,y=sc.scrollTop;render();sc.scrollTop=y;const n=$("vq");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}},300)});
 (async()=>{
   try{api=configured?await firebaseApi():demoApi()}catch(e){console.error(e);api=demoApi();toast("Firebase lama gaari karo. Nooca tusaalaha ayaa furan.")}
-  {const sp=new URLSearchParams(location.search),dp=sp.get("p");if(dp){S.deep=dp;history.replaceState(null,"",location.pathname)}if(sp.get("biz")){S.biz=true;history.replaceState(null,"",location.pathname)}if(sp.get("tab")==="admin"){S.tab="admin";history.replaceState(null,"",location.pathname)}const rc=sp.get("rc");if(rc){S.vq=rc;S.tab="admin";history.replaceState(null,"",location.pathname)}}
+  {const sp=new URLSearchParams(location.search),dp=sp.get("p");if(dp){S.deep=dp;history.replaceState(null,"",location.pathname)}if(sp.get("biz")||sp.get("xarun")!==null){S.biz=true;history.replaceState(null,"",location.pathname)}if(sp.get("tab")==="admin"){S.tab="admin";history.replaceState(null,"",location.pathname)}const rc=sp.get("rc");if(rc){S.vq=rc;S.tab="admin";history.replaceState(null,"",location.pathname)}}
   api.start();
   {const qp=new URLSearchParams(location.search),pd=qp.get("paid"),pfl=qp.get("payfail");
    if(pd||pfl){history.replaceState(null,"",location.pathname);S.tab="mine";
