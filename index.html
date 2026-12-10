@@ -664,6 +664,7 @@ html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
 .pmini{padding:12px 14px}.pmini .dtags span{font-size:12px}.dmore{background:var(--bl)!important;color:var(--b)!important;font-weight:800;cursor:pointer}
 .pmb{display:block;margin-top:8px;border:0;background:none;color:var(--b);font:800 13px var(--f);padding:4px 0;cursor:pointer}.pmx{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .mode2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}.mode2 button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:2px solid var(--line);background:#fff;border-radius:18px;padding:12px;cursor:pointer;font-family:var(--f);color:var(--ink)}.mode2 button i{font-style:normal;font-size:22px}.mode2 button b{font:800 14.5px var(--h)}.mode2 button small{font-size:11.5px;color:var(--mut);line-height:1.3}.mode2 button[aria-pressed=true]{border-color:var(--b);background:var(--bl)}.mode2 button[disabled]{opacity:.5;cursor:not-allowed}
+.fsh{display:block;text-align:center;font-size:11.5px;color:var(--mut);margin-top:6px;font-weight:600}
 /* v23 modern refresh */
 .cg i{color:var(--b)}.cg i svg{width:24px;height:24px}
 .cg{border:1px solid #edf2ee;box-shadow:0 1px 2px #0f3d2608,0 8px 20px -14px #0f3d2640;transition:transform .2s,box-shadow .2s}.cg:hover{transform:translateY(-3px);box-shadow:0 14px 26px -14px #0f3d2666}
@@ -1225,7 +1226,7 @@ function renderSched(sc){
    <div class="g2"><div><label class="lbl" for="s_from">Laga bilaabo</label><input class="in" id="s_from" type="date" min="${td}" value="${esc(S.sfrom||"")}"></div><div><label class="lbl" for="s_to">Ilaa</label><input class="in" id="s_to" type="date" min="${td}" value="${esc(S.sto||"")}"></div></div>
    <button class="ghost" style="width:100%;margin-top:10px" data-act="srange">🏖️ Xir muddadan</button></section>
   ${list.length?`<span class="lbl">Waqtiyada xiran ee soo socda</span><div class="card" style="padding:4px 12px">${list.map(ds=>{const all=sd.off.includes(ds),n=sd.off.filter(x=>x.startsWith(ds+" ")).length;return `<div class="lrow"><span style="flex:1"><b>${pretty(ds)}</b><br><span class="mt">${all?"Maalinta oo dhan":`${n} saacadood`}</span></span><button class="del" data-act="sclr" data-v="${ds}" aria-label="Fur">✕</button></div>`}).join("")}</div>`:""}
-  <div class="fsave"><button class="btn dark" data-act="ssave">✓ Kaydi jadwalka</button></div>`;
+  <div class="fsave"><button class="btn dark" data-act="ssave">✓ Waan dhammeeyay</button></div>`;
   const sa=$("s_all");if(sa)sa.onchange=()=>{const y=sc.scrollTop;sd.off=sd.off.filter(x=>x!==day&&!x.startsWith(day+" "));if(sa.checked)sd.off.push(day);renderSched(sc);sc.scrollTop=y};
 }
 function renderBiz(sc){
@@ -1668,7 +1669,7 @@ function renderEdit(sc){
   <span class="lbl">👀 Sidaan ayay macaamiishu u arkayaan</span><div class="prev">${(v.kind==="doctor"?dcard:pcard)({...v,id:"",name:v.name||"Magaca xaruntaada",services:v.services.filter(x=>String(x.name).trim()).map(x=>({...x,price:Number(x.price)||0})).concat(v.services.some(x=>String(x.name).trim())?[]:[{name:"",price:0}])})}</div>
   ${own?`<div class="msg" style="margin-top:14px">${v.mode==="self"?"Marka aad kaydiso, maamulka Maqaar ayaa eegaya oo ansixinaya xaruntaada, kadibna macaamiishu way arki doonaan.":v.active?"✅ Xaruntaada waa la ansixiyay, macaamiishuna way arkaan.":"⏳ Xaruntaada waxay sugaysaa ansixinta maamulka."}</div>`:""}
   ${S.msg&&S.msg.edit?`<div class="msg err">${esc(S.msg.t)}</div>`:""}
-  <div class="fsave"><button class="btn dark" data-act="esave">${v.mode==="self"?"✓ Dir codsiga":"✓ Kaydi"}</button></div>
+  <div class="fsave"><button class="btn dark" data-act="esave">${v.mode==="self"?"✓ Dir codsiga":"✓ Waan dhammeeyay"}</button>${v.mode==="self"?"":`<small class="fsh">Isbeddelladaada waa la hayn doonaa, bukaannaduna isla markiiba way arkayaan</small>`}</div>
   ${v.id&&!own?`<button class="ghost danger" style="width:100%;margin-top:10px" data-act="edel">Tirtir</button>`:""}`;
   const ef=$("e_file");if(ef)ef.onchange=async()=>{const fl=ef.files&&ef.files[0];if(!fl)return;try{const u=await shrinkImg(fl);grabEdit();S.edit.photo=u;const y=sc.scrollTop;render();sc.scrollTop=y;toast("Sawirka waa la geliyay ✓")}catch(e){toast("Sawirkan lama akhrin karo.")}};
   ["e_xs","e_xa"].forEach(id=>{const el=$(id);if(el)el.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();el.nextElementSibling.click()}}});
@@ -1741,10 +1742,10 @@ document.addEventListener("click",async e=>{
     if(act==="sdd")S.sday=v;
     if(act==="sdt"){const k=(S.sday||today())+" "+v;sd.off=sd.off.includes(k)?sd.off.filter(x=>x!==k):[...sd.off,k]}
     if(act==="sclr")sd.off=sd.off.filter(x=>x.slice(0,10)!==v);
-    if(act==="srange"){const f=$("s_from").value,t=$("s_to").value||f;S.sfrom=f;S.sto=t;if(!f)return toast("Dooro taariikhda laga bilaabayo.");if(t<f)return toast("Taariikhda dambe waa in ay ka dambaysaa tan hore.");let d=new Date(f+"T12:00"),n=0;while(ymd(d)<=t&&n<120){const k=ymd(d);if(!sd.off.includes(k))sd.off.push(k);sd.off=sd.off.filter(x=>!x.startsWith(k+" "));d.setDate(d.getDate()+1);n++}toast(`${n} maalmood ayaa la xiray. Riix Kaydi.`)}
+    if(act==="srange"){const f=$("s_from").value,t=$("s_to").value||f;S.sfrom=f;S.sto=t;if(!f)return toast("Dooro taariikhda laga bilaabayo.");if(t<f)return toast("Taariikhda dambe waa in ay ka dambaysaa tan hore.");let d=new Date(f+"T12:00"),n=0;while(ymd(d)<=t&&n<120){const k=ymd(d);if(!sd.off.includes(k))sd.off.push(k);sd.off=sd.off.filter(x=>!x.startsWith(k+" "));d.setDate(d.getDate()+1);n++}toast(`${n} maalmood ayaa la xiray. Riix ✓ Waan dhammeeyay.`)}
     render();sc.scrollTop=y}
   else if(act==="ssave"){const p=schedProv();if(!p)return;const sd=S.sd,off=[...new Set(sd.off)].filter(x=>x.slice(0,10)>=today()).sort().slice(0,400);const {id,legacyKind,...d}=p;
-    try{await api.saveProv({...d,id,off,offDays:[...new Set(sd.offDays)].sort()});[D.ownProv,D.allProv,D.providers].forEach(L=>(L||[]).forEach(x=>{if(x.id===id){x.off=off;x.offDays=[...new Set(sd.offDays)].sort()}}));toast("Jadwalka waa la kaydiyay ✓");S.sched=null;render();sc.scrollTop=0}catch(e){toast("Lama kaydin. Isku day mar kale.")}}
+    try{await api.saveProv({...d,id,off,offDays:[...new Set(sd.offDays)].sort()});[D.ownProv,D.allProv,D.providers].forEach(L=>(L||[]).forEach(x=>{if(x.id===id){x.off=off;x.offDays=[...new Set(sd.offDays)].sort()}}));toast("✓ Jadwalka waa la beddelay");S.sched=null;render();sc.scrollTop=0}catch(e){toast("Lama kaydin. Isku day mar kale.")}}
   else if(act==="resch"){const b=findB(a.dataset.id);if(!b)return;const p=D.providers.find(x=>x.id===b.doctorId);if(!p)return toast("Xaruntan hadda lama heli karo.");S.resch={bid:b.id,day:b.date>=today()?b.date:today(),time:null};D.counts={};api.watchSlots(p.id,S.resch.day);render();sc.scrollTop=0}
   else if(act==="rday"){S.resch.day=v;S.resch.time=null;D.counts={};const b=D.my.find(x=>x.id===S.resch.bid);api.watchSlots(b.doctorId,v);render();sc.scrollTop=0}
   else if(act==="rtime"){S.resch.time=v;render();sc.scrollTop=0}
@@ -1864,8 +1865,8 @@ async function saveEdit(){
   if(!v.phone.trim()&&!v.whatsapp.trim())return err("Geli telefoon ama WhatsApp si macaamiishu kuula soo xiriiraan.");
   if(v.ownerEmail&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.ownerEmail))return err("Email-ka milkiilaha sax ma aha.");
   if(v.mode==="self"){try{const {active,verified,plan,founder,...d}=data;await api.selfRegister(d);S.edit=null;S.msg=null;S.tab="admin";toast("Xaruntaada waa la diiwaangeliyay ✓ Waxay sugaysaa ansixinta.");render()}catch(e){err("Lama diiwaangelin. Ku gal Google, kadib isku day mar kale.")}return}
-  if(v.mode==="owner"){try{await api.saveProv({...data,active:!!v.active});S.edit=null;S.msg=null;toast("Waa la kaydiyay ✓");render()}catch(e){err("Lama kaydin. Isku day mar kale.")}return}
-  try{const pid=await api.saveProv(data);if(pid&&(v.ownerEmail||"")!==(D.owners[pid]||""))await api.setOwner(pid,v.ownerEmail||"");S.edit=null;S.msg=null;toast("Waa la kaydiyay");render()}catch(e){err("Lama kaydin. Hubi in aad tahay maamul.")}
+  if(v.mode==="owner"){try{await api.saveProv({...data,active:!!v.active});S.edit=null;S.msg=null;toast("✓ Isbeddelka waa la sameeyay");render()}catch(e){err("Lama kaydin. Isku day mar kale.")}return}
+  try{const pid=await api.saveProv(data);if(pid&&(v.ownerEmail||"")!==(D.owners[pid]||""))await api.setOwner(pid,v.ownerEmail||"");S.edit=null;S.msg=null;toast("✓ Isbeddelka waa la sameeyay");render()}catch(e){err("Lama kaydin. Hubi in aad tahay maamul.")}
 }
 
 // ---------- Bilow ----------
