@@ -2036,7 +2036,9 @@ async function book(btn){
     render();{const z=$("scr");if(z)z.scrollTop=0}
   }catch(err){fail(err&&err.message==="TAKEN"?"Saacaddan way buuxsantay. Fadlan dooro saacad kale.":err&&err.message==="LIMIT"?LIMIT_TXT:"Ballanta lama dirin. Internetka hubi oo isku day mar kale.")}
 }
-async function saveEdit(){const own0=x=>x.mode==="self"||x.mode==="owner";
+// Hal mar oo keliya: laba-taabasho ama riixis badan ma abuuraan diiwaan isku mid ah
+async function saveEdit(){if(saveEdit.busy)return;saveEdit.busy=true;const b=document.querySelector('[data-act="esave"]');if(b){b.disabled=true;b.textContent="Waa la kaydinayaa…"}try{await saveEdit0()}finally{saveEdit.busy=false;const b2=document.querySelector('[data-act="esave"]');if(b2&&b2.disabled&&b2===b){b2.disabled=false}}}
+async function saveEdit0(){const own0=x=>x.mode==="self"||x.mode==="owner";
   grabEdit();const v=S.edit,sel=seller(v);
   const svcs=v.services.filter(s=>String(s.name).trim()).map(s=>({name:String(s.name).trim(),mins:sel?0:Number(s.mins)||0,price:Number(s.price)||0}));
   const err=t=>{S.msg={edit:1,t};render()};
