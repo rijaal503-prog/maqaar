@@ -117,12 +117,28 @@ service cloud.firestore {
         && bk(bid).mode == 'Sawir'
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.doctorId == bk(bid).doctorId
-        && request.resource.data.photos is list && request.resource.data.photos.size() >= 1 && request.resource.data.photos.size() <= 3
-        && request.resource.data.keys().hasOnly(['photos', 'area', 'dur', 'q', 'uid', 'doctorId', 'createdAt']);
+        && request.resource.data.photos is list && request.resource.data.photos.size() <= 3
+        && (!('n' in request.resource.data) || (request.resource.data.n is int && request.resource.data.n >= 1 && request.resource.data.n <= 10))
+        && (request.resource.data.photos.size() >= 1 || ('n' in request.resource.data))
+        && request.resource.data.keys().hasOnly(['photos', 'n', 'area', 'dur', 'q', 'uid', 'doctorId', 'createdAt']);
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid) || ownsDoc(resource.data.doctorId);
       allow update: if isAdmin() || (ownsDoc(resource.data.doctorId)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answer', 'answeredAt']));
       allow delete: if isAdmin();
+      // Sawirrada: mid walba doc gooni ah (ugu badnaan 10) · bukaanka iyo dhakhtarka oo keliya ayaa arka
+      match /ph/{i} {
+        function cd() { return get(/databases/$(database)/documents/consultData/$(bid)).data; }
+        allow create: if signedIn() && i.matches('^[0-9]$')
+          && exists(/databases/$(database)/documents/consultData/$(bid))
+          && cd().uid == request.auth.uid
+          && int(i) < cd().n
+          && request.resource.data.keys().hasOnly(['d', 'uid'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.d is string && request.resource.data.d.size() < 600000;
+        allow read: if signedIn() && (cd().uid == request.auth.uid || ownsDoc(cd().doctorId));
+        allow update: if false;
+        allow delete: if isAdmin() || (signedIn() && cd().uid == request.auth.uid);
+      }
     }
 
     match /payouts/{id} {

@@ -691,6 +691,9 @@ html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
 .tkold{opacity:.92}.tkold .tkd{background:#f0f2f0;color:#5b6b63}
 #rcov{position:fixed;inset:0;background:rgba(8,30,18,.55);z-index:9999;display:none;align-items:flex-end;justify-content:center;backdrop-filter:none}#rcov.on{display:flex}.rcbx{width:100%;max-width:520px;height:90vh;background:#f4f6f3;border-radius:24px 24px 0 0;overflow:hidden;display:flex;flex-direction:column;animation:rcup .25s ease-out}@keyframes rcup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .rcbar{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#fff;border-bottom:1px solid #e6ebe7}.rcbar b{font:800 15px var(--h)}.rcx{width:36px;height:36px;border-radius:50%;border:0;background:#eef2ef;font-size:15px;cursor:pointer}.rcbx iframe{flex:1;width:100%;border:0;background:#f4f6f3}
+.tpriv{background:#eef7f1;border:1px solid #cfe7d8;border-radius:16px;padding:12px 14px;margin-top:12px}.tpriv b{display:block;font-size:14px;color:#0d5c33;margin-bottom:4px}.tpriv span{display:block;font-size:12.5px;color:#2f4a3a;margin-top:2px}
+.tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.tgrid .tpi{width:auto;height:auto;aspect-ratio:1}.tpi em{position:absolute;left:5px;bottom:5px;background:#000a;color:#fff;font:700 10px var(--f);border-radius:999px;padding:1px 6px;font-style:normal}.ttip{font-size:12px;color:var(--mut);margin-top:10px}
+.tph.blur .tpi{filter:blur(14px) saturate(.6)}.tph.blur{overflow:hidden;border-radius:16px}.crev{width:100%;border:0;background:#14241a;color:#fff;border-radius:14px;padding:12px;font:700 13.5px var(--f);margin-top:10px;cursor:pointer}
 .oadd{display:block;width:100%;margin-top:10px;border:1.5px dashed rgba(255,255,255,.5);background:none;color:#fff;border-radius:12px;padding:9px;font:700 13px var(--f);cursor:pointer}
 .ost{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.ost div{background:rgba(255,255,255,.14);border-radius:14px;padding:9px 6px;text-align:center}.ost b{display:block;font:800 18px var(--h)}.ost small{font-size:11px;opacity:.85}
 .oseg{display:flex;gap:6px;background:#eef2ef;border-radius:14px;padding:4px;margin:16px 0 10px}.oseg button{flex:1;border:0;background:none;border-radius:11px;padding:10px 4px;font:700 13px var(--f);color:var(--mut);cursor:pointer}.oseg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px -4px rgba(0,0,0,.25)}
@@ -994,6 +997,7 @@ function demoApi(){
     async cancel(b,refund){const x=bk.find(y=>y.id===b.id);if(x){x.status="cancelled";if(refund)x.refundReq=true}save();emit()},
     async reschedule(b,date,time){const x=bk.find(y=>y.id===b.id);if(x){x.date=date;x.time=time;x.rescheduled=true}save();emit()},
     async bookNow(b){demoLim(b);const id="b"+Date.now();bk.push({...b,id,createdAt:Date.now()});save();emit();return id},
+    async delConsultPhotos(bid){const c=(window.__cd||{})[bid];if(c)c.photos=[]},
     async bookConsult(b,c){demoLim(b);const id="b"+Date.now();bk.push({...b,id,createdAt:Date.now()});(window.__cd=window.__cd||{})[id]={...c};save();emit();return id},
     async getConsult(bid){return (window.__cd||{})[bid]||null},
     async answerConsult(b,t){(window.__cd=window.__cd||{})[b.id]={...(window.__cd[b.id]||{}),answer:t,answeredAt:Date.now()};const x=bk.find(y=>y.id===b.id);if(x)x.status="done";save();emit()},
@@ -1098,8 +1102,10 @@ async function firebaseApi(){
       await F.runTransaction(db,async tx=>{let sid=null;for(let n=1;n<=cap;n++){const id=slotId(b.doctorId,date,time,n);const snap=await tx.get(F.doc(db,"slots",id));if(!snap.exists()){sid=id;break}}if(!sid)throw new Error("TAKEN");
         tx.set(F.doc(db,"slots",sid),{doctorId:b.doctorId,date,time,uid,bookingId:b.id});if(b.slotId)tx.delete(F.doc(db,"slots",b.slotId));tx.update(F.doc(db,"bookings",b.id),{date,time,slotId:sid,rescheduled:true})})},
     async bookNow(b){const ref=await limBatch(b);return ref.id},
-    async bookConsult(b,c){const ref=await limBatch(b);await F.setDoc(F.doc(db,"consultData",ref.id),{...c,uid,doctorId:b.doctorId,createdAt:F.serverTimestamp()});return ref.id},
-    async getConsult(bid){const d=await F.getDoc(F.doc(db,"consultData",bid));return d.exists()?d.data():null},
+    async bookConsult(b,c,prog){const ref=await limBatch(b);const ph=c.photos||[];await F.setDoc(F.doc(db,"consultData",ref.id),{area:c.area,dur:c.dur,q:c.q,photos:[],n:ph.length,uid,doctorId:b.doctorId,createdAt:F.serverTimestamp()});
+      for(let i=0;i<ph.length;i++){prog&&prog(i+1,ph.length);await F.setDoc(F.doc(db,"consultData",ref.id,"ph",String(i)),{d:ph[i],uid})}return ref.id},
+    async getConsult(bid){const d=await F.getDoc(F.doc(db,"consultData",bid));if(!d.exists())return null;const c=d.data();let ph=[];try{const s=await F.getDocs(F.collection(db,"consultData",bid,"ph"));ph=s.docs.sort((a,b)=>+a.id-+b.id).map(x=>x.data().d)}catch(e){}return {...c,photos:[...(c.photos||[]),...ph]}},
+    async delConsultPhotos(bid){const s=await F.getDocs(F.collection(db,"consultData",bid,"ph"));for(const x of s.docs)await F.deleteDoc(x.ref)},
     async answerConsult(b,t){await F.updateDoc(F.doc(db,"consultData",b.id),{answer:t.slice(0,1500),answeredAt:F.serverTimestamp()});await F.updateDoc(F.doc(db,"bookings",b.id),{status:"done"})},
     async markRefunded(b,ref){await F.updateDoc(F.doc(db,"bookings",b.id),{refunded:true,refundedAt:F.serverTimestamp(),refundRef:String(ref||"").slice(0,60)})},
     async addPayout(x){await F.addDoc(F.collection(db,"payouts"),{...x,at:F.serverTimestamp(),by:uid})},
@@ -1178,6 +1184,9 @@ function render(){
 }
 function schedProv(){return [...(D.ownProv||[]),...(D.allProv||[])].find(x=>x.id===S.sched)}
 function shrinkImg(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{let q=.8,mx=640;const go=()=>{const k=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);const u=c.toDataURL("image/jpeg",q);if(u.length>200000&&(q>.45||mx>360)){q-=.1;mx=Math.max(360,mx-80);return go()}res(u)};go()};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
+// La-tashi sawir: tayo fiican (1280px), ~300KB · canvas-ku wuxuu tirtiraa EXIF/GPS (goobta)
+function shrinkMed(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{let q=.85,mx=1280;const go=()=>{const k=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);const u=c.toDataURL("image/jpeg",q);if(u.length>420000&&(q>.5||mx>720)){q-=.08;mx=Math.max(720,mx-140);return go()}res(u)};go()};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
+const TMAX=10;
 function receipt(b){const p=(D.providers||[]).find(x=>x.id===b.doctorId)||{};const no="MQ-"+String(b.id).slice(-8).toUpperCase(),pd=b.paidAt?new Date(ms(b.paidAt)):null;
   const row=(k,v)=>v?`<tr><td>${k}</td><td>${esc(v)}</td></tr>`:"";
   const html=`<!doctype html><html lang="so"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rasiid ${no} · Maqaar</title><style>body{font:15px/1.5 system-ui,sans-serif;color:#14241a;background:#f4f6f3;margin:0;padding:24px}.r{max-width:460px;margin:0 auto;background:#fff;border-radius:18px;padding:26px;box-shadow:0 10px 30px #0001}.h{display:flex;justify-content:space-between;align-items:center;border-bottom:2px dashed #e1e8e3;padding-bottom:14px}.h b{font-size:24px;color:#17663a}.ok{background:#e8f6ee;color:#17663a;font-weight:800;padding:6px 12px;border-radius:999px;font-size:13px}table{width:100%;border-collapse:collapse;margin-top:14px}td{padding:7px 0;border-bottom:1px solid #eef2ef;vertical-align:top}td:first-child{color:#5d6b62;width:42%}.t{display:flex;justify-content:space-between;font-size:20px;font-weight:800;margin-top:16px}.f{margin-top:18px;font-size:12.5px;color:#5d6b62;text-align:center}button{display:block;margin:18px auto 0;border:0;background:#17663a;color:#fff;font:700 15px system-ui;padding:12px 24px;border-radius:999px;cursor:pointer}.qr{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:18px;padding-top:16px;border-top:2px dashed #e1e8e3}.qr small{color:#5d6b62;font-size:12.5px;text-align:center}@media print{body{background:#fff;padding:0}.r{box-shadow:none}button{display:none}}</style></head><body><div class="r"><div class="h"><div><b>Maqaar</b><div style="font-size:12px;color:#5d6b62">Qurux · Caafimaad · Daryeel</div></div><span class="ok">${b.refunded?"LA CELIYAY":"LA BIXIYAY ✓"}</span></div>
@@ -1220,9 +1229,11 @@ function renderTele(sc){
   const price=teleFee(p);header("La-tashi sawir",true);
   sc.innerHTML=`<div class="me" style="margin-top:0"><span class="mav" style="${avStyle(p)}">${photoOk(p.photo)?"":esc(ini(p.name))}</span><div><b>${esc(p.name)}${VB(p)}</b><small>📸 Jawaab 24 saacadood gudahood · ${money(price)}</small></div></div>
   <div class="tsteps"><div><span>1</span>Sawir qaad</div><div><span>2</span>Su'aal qor</div><div><span>3</span>EVC ku bixi</div><div><span>4</span>Jawaab hel</div></div>
-  <section class="fs"><div class="fsh"><span>1</span><div><b>Sawirrada (1–3)</b><small>Iftiin fiican, meel u dhow, aan madoobayn</small></div></div>
-   <div class="tph">${t.photos.map((u,i)=>`<div class="tpi" style="background-image:url(${bu(u)})"><button data-act="tdel" data-i="${i}" aria-label="Ka saar">✕</button></div>`).join("")}${t.photos.length<3?`<label class="tpi add" for="t_file">📷<small>Ku dar sawir</small></label>`:""}</div>
-   <input type="file" id="t_file" accept="image/*" multiple hidden></section>
+  <div class="tpriv"><b>🔒 Sawirradaadu waa qarsoodi</b><span>✓ ${esc(p.name)} oo keliya ayaa arka · shaqaalaha qaabilaadda iyo dadka kale ma arkaan</span><span>✓ Goobta (GPS) iyo xogta qarsoon ee sawirka waa laga saaraa</span><span>✓ Sawirrada waa la qariyaa ilaa la taabto · adiga ayaa tirtiri kara goor walba</span></div>
+  <section class="fs"><div class="fsh"><span>1</span><div><b>Sawirrada (1–${TMAX})</b><small>${t.photos.length}/${TMAX} · sawir dhow + mid fog · iftiin maalin · aan madoobayn</small></div></div>
+   <div class="tgrid">${t.photos.map((u,i)=>`<div class="tpi" style="background-image:url(${bu(u)})"><button data-act="tdel" data-i="${i}" aria-label="Ka saar">✕</button><em>${i+1}</em></div>`).join("")}${t.photos.length<TMAX?`<label class="tpi add" for="t_cam">📷<small>Kamarad</small></label><label class="tpi add" for="t_file">🖼️<small>Gallery</small></label>`:""}</div>
+   <input type="file" id="t_file" accept="image/*" multiple hidden><input type="file" id="t_cam" accept="image/*" capture="environment" hidden>
+   <div class="ttip">💡 Haddii aan wajiga loo baahnayn, ha sawirin. Meelaha qarsoon: kaliya qaybta dhibaatadu ku jirto sawir.</div></section>
   <section class="fs"><div class="fsh"><span>2</span><div><b>Sharax dhibaatada</b></div></div>
    <span class="lbl">Xagee ku yaal?</span><div class="wrap">${AREAS.map(a=>`<button class="chip" data-act="tarea" data-v="${esc(a)}" aria-pressed="${t.area===a}">${esc(a)}</button>`).join("")}</div>
    <span class="lbl">Muddo intee le'eg?</span><div class="wrap">${DURS.map(a=>`<button class="chip" data-act="tdur" data-v="${esc(a)}" aria-pressed="${t.dur===a}">${esc(a)}</button>`).join("")}</div>
@@ -1234,7 +1245,7 @@ function renderTele(sc){
   ${S.msg&&S.msg.tele?`<div class="msg err" id="msg">${esc(S.msg.t)}</div>`:""}
   <div class="fsave"><button class="btn dark" data-act="tsend">📸 Dir & bixi ${money(price)}</button></div>
   <div class="mt" style="text-align:center;margin-top:8px;font-size:12px">Haddii dhakhtarku aanu kaa jawaabin 24 saacadood gudahood, lacagta waa laguu celinayaa.</div>`;
-  const tf=$("t_file");if(tf)tf.onchange=async()=>{const fl=[...(tf.files||[])].slice(0,3-S.tele.photos.length);grabTele();for(const x of fl){try{S.tele.photos.push(await shrinkImg(x))}catch(e){toast("Sawir lama akhrin karo.")}}const y=sc.scrollTop;render();sc.scrollTop=y};
+  ["t_file","t_cam"].forEach(id=>{const tf=$(id);if(tf)tf.onchange=async()=>{const all=[...(tf.files||[])],fl=all.slice(0,TMAX-S.tele.photos.length);grabTele();if(all.length>fl.length)toast(`Ugu badnaan ${TMAX} sawir ayaa la diri karaa.`);for(const x of fl){try{S.tele.photos.push(await shrinkMed(x))}catch(e){toast("Sawir lama akhrin karo.")}}const y=sc.scrollTop;render();sc.scrollTop=y}});
 }
 function grabTele(){const q=$("t_q"),ok=$("t_ok");if(q)S.tele.q=q.value;if(ok)S.tele.ok=ok.checked;grabForm()}
 async function sendTele(btn){grabTele();const t=S.tele,p=D.providers.find(x=>x.id===t.pid),price=teleFee(p),nm=(profile.name||"").trim(),ph=(profile.phone||"").replace(/\s/g,"");
@@ -1244,7 +1255,7 @@ async function sendTele(btn){grabTele();const t=S.tele,p=D.providers.find(x=>x.i
   if(!/^\+?\d{9,15}$/.test(ph))return fail("Geli lambarkaaga EVC / Zaad oo buuxa (tusaale 615123456).");if(price>0&&!EDAHAB_OK&&/^(\+?252)?6[25]\d{7}$/.test(ph))return fail(EDAHAB_TXT);if(!t.ok)return fail("Fadlan sax geli oggolaanshaha.");
   ls.set("maqaar_pf",profile);btn.disabled=true;btn.textContent="Waa la dirayaa…";
   try{const bid=await api.bookConsult({doctorId:p.id,doctorName:p.name,city:p.city,kind:p.kind||"",category:"skin",service:"La-tashi sawir",serviceMins:0,fee:price,date:today(),time:"—",mode:"Sawir",address:"",name:nm.slice(0,99),phone:ph,reason:t.q.trim().slice(0,300),status:"pending",payMode:price>0?"auto":"free",payFrom:price>0?ph:"",paid:false},
-      {photos:t.photos,area:t.area,dur:t.dur,q:t.q.trim().slice(0,600)});
+      {photos:t.photos.slice(0,TMAX),area:t.area,dur:t.dur,q:t.q.trim().slice(0,600)},(i,n)=>{btn.textContent=`Sawirka ${i}/${n} ayaa la dirayaa…`});
     const r=price>0?await payNow(bid,price,ph):{ok:true,free:true};pushNotify(bid);
     if(r&&r.ok){profile.reg={phone:ph,at:Date.now()};ls.set("maqaar_pf",profile)}
     S.tele=null;S.msg=null;S.tab="mine";render();toast(r&&r.free?"✓ Waa la diray (bilaash). Dhakhtarku wuu kaaga jawaabayaa.":r&&r.ok?"✓ Waa la diray, lacagtana waa la helay. Dhakhtarku wuu kaaga jawaabayaa.":"Su'aasha waa la diray, laakiin lacagtu ma dhicin. Riix \"Bixi hadda\".")
@@ -1252,11 +1263,13 @@ async function sendTele(btn){grabTele();const t=S.tele,p=D.providers.find(x=>x.i
 function consultBox(b,admin){if(b.mode!=="Sawir")return "";const c=(D.cd||{})[b.id];
   if(!c)return `<button class="ghost" style="width:100%;margin-top:10px" data-act="cload" data-id="${esc(b.id)}">📸 ${admin?"Eeg sawirrada & ka jawaab":"Eeg su'aashayda & jawaabta"}</button>`;
   if(c==="err")return `<div class="mt" style="margin-top:8px">Sawirrada lama soo dejin karo.</div>`;
-  return `<div class="cbox"><div class="tph">${(c.photos||[]).map((u,i)=>`<button class="tpi ${S.cz===b.id+i?"big":""}" style="background-image:url(${bu(u)})" data-act="czoom" data-v="${esc(b.id+i)}" aria-label="Weynee sawirka"></button>`).join("")}</div>
+  const rv=(S.crev||{})[b.id],ph=c.photos||[];
+  return `<div class="cbox">${ph.length?`${rv?"":`<button class="crev" data-act="crev" data-id="${esc(b.id)}">👁️ ${ph.length} sawir · qarsoodi · taabo si aad u aragto</button>`}<div class="tph ${rv?"":"blur"}">${ph.map((u,i)=>`<button class="tpi ${S.cz===b.id+i?"big":""}" style="background-image:url(${bu(u)})" data-act="${rv?"czoom":"crev"}" data-id="${esc(b.id)}" data-v="${esc(b.id+i)}" aria-label="Weynee sawirka"></button>`).join("")}</div>${rv?`<button class="linkb" style="margin-top:6px" data-act="crev" data-id="${esc(b.id)}">🙈 Qari sawirrada</button>`:""}`:`<div class="mt">${c.n>0&&D.isAdmin&&admin&&!(D.ownPids||[]).includes(b.doctorId)?"🔒 Sawirrada dhakhtarka iyo bukaanka oo keliya ayaa arka.":"🗑️ Sawirrada waa la tirtiray."}</div>`}
    <div class="mt" style="margin-top:8px">📍 ${esc(c.area||"")} · ⏳ ${esc(c.dur||"")}</div><p class="cq">“${esc(c.q||"")}”</p>
    ${c.answer?`<div class="cans"><b>🩺 Jawaabta ${esc(b.doctorName)}</b><p>${esc(c.answer)}</p>${c.answeredAt?`<small>${new Date(ms(c.answeredAt)).toLocaleString()}</small>`:""}</div>`
    :admin?(b.paid||D.isAdmin?`<textarea class="in" id="ca_${esc(b.id)}" maxlength="1500" placeholder="Jawaabtaada: xaaladda, daaweynta, daawada iyo goorta uu kiliinigga imanayo…"></textarea><button class="btn" style="margin-top:8px" data-act="cans" data-id="${esc(b.id)}">🩺 Dir jawaabta</button>`:`<div class="mt">⏳ Bukaanku weli lacagta ma bixin.</div>`)
    :`<div class="mt" style="margin-top:6px">⏳ Dhakhtarku wuxuu kaaga jawaabayaa 24 saacadood gudahood.</div>`}
+   ${!admin&&c.answer&&ph.length?`<button class="ghost danger" style="width:100%;margin-top:10px" data-act="cdelph" data-id="${esc(b.id)}">${S.cdel===b.id?"⚠️ Hubaal? Riix mar kale · sawirrada weligood waa la tirtirayaa":"🗑️ Tirtir sawirradayda"}</button>`:""}
    ${admin&&c.answer&&waNum(b.phone)?`<a class="wabig" href="${esc(waMsg(b.phone,`Salaan ${b.name||""}, jawaabta la-tashigaaga sawirka ee ${b.doctorName} waa diyaar ✓. Fur Maqaar → Ballamahayga si aad u aragto.`))}" target="_blank" rel="noopener">💬 U sheeg bukaanka WhatsApp</a>`:""}</div>`}
 function renderSched(sc){
   const p=schedProv();if(!p){S.sched=null;return render()}
@@ -1947,6 +1960,8 @@ document.addEventListener("click",async e=>{
   else if(act==="tarea"||act==="tdur"){grabTele();S.tele[act==="tarea"?"area":"dur"]=v;const y=sc.scrollTop;render();sc.scrollTop=y}
   else if(act==="tsend"){await sendTele(a)}
   else if(act==="cload"){a.disabled=true;a.textContent="Waa la soo dejinayaa…";D.cd=D.cd||{};try{D.cd[a.dataset.id]=(await api.getConsult(a.dataset.id))||"err"}catch(e){D.cd[a.dataset.id]="err"}const y=sc.scrollTop;render();sc.scrollTop=y}
+  else if(act==="crev"){S.crev=S.crev||{};S.crev[a.dataset.id]=!S.crev[a.dataset.id];S.cz=null;const y=sc.scrollTop;render();sc.scrollTop=y}
+  else if(act==="cdelph"){const id=a.dataset.id;if(S.cdel!==id){S.cdel=id;const y=sc.scrollTop;render();sc.scrollTop=y;return}a.disabled=true;try{await api.delConsultPhotos(id);if(D.cd&&D.cd[id]&&D.cd[id]!=="err")D.cd[id].photos=[];S.cdel=null;toast("🗑️ Sawirrada waa la tirtiray");const y=sc.scrollTop;render();sc.scrollTop=y}catch(e){a.disabled=false;toast("Lama tirtiri karo. Isku day mar kale.")}}
   else if(act==="czoom"){S.cz=S.cz===v?null:v;const y=sc.scrollTop;render();sc.scrollTop=y}
   else if(act==="cans"){const b=findB(a.dataset.id),ta=$("ca_"+a.dataset.id),t=(ta&&ta.value||"").trim();if(!b)return;if(t.length<10)return toast("Qor jawaab buuxda.");a.disabled=true;try{await api.answerConsult(b,t);D.cd[b.id]={...D.cd[b.id],answer:t,answeredAt:Date.now()};toast("Jawaabta waa la diray ✓");render()}catch(e){a.disabled=false;toast("Lama dirin. Isku day mar kale.")}}
   else if(act==="proreq"){const p=(D.ownProv||[]).find(x=>x.id===a.dataset.id);if(!p)return;try{const {id,legacyKind,...d}=p;await api.saveProv({...d,id,proReq:a.dataset.v||"pro"});p.proReq=a.dataset.v||"pro";toast("Codsigaaga waa la diray ✓ Maamulka ayaa kula soo xiriiraya.");render()}catch(e){toast("Lama dirin.")}}
