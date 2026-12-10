@@ -677,6 +677,7 @@ html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
 .pin{display:flex;align-items:center;gap:8px}.pin span{font:800 22px var(--h);color:var(--b)}.pin .in{font:800 20px var(--h);max-width:160px}
 .otg{display:flex;gap:6px;margin:6px 0 4px 54px;flex-wrap:wrap}.otg button{border:1.5px solid rgba(255,255,255,.35);background:none;color:rgba(255,255,255,.75);border-radius:999px;padding:6px 11px;font:700 12px var(--f);cursor:pointer}.otg button[aria-pressed="true"]{background:#fff;color:#0d5c33;border-color:#fff}
 .hme{display:flex;align-items:center;gap:7px;border:0;background:var(--bl,#e8f3ec);color:var(--ink);border-radius:999px;padding:4px 12px 4px 4px;font:700 13.5px var(--f);cursor:pointer;flex:none;max-width:150px;white-space:nowrap;overflow:hidden}.hme span{width:30px;height:30px;border-radius:50%;background:var(--grad,#1c8a4e);color:#fff;display:grid;place-items:center;font:800 12px var(--h);flex:none}
+.rsug{background:#e8f5ec;border-radius:14px;padding:10px 12px;margin-top:10px}.rsug b{display:block;font-size:13.5px;margin-bottom:6px;color:#1d5c3d}.rsug small{display:block;color:var(--mut);font-size:12px;margin-top:6px}
 .oadd{display:block;width:100%;margin-top:10px;border:1.5px dashed rgba(255,255,255,.5);background:none;color:#fff;border-radius:12px;padding:9px;font:700 13px var(--f);cursor:pointer}
 .ost{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.ost div{background:rgba(255,255,255,.14);border-radius:14px;padding:9px 6px;text-align:center}.ost b{display:block;font:800 18px var(--h)}.ost small{font-size:11px;opacity:.85}
 .oseg{display:flex;gap:6px;background:#eef2ef;border-radius:14px;padding:4px;margin:16px 0 10px}.oseg button{flex:1;border:0;background:none;border-radius:11px;padding:10px 4px;font:700 13px var(--f);color:var(--mut);cursor:pointer}.oseg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px -4px rgba(0,0,0,.25)}
@@ -974,6 +975,7 @@ function demoApi(){
   const emit=()=>{D.providers=provs.filter(p=>p.active);D.allProv=provs;D.my=bk;D.all=bk;D.paidAll=bk.filter(b=>b.paid);if(api&&api._f)api._f();rerender()};
   return {
     start(){D.ready=true;emit()},
+    async slotsAll(pid){const p=provs.find(x=>x.id===pid),m={};for(let k=0;k<8;k++){const d=new Date();d.setDate(d.getDate()+k);const ds=ymd(d);timesFor(ds,p).forEach(t=>{let n=busy(pid,ds,t)?(p.capacity||1):0;n+=bk.filter(b=>b.doctorId===pid&&b.date===ds&&b.time===t&&b.status!=="cancelled").length;if(n)(m[ds]=m[ds]||{})[t]=n})}return m},
     watchSlots(pid,ds){const p=provs.find(x=>x.id===pid);const c={};timesFor(ds,p).forEach(t=>{let n=busy(pid,ds,t)?(p.capacity||1):0;n+=bk.filter(b=>b.doctorId===pid&&b.date===ds&&b.time===t&&b.status!=="cancelled").length;c[t]=n});D.counts=c;updateTimes()},
     async book(b){demoLim(b);const p=provs.find(x=>x.id===b.doctorId);const used=bk.filter(x=>x.doctorId===b.doctorId&&x.date===b.date&&x.time===b.time&&x.status!=="cancelled").length+(busy(b.doctorId,b.date,b.time)?(p.capacity||1):0);if(used>=(p.capacity||1))throw new Error("TAKEN");const id="b"+Date.now();bk.push({...b,id,createdAt:Date.now()});save();emit();return id},
     async cancel(b,refund){const x=bk.find(y=>y.id===b.id);if(x){x.status="cancelled";if(refund)x.refundReq=true}save();emit()},
@@ -1062,6 +1064,7 @@ async function firebaseApi(){
         subAdmin();subOwner(u);rerender();
       });
     },
+    async slotsAll(pid){const s=await F.getDocs(F.query(F.collection(db,"slots"),F.where("doctorId","==",pid)));const m={};s.docs.forEach(d=>{const x=d.data();if(!x.date||x.date<today())return;(m[x.date]=m[x.date]||{})[x.time]=((m[x.date]||{})[x.time]||0)+1});return m},
     watchSlots(pid,ds){unSlots&&unSlots();unSlots=F.onSnapshot(F.query(F.collection(db,"slots"),F.where("doctorId","==",pid),F.where("date","==",ds)),s=>{const c={};s.docs.forEach(d=>{const t=d.data().time;c[t]=(c[t]||0)+1});D.counts=c;updateTimes()},()=>{})},
     async book(b){
       const LK=["u_"+uid,"p_"+b.phone],day=Math.floor(Date.now()/864e5);
@@ -1397,6 +1400,12 @@ function timesHtml(){
   return ts.map(t=>{const off=past(S.day,t)||(D.counts[t]||0)>=cap;if(off&&S.time===t)S.time=null;return `<button class="chip" data-act="time" data-v="${t}" aria-pressed="${S.time===t}" ${off?"disabled":""}>${t}</button>`}).join("");
 }
 function updateTimes(){const el=$("times");if(el){el.innerHTML=timesHtml();const b=$("bookbtn");if(b)setBookBtn(b)}const r=$("rtimes");if(r)r.innerHTML=rtimesHtml()}
+// Saacadaha bannaan ee ugu dhow ballanta hadda (kuwa aan la qabsan)
+function nextFree(b,p,busyM,n=4){const cap=Math.max(1,Number(p.capacity)||1),out=[];const t0=today(),start=b.date>=t0?b.date:t0;
+  for(let k=0;k<10&&out.length<n;k++){const d=new Date(start+"T12:00");d.setDate(d.getDate()+k);const ds=ymd(d);
+    for(const t of timesFor(ds,p)){if(out.length>=n)break;if(ds===b.date&&t<=b.time)continue;if(past(ds,t))continue;if(((busyM[ds]||{})[t]||0)>=cap)continue;out.push({ds,t})}}
+  if(out.length<n&&b.date>=t0){for(const t of timesFor(b.date,p).slice().reverse()){if(out.length>=n)break;if(t>=b.time||past(b.date,t)||((busyM[b.date]||{})[t]||0)>=cap)continue;out.push({ds:b.date,t})}}
+  return out}
 function rtimesHtml(){const rs=S.resch;if(!rs)return "";const b=D.my.find(x=>x.id===rs.bid),p=b&&D.providers.find(x=>x.id===b.doctorId);if(!p)return "";const cap=Math.max(1,Number(p.capacity)||1),ts=timesFor(rs.day,p);
   if(!ts.length)return `<div class="offday">🏖️ Maalintan lama shaqeynayo. Dooro maalin kale.</div>`;
   return ts.map(t=>{const cur=rs.day===b.date&&t===b.time,off=cur||past(rs.day,t)||(D.counts[t]||0)>=cap;return `<button class="chip" data-act="rtime" data-v="${t}" aria-pressed="${rs.time===t}" ${off?"disabled":""}>${t}</button>`}).join("")}
@@ -1533,6 +1542,7 @@ function renderMine(sc){
   const up=l.filter(b=>(b.date>=t||b.mode==="Sawir")&&(b.status==="pending"||b.status==="confirmed")),old=l.filter(b=>!up.includes(b)).reverse();
   const rb=S.resch&&D.my.find(x=>x.id===S.resch.bid),rp=rb&&D.providers.find(x=>x.id===rb.doctorId);
   const reschH=rb&&rp?`<div class="card rsc"><b class="ah">🔁 Beddel waqtiga · ${esc(rb.service)}</b><div class="mt">${esc(rp.name)} · hadda: ${pretty(rb.date)} ${esc(rb.time)}</div>
+   ${S.resch.sug==null?`<div class="mt" style="margin-top:10px">⏳ Waxaan raadinayaa saacadaha bannaan…</div>`:S.resch.sug.length?`<div class="rsug"><b>⚡ Saacadaha bannaan ee ugu dhow</b><div class="wrap">${S.resch.sug.map(x=>`<button class="chip" data-act="rsug" data-d="${x.ds}" data-t="${x.t}" aria-pressed="${S.resch.day===x.ds&&S.resch.time===x.t}">${x.ds===today()?"Maanta":pretty(x.ds).split(",")[0]} · ${x.t}</button>`).join("")}</div><small>Ama hoos ka dooro maalin kale 👇</small></div>`:`<div class="mt" style="margin-top:10px">Saacad bannaan oo dhow lama helin, hoos ka dooro maalin kale.</div>`}
    <div class="row" style="margin-top:10px">${days().map(d=>{const k=ymd(d);return `<button class="day" data-act="rday" data-v="${k}" aria-pressed="${S.resch.day===k}">${DAYN[d.getDay()].slice(0,3)}<b>${d.getDate()}</b>${MON[d.getMonth()]}</button>`}).join("")}</div>
    <div class="wrap" id="rtimes" style="margin-top:8px">${rtimesHtml()}</div>
    <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" style="margin:0;flex:1" data-act="rsave" ${S.resch.time?"":"disabled"}>${S.resch.time?`Xaqiiji · ${pretty(S.resch.day).split(",")[0]} ${S.resch.time}`:"Dooro saacad"}</button><button class="ghost" data-act="rcancel">Ka noqo</button></div></div>`:"";
@@ -1857,7 +1867,9 @@ document.addEventListener("click",async e=>{
     render();sc.scrollTop=y}
   else if(act==="ssave"){const p=schedProv();if(!p)return;const sd=S.sd,off=[...new Set(sd.off)].filter(x=>x.slice(0,10)>=today()).sort().slice(0,400);const {id,legacyKind,...d}=p;
     try{await api.saveProv({...d,id,off,offDays:[...new Set(sd.offDays)].sort()});[D.ownProv,D.allProv,D.providers].forEach(L=>(L||[]).forEach(x=>{if(x.id===id){x.off=off;x.offDays=[...new Set(sd.offDays)].sort()}}));toast("✓ Jadwalka waa la beddelay");S.sched=null;render();sc.scrollTop=0}catch(e){toast("Lama kaydin. Isku day mar kale.")}}
-  else if(act==="resch"){const b=findB(a.dataset.id);if(!b)return;const p=D.providers.find(x=>x.id===b.doctorId);if(!p)return toast("Xaruntan hadda lama heli karo.");S.resch={bid:b.id,day:b.date>=today()?b.date:today(),time:null};D.counts={};api.watchSlots(p.id,S.resch.day);render();sc.scrollTop=0}
+  else if(act==="resch"){const b=findB(a.dataset.id);if(!b)return;const p=D.providers.find(x=>x.id===b.doctorId);if(!p)return toast("Xaruntan hadda lama heli karo.");S.resch={bid:b.id,day:b.date>=today()?b.date:today(),time:null,sug:null};D.counts={};api.watchSlots(p.id,S.resch.day);render();sc.scrollTop=0;
+    try{const m=await api.slotsAll(p.id);if(!S.resch||S.resch.bid!==b.id)return;const sug=nextFree(b,p,m);S.resch.sug=sug;if(sug[0]){S.resch.day=sug[0].ds;S.resch.time=sug[0].t;D.counts={};api.watchSlots(p.id,sug[0].ds)}render();sc.scrollTop=0}catch(e){S.resch.sug=[];render()}}
+  else if(act==="rsug"){const rs=S.resch;if(!rs)return;const b=D.my.find(x=>x.id===rs.bid);rs.day=a.dataset.d;rs.time=a.dataset.t;D.counts={};api.watchSlots(b.doctorId,rs.day);render();sc.scrollTop=0}
   else if(act==="rday"){S.resch.day=v;S.resch.time=null;D.counts={};const b=D.my.find(x=>x.id===S.resch.bid);api.watchSlots(b.doctorId,v);render();sc.scrollTop=0}
   else if(act==="rtime"){S.resch.time=v;render();sc.scrollTop=0}
   else if(act==="rcancel"){S.resch=null;render()}
