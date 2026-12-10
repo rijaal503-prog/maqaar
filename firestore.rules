@@ -35,7 +35,8 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['email'])
         && exists(/databases/$(database)/documents/doctors/$(pid))
         && get(/databases/$(database)/documents/doctors/$(pid)).data.ownerUid == request.auth.uid);
-      allow update, delete: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin() || (verified() && resource.data.email == request.auth.token.email);
     }
 
     match /staff/{id} {
@@ -72,7 +73,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['phone', 'whatsapp'])
         && request.resource.data.phone is string && request.resource.data.phone.size() <= 30
         && request.resource.data.whatsapp is string && request.resource.data.whatsapp.size() <= 30;
-      allow delete: if isAdmin();
+      allow delete: if isAdmin() || ownsDoc(pid);
     }
 
     match /pushcfg/{id} { allow read, write: if isAdmin(); }
@@ -90,7 +91,7 @@ service cloud.firestore {
         && !('founder' in request.resource.data));
       allow update: if isAdmin() || (ownsDoc(id)
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['active', 'ownerUid', 'sample', 'pending', 'verified', 'plan', 'founder']));
-      allow delete: if isAdmin();
+      allow delete: if isAdmin() || ownsDoc(id);
     }
 
     match /reviews/{bid} {
