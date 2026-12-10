@@ -45,6 +45,8 @@ const SIFALO = {
 const ID_RE = /^[A-Za-z0-9_\-]{6,200}$/;
 
 export default {
+  // Maalin kasta (cron): sawirrada la-tashiga si toos ah u tirtir · 30 maalmood kadib jawaabta, 60 maalmood haddii aan laga jawaabin
+  async scheduled(event, env, ctx) { ctx.waitUntil(purgeOld(env).catch(() => {})); },
   // /charge wuxuu sii socdaa xitaa haddii macmiilku xiriirka gooyo (tusaale marka fariinta PIN-ka furanto)
   async fetch(req, env, ctx) {
     const p = this.main(req, env);
@@ -554,4 +556,39 @@ async function regRoute(req, env, reply, app) {
   }
   try { const r = await deliver(env, token, "__admin", { title: "🆕 Xarun cusub ayaa is-diiwaangelisay", body: `${name}${clinic ? ` · ${clinic}` : ""} · ${when}`, url: `${app}?tab=admin`, tag: "reg-" + pid }, app); out.push = r.sent; } catch (e) {}
   return reply(out);
+}
+
+// ---------- Tirtirka tooska ah ee sawirrada (xog xasaasi ah) ----------
+async function fsRange(env, token, coll, field, fromIso, toIso) {
+  const r = await fetch(`${fsBase(env)}:runQuery`, {
+    method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: coll }], where: { compositeFilter: { op: "AND", filters: [
+      { fieldFilter: { field: { fieldPath: field }, op: "GREATER_THAN_OR_EQUAL", value: { timestampValue: fromIso } } },
+      { fieldFilter: { field: { fieldPath: field }, op: "LESS_THAN", value: { timestampValue: toIso } } } ] } }, limit: 100 } }),
+  });
+  if (!r.ok) return [];
+  return (await r.json()).filter((x) => x.document).map((x) => ({ id: x.document.name.split("/").pop(), f: x.document.fields || {} }));
+}
+async function purgeOne(env, token, id) {
+  // Sawirrada lama akhriyo (xitaa server-ku) · si toos ah ayaa loo tirtiraa 0..9
+  for (let i = 0; i < 10; i++) await fsDel(env, token, `consultData/${id}/ph/${i}`);
+  await fetch(`${fsBase(env)}/consultData/${id}?updateMask.fieldPaths=purged&updateMask.fieldPaths=photos`, {
+    method: "PATCH", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ fields: { purged: { booleanValue: true }, photos: { arrayValue: {} } } }),
+  });
+}
+async function purgeOld(env) {
+  const token = await fbSignIn(env), now = Date.now(), D = 864e5, iso = (t) => new Date(t).toISOString();
+  let n = 0;
+  // 1) La jawaabay: 30 maalmood kadib
+  for (const c of await fsRange(env, token, "consultData", "answeredAt", iso(now - 120 * D), iso(now - 30 * D))) {
+    if (c.f.purged && c.f.purged.booleanValue) continue;
+    await purgeOne(env, token, c.id); n++;
+  }
+  // 2) Aan laga jawaabin: 60 maalmood kadib
+  for (const c of await fsRange(env, token, "consultData", "createdAt", iso(now - 180 * D), iso(now - 60 * D))) {
+    if ((c.f.purged && c.f.purged.booleanValue) || c.f.answer) continue;
+    await purgeOne(env, token, c.id); n++;
+  }
+  return n;
 }
