@@ -776,7 +776,7 @@ body,.app{background:#F5F8FA}
 .tab[aria-selected=true] svg{background:#e3f2f3!important}
 @media(min-width:900px){
  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);grid-template-areas:"tabs" "hd" "demo" "scr";background:#F5F8FA}
- .tabs{flex-direction:row;align-items:center;gap:4px;min-height:70px;padding:0 max(32px,calc((100% - 1180px)/2));background:#fff;border-bottom:1px solid var(--line);position:relative;z-index:5}
+ .tabs{flex-direction:row;align-items:center;gap:4px;min-height:70px;padding:0 max(32px,calc((100vw - 1180px)/2));background:#fff;border-bottom:1px solid var(--line);position:relative;z-index:5}
  .brand{color:#102A43;font:800 20px var(--h);letter-spacing:.16em;text-transform:uppercase;padding:0;margin-right:22px;gap:10px}
  .brand small{display:none}
  .brand svg path:first-child{fill:#087F8C!important}.brand svg circle{fill:#e3f2f3!important}.brand svg path:nth-child(3){fill:#38B8AE!important}
@@ -846,6 +846,10 @@ body,.app{background:#F5F8FA}
  .sec h3{font-size:32px}
  .ft{margin:48px -36px -48px;padding:48px max(36px,calc((100vw - 1180px)/2)) 30px;max-width:none!important}
  .ft .cols{grid-template-columns:1.4fr 1fr 1fr 1fr}.ft .cols>div:first-child{grid-column:auto}
+ .app:has(> .hd.home){grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"tabs hd" "demo demo" "scr scr";grid-template-rows:auto auto minmax(0,1fr)}
+ .app:has(> .hd.home) .tabs{padding-right:12px}
+ .app .hd.home{grid-area:hd;position:static;justify-self:stretch;align-self:stretch;margin:0;display:flex;align-items:center;gap:10px;padding:0 max(32px,calc((100vw - 1180px)/2)) 0 0;background:#fff;border-bottom:1px solid var(--line)}
+ .tcta{margin-right:0}
  .hs,.profoot{margin-left:auto!important;margin-right:auto!important;padding-left:0!important;padding-right:0!important}
 }
 </style>
