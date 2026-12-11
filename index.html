@@ -916,6 +916,35 @@ body,.app{background:#FBF5F7;color:#1E0B24}
 }
 @media(prefers-reduced-motion:reduce){.blob{animation:none}}
 
+/* ===== v33: qurxin — orb nool, kaarar jilicsan, qaybo isku dheelitiran ===== */
+.mz::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(700px 420px at 92% 8%,rgba(255,79,139,.28),transparent 65%),radial-gradient(520px 360px at -5% 105%,rgba(201,139,94,.22),transparent 70%)}
+.mz::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;background:radial-gradient(rgba(255,232,239,.07) 1px,transparent 1.3px) 0 0/5px 5px}
+.symb+.row{display:none}
+.sec>span{white-space:nowrap}
+.symb{background:#1E0B24;color:#FFE8EF;border:0;box-shadow:0 24px 50px -30px rgba(30,11,36,.8)}
+.symb .symh b{color:#FFE8EF}.symb .symh small{color:#EBD9E4}.symb .symh>span{background:#FF4F8B;color:#1E0B24}
+.symb textarea{background:rgba(255,255,255,.06);border:1.5px solid rgba(255,232,239,.16);color:#fff}
+.symb textarea::placeholder{color:rgba(255,232,239,.55)}
+.symb .btn{background:#FF4F8B;color:#1E0B24;border-radius:999px}
+.dc{border:1px solid #EFDDE5;border-radius:24px;box-shadow:0 1px 2px rgba(30,11,36,.04),0 14px 30px -22px rgba(30,11,36,.35)}
+.dav{box-shadow:0 0 0 3px #fff,0 0 0 5px #FF4F8B}
+.sl{background:#FCE4EE!important;color:#B0185E!important;border:0!important;border-radius:999px!important;font-weight:700}
+.sl:hover{background:#B0185E!important;color:#fff!important}
+.sl.more{background:transparent!important;box-shadow:inset 0 0 0 1.5px #F3C3D6}
+.dtags span{border-radius:999px}
+.promo{background:linear-gradient(120deg,#FF4F8B,#B0185E 58%,#5A0F3A);box-shadow:0 18px 36px -20px rgba(176,24,94,.8)}
+.cg{border-radius:20px}
+.hiw em{color:#FF4F8B;opacity:.55}
+@keyframes mzspin{to{transform:rotate(360deg)}}
+@media(hover:hover){.dc:hover{transform:translateY(-3px);box-shadow:0 26px 44px -26px rgba(176,24,94,.45)}}
+@media(min-width:900px){
+ .mzv::before{content:"";position:absolute;inset:-3%;border-radius:50%;border:1.5px dashed rgba(255,179,204,.35);animation:mzspin 60s linear infinite}
+ .mzv::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#FF4F8B;top:6%;left:50%;box-shadow:0 0 24px 6px rgba(255,79,139,.7);transform-origin:0 calc(215px - 6%);animation:mzspin 18s linear infinite}
+ .blob{background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.55),rgba(255,255,255,0) 22%),radial-gradient(rgba(78,44,27,.16) 1px,transparent 1.7px) 0 0/13px 13px,radial-gradient(circle at 30% 25%,#F6D2B8,#C98B5E 38%,#7A4A2E 68%,#4E2C1B)}
+ .mzn{backdrop-filter:blur(8px)}
+}
+@media(prefers-reduced-motion:reduce){.mzv::before,.mzv::after{animation:none}}
+
 </style>
 
 </head>
@@ -997,7 +1026,7 @@ const KI={
  company:['#ecedf3','#3b4260','<path d="M4 21V7l8-4v18M12 21h8V11l-8-3"/><path d="M8 9h.01M8 13h.01M8 17h.01M16 14h.01M16 18h.01"/>'],
  all:['#f8e9f0','#5b1d3a','<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>']};
 const kic=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${(KI[k]||KI.all)[2]}</svg>`;
-const AG={massage:"linear-gradient(135deg,#9a4f12,#e0965a)",doctor:"linear-gradient(135deg,#3557b7,#6f8fe0)",spa:"linear-gradient(135deg,#1d6b47,#4fb184)",facial:"linear-gradient(135deg,#8c2f5a,#d0679a)",salon:"linear-gradient(135deg,#5c35a0,#9c74e0)",laser:"linear-gradient(135deg,#b46200,#efa53e)",home:"linear-gradient(135deg,#16707c,#3fb2bf)",shop:"linear-gradient(135deg,#a63a20,#e57a5a)",company:"linear-gradient(135deg,#2d3350,#626b95)"};
+const AG={massage:"linear-gradient(135deg,#9a4f12,#e0965a)",doctor:"linear-gradient(135deg,#B0185E,#FF4F8B)",spa:"linear-gradient(135deg,#1d6b47,#4fb184)",facial:"linear-gradient(135deg,#8c2f5a,#d0679a)",salon:"linear-gradient(135deg,#5c35a0,#9c74e0)",laser:"linear-gradient(135deg,#b46200,#efa53e)",home:"linear-gradient(135deg,#16707c,#3fb2bf)",shop:"linear-gradient(135deg,#a63a20,#e57a5a)",company:"linear-gradient(135deg,#2d3350,#626b95)"};
 const SPECS=["Finanka","Caabuq maqaar","Dhaldhalaalin","Maqaar saliid leh","Deep tissue","Dhabar & qoor","Nasasho","Sauna","Uumi","Body scrub","Laser timo","Anti-aging","Kareem qoyaan","Serum","Baro madow","Cambaar","Psoriasis","Bahaq","Timo daadasho","Fangas","Kaaro & burooyin","Xasaasiyad","Nabarro","Maqaar qalalan","Kareemo waxyeelo leh","Waji dhaq","Peeling","Masaaj","Qubeys Marooko","Laser","Xinne","Waxing","Ciddiyaha","Sunscreen","Alaab maqaar"];
 const CITIES=["Muqdisho","Hargeysa","Nairobi","Garoowe","Kismaayo","Baydhabo","Boosaaso","Beledweyne","Gaalkacyo","Burco","Boorama","Berbera","Jowhar"];
 const COND=[["Finanka","🔴","Finan & nabarro"],["Cambaar","🩹","Cambaar (eczema)"],["Baro madow","🌗","Baro madow"],["Psoriasis","🧩","Psoriasis"],["Bahaq","⚪","Bahaq (vitiligo)"],["Timo daadasho","💇","Timo daadasho"],["Fangas","🍄","Fangas maqaar"],["Kaaro & burooyin","🔍","Kaaro & burooyin"],["Xasaasiyad","🌿","Xasaasiyad"],["Kareemo waxyeelo leh","⚠️","Waxyeelo kareem"]];
