@@ -157,6 +157,15 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Software-ka ganacsiga: xog kasta waxay u gaar tahay xaruntaas (milkiilaha; shaqaalaha: iibka iyo kaydka oo keliya)
+    match /biz/{pid}/{coll}/{id} {
+      allow read: if isAdmin() || ownsDoc(pid) || (isStaff(pid) && coll in ['sales', 'stock', 'moves']);
+      allow create, update: if coll in ['sales', 'stock', 'moves', 'exp', 'notes']
+        && request.resource.data.by == request.auth.uid
+        && (isAdmin() || ownsDoc(pid) || (isStaff(pid) && coll in ['sales', 'stock', 'moves']));
+      allow delete: if isAdmin() || ownsDoc(pid);
+    }
+
     match /payouts/{id} {
       allow read: if isAdmin() || ownsDoc(resource.data.pid);
       allow write: if isAdmin();
