@@ -275,7 +275,12 @@ async function quote(env, token, b) {
   const dP = (x) => { x = Number(x) || 0; if (free) return 0; return dOn ? Math.round(x * (100 - Number(p.disc))) / 100 : x; };
   const svcs = Array.isArray(p.services) ? p.services : [];
   let price;
-  if (b.service === "La-tashi sawir") price = free ? 0 : (Number(p.telePrice) || 10);
+  // Xirmo (package): qiimaha xirmada ee bixiyaha ayaa la isticmaalayaa
+  if (b.pkgBuy) {
+    const pk = (Array.isArray(p.pkgs) ? p.pkgs : []).find((x) => x && String(x.id || "") === String(b.pkgBuy));
+    if (!pk || !(Number(pk.price) > 0)) return null;
+    price = Number(pk.price);
+  } else if (b.service === "La-tashi sawir") price = free ? 0 : (Number(p.telePrice) || 10);
   else if (b.service === "La-tashi degdeg ah (online)") {
     const pr = svcs.map((s) => dP(s && s.price)).filter((x) => x >= 0);
     price = free ? 0 : (Number(p.telePrice) || (pr.length ? Math.min(...pr) : 9999) || 10);
@@ -285,24 +290,42 @@ async function quote(env, token, b) {
     price = dP(s.price);
   }
   price = r2(price);
+  // Koodh dalacsiin (xarunta ayaa bixisa): server-ka ayaa hubiya koodhka iyo taariikhda
+  let promoPct = 0;
+  const pc = String(b.promo || "").trim().toUpperCase();
+  if (pc && !b.pkgBuy) {
+    const pr = (Array.isArray(p.promos) ? p.promos : []).find((x) => x && String(x.c || "").trim().toUpperCase() === pc && Number(x.pct) > 0 && Number(x.pct) <= 50 && (!x.end || String(x.end) >= td));
+    if (pr) { promoPct = Number(pr.pct); price = r2(price * (100 - promoPct) / 100); }
+  }
   const pct = feePctFor(cfg, p, b.service);
-  const fee = Math.round(price * pct) / 100;
+  let fee = Math.round(price * pct) / 100;
   // Habka lacag-bixinta nooc kasta (maamulka): "fee" = khidmadda oo keliya online, "all" = adeegga + khidmadda online
   const M0 = { Xarunta: "fee", Guriga: "fee", Online: "all", Sawir: "all" };
   const mv = (cfg.modes || {})[b.mode];
   const all = (mv === "all" || mv === "fee" ? mv : (M0[b.mode] || "fee")) === "all";
-  return { price, pct, fee, total: r2(price + fee), collect: all ? "all" : "fee", amount: r2(all ? price + fee : fee) };
+  // Dhimista "saaxiib keen" ($1, khidmadda Maqaar laga jaro) · ugu yaraan $0.10 online ayaa la bixiyaa
+  let refCredit = 0;
+  if (b.useRef === true && /^[A-Za-z0-9]{10,64}$/.test(String(b.uid || ""))) {
+    const rf = (await fsGetFull(env, token, `refs/${b.uid}`)) || {};
+    if ((Number(rf.earned) || 0) - (Number(rf.used) || 0) >= 1) {
+      const c = all ? Math.min(1, fee) : Math.min(1, r2(fee - 0.1));
+      if (c > 0) { refCredit = r2(c); fee = r2(fee - refCredit); }
+    }
+  }
+  return { price, pct, fee, promoPct, refCredit, total: r2(price + fee), collect: all ? "all" : "fee", amount: r2(all ? price + fee : fee) };
 }
 // Lacagta online ee la qaadayo: had iyo jeer server-ka; ballanta waxaa lagu kaydiyaa snapshot aan isbeddelin
 async function serverAmount(env, token, id, b) {
   const q = await quote(env, token, b);
   if (!q) return null;
   const same = b.feeModel === "pct" && Math.abs(Number(b.fee) - q.amount) < 0.005 && Math.abs(Number(b.bkFee) - q.fee) < 0.005
-    && Math.abs(Number(b.svcPrice) - q.price) < 0.005 && Number(b.feePct) === q.pct && b.collect === q.collect;
+    && Math.abs(Number(b.svcPrice) - q.price) < 0.005 && Number(b.feePct) === q.pct && b.collect === q.collect
+    && Number(b.promoPct || 0) === q.promoPct && Math.abs(Number(b.refCredit || 0) - q.refCredit) < 0.005;
   if (!same) {
     await patchFields(env, token, id, {
       fee: { doubleValue: q.amount }, svcPrice: { doubleValue: q.price }, feePct: { doubleValue: q.pct }, bkFee: { doubleValue: q.fee },
       total: { doubleValue: q.total }, collect: { stringValue: q.collect }, feeModel: { stringValue: "pct" },
+      promoPct: { doubleValue: q.promoPct }, refCredit: { doubleValue: q.refCredit },
     });
   }
   return q.amount;
@@ -442,6 +465,28 @@ async function markPaid(env, token, id, sid, method, status) {
   if (!r.ok) throw new Error("firestore-update");
   // Isla markiiba dhakhtarka iyo qaabilaadda u dir ogeysiis: lacagta waa la bixiyay (hal mar oo keliya)
   try { await notifyPaid(env, token, id); } catch (e) {}
+  try { await refAfterPaid(env, token, id); } catch (e) {}
+}
+
+// "Saaxiib keen": (1) dhimista la isticmaalay waa la diiwaangeliyaa, (2) qofkii keenay wuxuu helaa $1 marka saaxiibku bixiyo ballantiisa koowaad
+async function refAfterPaid(env, token, id) {
+  const b = await getBooking(env, token, id); if (!b) return;
+  const U = /^[A-Za-z0-9]{10,64}$/, uid = String(b.uid || "");
+  if (!U.test(uid)) return;
+  if (Number(b.refCredit) > 0 && (await fsSet(env, token, `refmark/use_${id}`, { at: Date.now() }, true))) {
+    const rf = (await fsGetFull(env, token, `refs/${uid}`)) || {};
+    await fsSet(env, token, `refs/${uid}`, { earned: Number(rf.earned) || 0, used: (Number(rf.used) || 0) + 1, at: Date.now() });
+  }
+  const ref = String(b.ref || "");
+  if (!U.test(ref) || ref === uid) return;
+  const prevU = (await fsWhere(env, token, "bookings", "uid", uid)).filter((x) => x.id !== id && x.paid === true);
+  const ph = String(b.phone || "");
+  const prevP = ph ? (await fsWhere(env, token, "bookings", "phone", ph)).filter((x) => x.id !== id && x.paid === true) : [];
+  if (prevU.length || prevP.length) return;
+  if (!(await fsSet(env, token, `refmark/earn_${uid}`, { at: Date.now(), by: ref, bid: id }, true))) return;
+  if (ph && !(await fsSet(env, token, `refmark/earnp_${ph.replace(/[^0-9]/g, "")}`, { at: Date.now(), by: ref }, true))) return;
+  const rf = (await fsGetFull(env, token, `refs/${ref}`)) || {};
+  await fsSet(env, token, `refs/${ref}`, { earned: (Number(rf.earned) || 0) + 1, used: Number(rf.used) || 0, at: Date.now() });
 }
 
 async function notifyPaid(env, token, id) {

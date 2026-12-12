@@ -88,10 +88,48 @@ service cloud.firestore {
         && request.resource.data.pending == true
         && !('verified' in request.resource.data)
         && !('plan' in request.resource.data)
-        && !('founder' in request.resource.data));
+        && !('founder' in request.resource.data)
+        && !('licOk' in request.resource.data));
       allow update: if isAdmin() || (ownsDoc(id)
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['active', 'ownerUid', 'sample', 'pending', 'verified', 'plan', 'founder']));
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['active', 'ownerUid', 'sample', 'pending', 'verified', 'plan', 'founder', 'licOk']));
       allow delete: if isAdmin() || ownsDoc(id);
+    }
+
+    // "Saaxiib keen": dhibcaha waxaa qora server-ka (worker) oo keliya
+    match /refs/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Su'aal bilaash ah: magaca qofka lama kaydiyo · jawaabta bixiyaha ayaa dadweynaha u furaysa
+    match /qa/{id} {
+      allow read: if resource.data.pub == true
+        || (signedIn() && resource.data.uid == request.auth.uid)
+        || ownsDoc(resource.data.pid)
+        || isAdmin();
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['pid', 'q', 'uid', 'at', 'pub', 'a'])
+        && request.resource.data.pid is string && request.resource.data.pid.size() < 200
+        && request.resource.data.q is string && request.resource.data.q.size() >= 8 && request.resource.data.q.size() <= 300
+        && request.resource.data.pub == false && request.resource.data.a == ''
+        && exists(/databases/$(database)/documents/doctors/$(request.resource.data.pid));
+      allow update: if isAdmin() || (ownsDoc(resource.data.pid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['a', 'aAt', 'aBy', 'pub'])
+        && request.resource.data.a is string && request.resource.data.a.size() >= 5 && request.resource.data.a.size() <= 1000
+        && request.resource.data.aBy is string && request.resource.data.aBy.size() <= 80
+        && request.resource.data.pub == true);
+      allow delete: if isAdmin() || ownsDoc(resource.data.pid);
+    }
+
+    // Tirada booqashooyinka bogga bixiyaha (toddobaad kasta) · hal mar ayuu kordhaa
+    match /stats/{id} {
+      allow read: if isAdmin() || ownsDoc(resource.data.pid);
+      allow create: if request.resource.data.keys().hasOnly(['pid', 'wk', 'n'])
+        && request.resource.data.n == 1 && request.resource.data.pid is string && request.resource.data.wk is string
+        && id == request.resource.data.pid + '_' + request.resource.data.wk;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n'])
+        && request.resource.data.n == resource.data.n + 1;
     }
 
     match /reviews/{bid} {
