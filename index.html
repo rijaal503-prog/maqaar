@@ -866,7 +866,7 @@ body,.app{background:#FBF5F7;color:#1E0B24}
 .hd button:not(.back){background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.15)}
 .mz{margin:-14px -16px 0;background:#1E0B24;color:#FFE8EF;overflow:hidden;position:relative}
 .mzw{display:grid;gap:8px;padding:30px 20px 26px;max-width:1180px;margin:0 auto;position:relative;z-index:1}
-.mz h1{font:800 52px/.95 var(--h);font-variation-settings:"wdth" 90,"opsz" 96;letter-spacing:-.015em;margin:0 0 16px;color:#FFE8EF;max-width:11ch}
+.mz h1{font:800 46px/.98 var(--h);font-variation-settings:"wdth" 90,"opsz" 96;letter-spacing:-.015em;margin:0 0 16px;color:#FFE8EF;max-width:11ch}
 .mz p{margin:0;font-size:16px;line-height:1.55;color:#EBD9E4;max-width:46ch}
 .mzb{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.mzb .btn{width:auto;flex:1 1 auto;margin:0;min-height:52px;padding:0 22px;border-radius:999px;font-size:16px}
 .mzb .btn,.axg .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
@@ -897,7 +897,7 @@ body,.app{background:#FBF5F7;color:#1E0B24}
  .app .hd.home button{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.15)}
  .mz{margin:0 -36px!important;max-width:none!important}
  .mzw{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:30px;padding:56px max(36px,calc((100vw - 1180px)/2)) 40px;max-width:none}
- .mz h1{font-size:100px;max-width:10ch}
+ .mz h1{font-size:84px;max-width:11ch}
  .mz p{font-size:18.5px}
  .mzb .btn{flex:none}
  .mzv{display:block;position:relative;aspect-ratio:1;width:100%;max-width:430px;margin-left:auto}
@@ -944,6 +944,63 @@ body,.app{background:#FBF5F7;color:#1E0B24}
  .mzn{backdrop-filter:blur(8px)}
 }
 @media(prefers-reduced-motion:reduce){.mzv::before,.mzv::after{animation:none}}
+
+/* ===== v34: menu cusub (11 qaybood), drawer, luqad, qaybaha bogga hore ===== */
+.mn,.lng,.mnmine{display:none}
+.hmb{margin-left:auto;width:42px;height:42px;border-radius:12px;border:0;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.hd .hme,.hd .hbtn{margin-left:auto}.hd .hme+.hmb,.hd .hbtn+.hmb{margin-left:8px}
+#drawer{position:fixed;inset:0;z-index:200;pointer-events:none}
+#drawer.open{pointer-events:auto}
+#drawer .dbk{position:absolute;inset:0;background:rgba(22,7,25,.55);animation:dfade .2s}
+#drawer .dpn{position:absolute;top:0;right:0;bottom:0;width:min(330px,86vw);background:#1E0B24;color:#FFE8EF;padding:14px 14px calc(20px + env(safe-area-inset-bottom));overflow-y:auto;display:flex;flex-direction:column;gap:2px;animation:dslide .24s cubic-bezier(.2,.8,.2,1)}
+.dph{display:flex;align-items:center;gap:10px;padding:4px 4px 14px;font:800 18px var(--h);letter-spacing:.14em}
+.dph svg path:first-child{fill:#FF4F8B}.dph svg circle{fill:#1E0B24}
+.dpx{margin-left:auto;width:40px;height:40px;border-radius:12px;border:0;background:rgba(255,255,255,.08);color:#fff;font-size:16px;cursor:pointer}
+.dpl{all:unset;box-sizing:border-box;display:block;width:100%;padding:13px 14px;border-radius:14px;font:600 16px var(--f);color:#EBD9E4;cursor:pointer}
+.dpl:hover,.dpl:focus-visible{background:rgba(255,255,255,.07);color:#fff}
+.dpl[aria-current=page]{background:rgba(255,79,139,.16);color:#FFB3CC}
+.dpl.dpg{margin-top:10px;background:#FF4F8B;color:#1E0B24;text-align:center;font-weight:700}
+.dpl.dplang{margin-top:6px;text-align:center;box-shadow:inset 0 0 0 1.5px rgba(255,232,239,.2)}
+@keyframes dslide{from{transform:translateX(100%)}}@keyframes dfade{from{opacity:0}}
+.ltc{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.secn{margin:-6px auto 10px!important;font-size:13px}
+.svr{display:flex;flex-wrap:wrap;gap:8px}
+.svx{border:1px solid #EFDDE5;background:#fff;border-radius:16px;padding:10px 14px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;font-family:var(--f)}
+.svx b{font-size:14.5px;color:#1E0B24}.svx small{font-size:12px;color:#6E5A68}
+.svx:hover{border-color:#FF4F8B}
+.sec.sm h3{font-size:18px!important}
+.bempty{background:#fff;border:1.5px dashed #F3C3D6;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.bempty b{font:700 17px var(--h);color:#1E0B24}.bempty span{color:#6E5A68;font-size:14.5px;line-height:1.5;max-width:60ch}
+.bempty .btn{width:auto;margin-top:8px;padding:0 20px;min-height:46px;border-radius:999px}
+.regs{display:grid;gap:12px;margin-top:26px}
+.reg{all:unset;box-sizing:border-box;cursor:pointer;border-radius:24px;padding:20px;background:#1E0B24;color:#FFE8EF;display:flex;flex-direction:column;gap:6px}
+.reg.r2{background:linear-gradient(130deg,#B0185E,#FF4F8B)}
+.reg i{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.12);display:grid;place-items:center;margin-bottom:4px}.reg i svg{width:22px;height:22px}
+.reg b{font:800 20px var(--h);font-variation-settings:"wdth" 88}.reg span{font-size:14px;line-height:1.5;opacity:.88}
+.reg:focus-visible{outline:3px solid #FF4F8B;outline-offset:3px}
+@media(min-width:700px){.regs{grid-template-columns:1fr 1fr}}
+@media(min-width:900px){
+ .tabs .tab{display:none}
+ .hmb{display:none}
+ .app .hd.home .hbtn{display:none}
+ .mn{display:flex;align-items:center;gap:2px;margin-left:8px}
+ .mnl,.mndl{all:unset;box-sizing:border-box;cursor:pointer;font:600 14.5px var(--f);color:#EBD9E4;padding:0 12px;min-height:40px;display:inline-flex;align-items:center;border-radius:10px;white-space:nowrap}
+ .mnl:hover,.mnl:focus-visible{background:rgba(255,255,255,.07);color:#fff}
+ .mnl[aria-current=page]{background:rgba(255,79,139,.16);color:#FFB3CC}
+ .mnm{position:relative}
+ .mnmb span{margin-left:4px;font-size:11px}
+ .mnd{position:absolute;top:100%;left:0;min-width:220px;background:#fff;border-radius:16px;padding:8px;box-shadow:0 24px 50px -20px rgba(30,11,36,.45);display:none;flex-direction:column;z-index:30;margin-top:6px}
+ .mnd::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px}
+ .mnm:hover .mnd,.mnm:focus-within .mnd{display:flex}
+ .mndl{color:#1E0B24;width:100%;padding:0 12px}.mndl:hover,.mndl:focus-visible{background:#FCE4EE}
+ .mndl[aria-current=page]{color:#B0185E;background:#FCE4EE}
+ .lng{display:inline-flex;align-items:center;justify-content:center;margin-left:auto;min-width:40px;height:36px;border-radius:10px;border:1.5px solid rgba(255,232,239,.25);background:transparent;color:#FFE8EF;font:700 13px var(--f);cursor:pointer}
+ .lng:hover{border-color:#FF4F8B}
+ .mnmine{display:inline-flex;margin-left:4px}
+ .tcta{margin-left:6px}
+}
+@media(min-width:900px) and (max-width:1279px){.mn>.mnl[data-v=cond]{display:none}.brand{margin-right:8px}}
+@media(min-width:900px) and (max-width:1099px){.mnmine{display:none!important}}
 
 </style>
 
@@ -1066,7 +1123,7 @@ const pretty=s=>{const[y,m,d]=s.split("-").map(Number);return `${DAYN[new Date(y
 const ini=n=>String(n||"").replace(/^Dr\.\s*/,"").split(/\s+/).slice(0,2).map(w=>w[0]||"").join("").toUpperCase();
 const kl=k=>(KINDS.find(x=>x[0]===k)||KINDS[0])[2];
 // FOCUS: 3-da bilood ee ugu horreeya waxaa la muujinayaa dhakhaatiirta maqaarka iyo kiliinigyadooda oo keliya. Si qaybaha kale loo furo: FOCUS=null
-const FOCUS=["doctor","laser"];
+const FOCUS=["doctor","laser","facial","spa","massage"];
 const VK=FOCUS?KINDS.filter(k=>FOCUS.includes(k[0])):KINDS;
 const CONCERNS=[["🔴","Finanka","Finanka"],["🟤","Baro madow","Baro madow"],["🩹","Cambaar","Cambaar"],["⚪","Bahaq","Bahaq"],["🌸","Xasaasiyad","Xasaasiyad"],["💇","Timo daadasho","Timo daadasho"],["🍄","Fangas","Fangas"],["🧴","Psoriasis","Psoriasis"],["〰️","Nabarro & calaamado","Nabarro"],["⚠️","Kareem cadayn","Kareem"],["💅","Ciddiyaha","Ciddiyaha"],["👶","Carruurta","Carruurta"]];
 const SYM=[["Finanka",["finan","finanka","pimple","acne","nabarro yar","dhibco cas","fin "]],["Baro madow",["madow","baro","dhibic","dhibco","melasma","midab","iftiin","cadow"]],["Cambaar",["cambaar","cuncun","qalal","eczema","qolof","jeex"]],["Bahaq",["bahaq","caddaan","cad cad","vitiligo","midab lumay"]],["Xasaasiyad",["xasaasiyad","allergy","barar","casaan","ruux","finan cas"]],["Timo daadasho",["timo","tin","bidaar","daadasho","madax"]],["Fangas",["fangas","fungus","cagaha","lugaha","shiish","ringworm"]],["Ciddiyaha",["ciddi","ciddiyaha","nail"]],["Psoriasis",["psoriasis","qolof","xuub"]],["Nabarro",["nabar","calaamad","scar","stretch","jeexjeex"]],["Kareem",["kareem","cadayn","cadeyn","iftiimin","bleach","waxyeelo"]],["Carruurta",["ilmo","ilmaha","carruur","cunug","dhallaan"]],["Kaaro & burooyin",["kaar","buro","burooyin","bar weyn","mole"]]];
@@ -1098,7 +1155,7 @@ const FOUNDERS=30;
 const FB=p=>p&&p.founder?`<span class="fb" title="Dhakhtar Aasaase">⭐</span>`:"";
 const AREAS=["Wajiga","Madaxa & timaha","Qoorta & laabta","Dhabarka","Gacmaha","Lugaha & cagaha","Ciddiyaha","Meel kale"],DURS=["Dhowr maalmood","Toddobaadyo","Bilo","Sanad ama ka badan"];
 const KS=p=>{const a=(Array.isArray(p.kinds)&&p.kinds.length?p.kinds:[p.kind]).map(k=>LEG[k]||k).filter(k=>KINDS.some(x=>x[0]===k));return a.length?[...new Set(a)]:[p.kind]};
-const hasK=(p,k)=>KS(p).includes(k);
+const hasK=(p,k)=>k==="clinic"?(p.plan==="clinic"||KS(p).includes("laser")):k==="beauty"?KS(p).some(x=>BEAUTYK.includes(x)):KS(p).includes(k);
 const seller=p=>KS(p).every(k=>k==="shop"||k==="company");
 const kls=p=>KS(p).map(kl).join(" · ");
 const days=()=>{const t=new Date();return [...Array(14)].map((_,i)=>new Date(t.getFullYear(),t.getMonth(),t.getDate()+i))};
@@ -1348,6 +1405,20 @@ async function firebaseApi(){
 
 // ---------- Muuqaalka ----------
 const ICON={find:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>',learn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>',mine:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',admin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="m9 12 2 2 4-4"/></svg>'};
+const BEAUTYK=["facial","spa","massage"];
+let LG=(()=>{try{return localStorage.getItem("mq_lang")==="en"?"en":"so"}catch(e){return "so"}})();
+const L=(so,en)=>LG==="en"?en:so;
+const NAV=[["home","Hoyga","Home"],["doctors","Raadi Dhakhtar","Find a Dermatologist"],["clinics","Kiliinigyada","Medical Clinics"],["face","Daryeelka Wajiga","Face Care"],["cond","Xaaladaha Maqaarka","Skin Conditions"],["beauty","Qurux & Spa","Beauty & Spa"],["hair","Timo & Ciddiyo","Hair & Nail Care"],["articles","Maqaallada","Health Articles"],["services","Raadi Adeegyo","Find Services"],["mine","Ballamahayga","My Appointments"],["login","Gal / Is-diiwaangeli","Login / Register"]];
+const VKN={clinic:["Kiliinigyada caafimaadka","Medical clinics"],beauty:["Qurux & Spa","Beauty & Spa"]};
+const ARTT={face:["daily","type","bleach"],cond:["acne","dark","eczema","when"],hair:[]};
+function navKey(){if(S.biz)return "login";if(S.tab==="mine")return "mine";if(S.tab==="admin")return "login";if(S.tab==="learn")return S.lt||"articles";return S.prov?"":S.kind==="doctor"?"doctors":S.kind==="clinic"?"clinics":S.kind==="beauty"?"beauty":"home"}
+const nvl=k=>{const n=NAV.find(x=>x[0]===k);return n?L(n[1],n[2]):k};
+function navLinks(keys,cls){const a=navKey();return keys.map(k=>`<button class="${cls}" data-act="nav" data-v="${k}" aria-current="${a===k?"page":"false"}">${esc(nvl(k))}</button>`).join("")}
+function renderDrawer(){let d=$("drawer");if(!d){d=document.createElement("div");d.id="drawer";document.body.appendChild(d)}
+  d.className=S.drawer?"open":"";d.setAttribute("aria-hidden",S.drawer?"false":"true");
+  d.innerHTML=S.drawer?`<div class="dbk" data-act="drawer"></div><nav class="dpn" aria-label="${L("Menu-ga","Menu")}"><div class="dph">${LOGO}<b>MAQAAR</b><button class="dpx" data-act="drawer" aria-label="${L("Xir","Close")}">✕</button></div>
+   ${navLinks(NAV.map(x=>x[0]).filter(k=>k!=="login"),"dpl")}${navLinks(["login"],"dpl dpg")}
+   <button class="dpl dplang" data-act="lang">${LG==="so"?"English":"Soomaali"}</button></nav>`:""}
 const TABS=[["find","Hoyga"],["learn","Barasho"],["mine","Ballamo"],["admin","Maamul"]];
 // "Maamul" waxaa arka oo keliya dhakhaatiirta/xarumaha/shaqaalaha/maamulka — bukaanka looma muujiyo
 const isPro=()=>{if(S.biz&&S.tab!=="admin")return false;const p=S.tab==="admin"||D.isAdmin||(D.ownPids||[]).length>0||(D.staffPids||[]).length>0||!!S.edit;if(p)try{localStorage.setItem("maqaar_pro","1")}catch(e){}if(p)return true;try{return localStorage.getItem("maqaar_pro")==="1"}catch(e){return false}};
@@ -1360,7 +1431,7 @@ const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 const ST={pending:["Sugaya","#a15c00","#fdeee2"],confirmed:["La xaqiijiyay","#1d5c3d","#e7f1ea"],done:["Dhammaaday","#5b6b63","#eef1ef"],cancelled:["La joojiyay","#b3261e","#fbe9e7"]};
 const badge=s=>{const v=ST[s]||ST.pending;return `<span class="badge" style="color:${v[1]};background:${v[2]}">${v[0]}</span>`};
 const LOGO='<svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 10 C50 10 22 42 22 60 a28 28 0 0 0 56 0 C78 42 50 10 50 10Z" fill="#B0185E"/><circle cx="50" cy="62" r="13" fill="#FCE4EE"/><path d="M84 10l3.5 9 9 3.5-9 3.5-3.5 9-3.5-9-9-3.5 9-3.5z" fill="#e9a23b"/></svg>';
-function header(title,back,extra=""){const home=title==="Maqaar"&&!back;$("hd").className="hd"+(home?" home":"");$("hd").innerHTML=(back?`<button class="back" data-act="back" aria-label="Dib u noqo">‹</button>`:LOGO)+(home?`<h2>Maqaar<span class="sub">Qurux · Caafimaad · Daryeel</span></h2>${profile.reg&&profile.name?`<button class="hme" data-act="gomine" aria-label="Ballamahayga"><span>${esc(ini(profile.name))}</span>${esc(String(profile.name).trim().split(/\s+/)[0].slice(0,12))}</button>`:`<button class="hbtn" data-act="gomine" aria-label="Ballamahayga">${CAL}</button>`}`:`<h2>${esc(title)}</h2>`)+extra}
+function header(title,back,extra=""){const home=title==="Maqaar"&&!back;$("hd").className="hd"+(home?" home":"");$("hd").innerHTML=(back?`<button class="back" data-act="back" aria-label="Dib u noqo">‹</button>`:LOGO)+(home?`<h2>Maqaar<span class="sub">Qurux · Caafimaad · Daryeel</span></h2>${profile.reg&&profile.name?`<button class="hme" data-act="gomine" aria-label="Ballamahayga"><span>${esc(ini(profile.name))}</span>${esc(String(profile.name).trim().split(/\s+/)[0].slice(0,12))}</button>`:`<button class="hbtn" data-act="gomine" aria-label="Ballamahayga">${CAL}</button>`}`:`<h2>${esc(title)}</h2>`)+extra+`<button class="hmb" data-act="drawer" aria-label="${L("Fur menu-ga","Open menu")}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>`}
 
 let RR=0;
 function rerender(){
@@ -1376,8 +1447,9 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&RR===-1){
 const vt=f=>{if(document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&!matchMedia("(pointer: coarse)").matches){try{document.startViewTransition(f);return}catch(e){}}f()};
 function inF(p){return !FOCUS||KS(p).some(k=>FOCUS.includes(k))}
 function render(){
-  $("tabs").innerHTML=`<div class="brand">${LOGO.replace('fill="#B0185E"','fill="#fff"').replace('fill="#FCE4EE"','fill="#D02F7C"')}<span>Maqaar<small>Qurux · Caafimaad · Daryeel</small></span></div>`+TABS.filter(([k])=>k!=="admin"||isPro()).map(([k,l])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${ICON[k]}${l}</button>`).join("")+`<button class="tcta" onclick="var t=document.querySelector('.tab[data-tab=find]');t&&t.getAttribute('aria-selected')!=='true'&&t.click();setTimeout(function(){var l=document.getElementById('list');l&&l.scrollIntoView({behavior:'smooth'})},300)">Ballanso dhakhtar</button>`;
+  $("tabs").innerHTML=`<div class="brand">${LOGO.replace('fill="#B0185E"','fill="#fff"').replace('fill="#FCE4EE"','fill="#D02F7C"')}<span>Maqaar<small>Qurux · Caafimaad · Daryeel</small></span></div>`+TABS.filter(([k])=>k!=="admin"||isPro()).map(([k,l])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${ICON[k]}${l}</button>`).join("")+`<nav class="mn" aria-label="${L("Menu-ga","Main menu")}">${navLinks(["doctors","clinics","beauty","cond"],"mnl")}<div class="mnm"><button class="mnl mnmb" aria-haspopup="true">${L("Wax kale","More")} <span aria-hidden="true">▾</span></button><div class="mnd">${navLinks(["face","hair","articles","services"],"mndl")}</div></div></nav><button class="lng" data-act="lang" aria-label="${L("Luqadda: ku beddel English","Language: switch to Somali")}">${LG==="so"?"EN":"SO"}</button>${navLinks(["mine"],"mnl mnmine")}<button class="tcta" data-act="nav" data-v="login">${isPro()?L("Maamul","Dashboard"):L("Gal","Log in")}</button>`;
   const sc=$("scr");sc.dataset.v=S.tab==="find"&&S.prov?"prov":S.tab==="find"?"home":"page";
+  document.documentElement.lang=LG;renderDrawer();
   if(S.biz)renderBiz(sc);
   else if(S.sched&&S.tab==="admin")renderSched(sc);
   else if(S.tele&&S.tab==="find")renderTele(sc);
@@ -1572,6 +1644,10 @@ function renderFind(sc){
   const tile=(v,l,im)=>`<button class="tile" data-f="kind" data-v="${v}" aria-pressed="${S.kind===v}">${im?`<span class="im" style="background-image:url(${bu(IMG[im])})"></span>`:`<span class="im ic" style="--c:${KI[v][0]};--cc:${KI[v][1]}">${kic(v)}</span>`}<b>${esc(l)}</b><small>${CAL}${seller({kind:v})?"Eeg":"Ballanso"}</small></button>`;
   const frees=PV.filter(isFree),deals=PV.filter(p=>dOn(p)&&!isFree(p)).sort((a,b)=>Number(b.disc)-Number(a.disc));
   const top=PV.filter(p=>rate(p.id).n>0).sort((a,b)=>(rate(b.id).avg-rate(a.id).avg)||(rate(b.id).n-rate(a.id).n)).slice(0,8);
+  const clinics=PV.filter(p=>hasK(p,"clinic")).sort((a,b)=>(!!b.verified-!!a.verified)||a.name.localeCompare(b.name)),beauties=PV.filter(p=>hasK(p,"beauty")).sort((a,b)=>((b.city===profile.city)-(a.city===profile.city))||(!!b.verified-!!a.verified)||a.name.localeCompare(b.name));
+  const svcAgg=arr=>{const m={};arr.forEach(p=>(p.services||[]).forEach(x=>{const n=String(x.name||"").trim();if(!n)return;const k=n.toLowerCase(),pr=Number(x.price);if(!m[k])m[k]={n,c:0,min:Infinity};m[k].c++;if(pr>=0&&pr<m[k].min)m[k].min=pr}));return Object.values(m).sort((a,b)=>b.c-a.c||a.min-b.min).slice(0,10)};
+  const svcRow=list=>`<div class="svr">${list.map(x=>`<button class="svx" data-act="svcq" data-v="${esc(x.n)}"><b>${esc(x.n)}</b><small>${x.min<Infinity?(x.min===0?L("Bilaash","Free"):`${L("laga","from")} $${x.min}`):""}${x.c>1?` · ${x.c} ${L("meelood","places")}`:""}</small></button>`).join("")}</div>`;
+  const treat=svcAgg(PV.filter(p=>hasK(p,"doctor")||hasK(p,"clinic"))),bsvc=svcAgg(beauties);
   const others=PV.filter(p=>p.kind!=="doctor").sort((a,b)=>order(a.kind)-order(b.kind)||a.name.localeCompare(b.name));
   const hr=new Date().getHours(),greet=hr<12?"Subax wanaagsan":hr<18?"Galab wanaagsan":"Habeen wanaagsan",nm=(profile.name||"").trim().split(/\s+/)[0];
   const cc=k=>`<button class="rc" data-f="kind" data-v="${k[0]}" aria-pressed="${S.kind===k[0]}"><span class="ri" style="background-image:url(${bu(IMG[CATS[k[0]][1]])})"></span><b>${esc(k[2].replace("Daryeelka maqaarka & wajiga","Facial & maqaar").replace("Dukaan alaab maqaar","Alaabta").replace("Masaaj & nasasho","Masaaj").replace("Dhakhtar maqaar","Dhakhaatiir"))}</b></button>`;
@@ -1580,17 +1656,17 @@ function renderFind(sc){
   const nDoc=PV.filter(p=>p.kind==="doctor").length,LOGOW=LOGO.replace('width="34" height="34"','width="96" height="96"').replace('fill="#B0185E"','fill="#fff"').replace('fill="#FCE4EE"','fill="#B0185E"').replace('fill="#e9a23b"','fill="#FFD3E2"');
   const scrollTo2=id=>`(function(){var l=document.getElementById('${id}')||document.querySelector('.${id}');l&&l.scrollIntoView({behavior:'smooth',block:'start'})})()`;
   sc.innerHTML=(FOCUS&&!filt?`<section class="mz"><div class="mzw">
-   <div class="mzl"><h1>Maqaar caafimaad leh, midab kasta.</h1>
-    <p>${greet}${nm?`, ${esc(nm)}`:""}. Dhakhaatiir maqaar oo xaqiijisan oo yaqaan maqaarka Soomaalida. Ballanso maanta, ku bixi EVC ama Zaad, ama sawir u dir dhakhtarka.</p>
-    <div class="mzb"><button class="btn" data-f="kind" data-v="doctor">Ballanso dhakhtar</button><button class="btn mzo" data-act="fon">${SI.cam}Sawir u dir</button></div></div>
-   <div class="mzv" aria-hidden="true"><div class="blob"></div><div class="mzd">${heroDocs.map(p=>`<span style="${avStyle(p)}">${photoOk(p.photo)?"":esc(ini(p.name))}</span>`).join("")}</div><div class="mzn"><b>${nDoc}</b><span>dhakhtar oo diyaar ah maanta</span></div></div></div>
-   <div class="tones"><p>Maxaa maqaarkaaga ku dhacay? Taabo.</p><div>${CONCERNS.slice(0,6).map((c,i)=>`<button data-act="sub" data-v="${esc(c[2])}" style="--t:${["#F6D2B8","#E8B48E","#C98B5E","#A66A42","#7A4A2E","#4E2C1B"][i]}" class="${i>2?"dk":""}">${esc(c[1])}</button>`).join("")}</div></div></section>
-   <div class="axs"><h3>${ICON.search}Hel dhakhtarka kuu habboon</h3><div class="axg">
-    <label>Raadi<div class="sbox">${ICON.search}<input class="in" id="q" type="search" placeholder="Magac, xaalad…" value="${esc(S.q)}" aria-label="Raadi"></div></label>
-    <label>Xaaladda<select class="in" id="axc"><option value="">Dhammaan</option>${CONCERNS.map(c=>`<option value="${esc(c[2])}" ${S.q===c[2]?"selected":""}>${esc(c[1])}</option>`).join("")}</select></label>
-    <label>Magaalada<select class="in" id="city" aria-label="Magaalada"><option value="">Magaalo kasta</option>${CITIES.map(c=>`<option ${S.city===c?"selected":""}>${esc(c)}</option>`).join("")}</select></label>
-    <label>Habka la-tashiga<select class="in" id="axm"><option value="">Dhammaan</option><option value="on" ${S.fon?"selected":""}>Online & sawir</option></select></label>
-    <button class="btn" onclick="${scrollTo2("list")}">${ICON.search}Raadi</button></div></div>
+   <div class="mzl"><h1>${L("Caafimaadka Maqaarkaaga, Hal Meel Ka Daryeel.","Your skin's health, cared for in one place.")}</h1>
+    <p>${L("Ka hel dhakhaatiirta maqaarka, adeegyada skincare-ka, xarumaha quruxda iyo macluumaad caafimaad oo lagu kalsoonaan karo.","Find dermatologists, skincare services, beauty centers and health information you can trust.")}</p>
+    <div class="mzb"><button class="btn" data-act="nav" data-v="doctors">${L("Raadi Dhakhtar","Find a Doctor")}</button><button class="btn mzo" data-act="nav" data-v="beauty">${L("Baadh Adeegyada Quruxda","Explore Beauty Services")}</button></div></div>
+   <div class="mzv" aria-hidden="true"><div class="blob"></div><div class="mzd">${heroDocs.map(p=>`<span style="${avStyle(p)}">${photoOk(p.photo)?"":esc(ini(p.name))}</span>`).join("")}</div><div class="mzn"><b>${nDoc}</b><span>${L("dhakhtar maqaar oo diyaar ah","dermatologists available")}</span></div></div></div>
+   <div class="tones"><p>${L("Maxaa maqaarkaaga ku dhacay? Taabo.","What is happening with your skin? Tap one.")}</p><div>${CONCERNS.slice(0,6).map((c,i)=>`<button data-act="sub" data-v="${esc(c[2])}" style="--t:${["#F6D2B8","#E8B48E","#C98B5E","#A66A42","#7A4A2E","#4E2C1B"][i]}" class="${i>2?"dk":""}">${esc(c[1])}</button>`).join("")}</div></div></section>
+   <div class="axs"><h3>${ICON.search}${L("Raadi dhakhtar, kiliinig, adeeg ama xarun qurux","Search doctors, clinics, services or beauty centers")}</h3><div class="axg">
+    <label>${L("Raadi","Search")}<div class="sbox">${ICON.search}<input class="in" id="q" type="search" placeholder="${L("Magac, adeeg ama xaalad…","Name, service or condition…")}" value="${esc(S.q)}" aria-label="${L("Raadi","Search")}"></div></label>
+    <label>${L("Nooca","Type")}<select class="in" id="axk"><option value="">${L("Dhammaan","All")}</option><option value="doctor" ${S.kind==="doctor"?"selected":""}>${L("Dhakhaatiir","Doctors")}</option><option value="clinic" ${S.kind==="clinic"?"selected":""}>${L("Kiliinigyo","Clinics")}</option><option value="beauty" ${S.kind==="beauty"?"selected":""}>${L("Qurux & Spa","Beauty & Spa")}</option></select></label>
+    <label>${L("Magaalada","City")}<select class="in" id="city" aria-label="${L("Magaalada","City")}"><option value="">${L("Magaalo kasta","Any city")}</option>${CITIES.map(c=>`<option ${S.city===c?"selected":""}>${esc(c)}</option>`).join("")}</select></label>
+    <label>${L("Habka","Mode")}<select class="in" id="axm"><option value="">${L("Dhammaan","All")}</option><option value="on" ${S.fon?"selected":""}>${L("Online & sawir","Online & photo")}</option></select></label>
+    <button class="btn" onclick="${scrollTo2("list")}">${ICON.search}${L("Raadi","Search")}</button></div></div>
    <div class="symb"><div class="symh"><span>${SI.spark}</span><div><b>Sheeg xaaladdaada, dhakhtar ayaa kuu soo baxaya</b><small>Qor waxa ku haya, isla markiiba waxaan kuu helaynaa dhakhtarka ku habboon${PV.some(isLive)?` · <b class="lv"><i class="ldot"></i>${PV.filter(isLive).length} hadda online</b>`:""}</small></div></div>
     <textarea class="in" id="symt" maxlength="400" rows="2" placeholder="Tusaale: Finan iyo dhibco madow ayaa wajigayga ka soo baxay 2 bilood…">${esc(S.symT||"")}</textarea>
     <button class="btn" style="margin-top:8px" data-act="symgo">Hel dhakhtar hadda ${SI.arrow}</button></div>`
@@ -1600,15 +1676,18 @@ function renderFind(sc){
   ${FOCUS?`${filt?`<div class="sec" style="margin-top:18px"><h3>Maxaa kaa haya?</h3></div><div class="cgrid">${CONCERNS.map(c=>`<button class="cg" data-act="sub" data-v="${esc(c[2])}" aria-pressed="${S.q===c[2]}">${cic(c[2])}<span>${esc(c[1])}</span></button>`).join("")}</div>`:""}
    <div class="row" style="margin-top:14px"><button class="chip" data-act="fon" aria-pressed="${!!S.fon}">${SI.phone}La-tashi online & sawir</button>${VK.map(k=>`<button class="chip" data-f="kind" data-v="${k[0]}" aria-pressed="${S.kind===k[0]}">${k[0]==="doctor"?SI.steth+esc(k[1]):SI.spark+esc(k[2])}</button>`).join("")}</div>`:`<div class="rcs">${KINDS.map(cc).join("")}</div>`}
   ${ck?`<div class="row">${ck[2].map(x=>`<button class="chip" data-act="sub" data-v="${esc(x)}" aria-pressed="${S.q===x}">${esc(x)}</button>`).join("")}</div>`:""}
-  ${filt?`<div class="sec" id="list"><h3>${ck?esc(KINDS.find(k=>k[0]===S.kind)[1]):"Natiijooyinka"}</h3><span>${list.length} · <b style="color:var(--b);cursor:pointer" data-act="clearf">Nadiifi ✕</b></span></div>
+  ${filt?`<div class="sec" id="list"><h3>${ck?esc(KINDS.find(k=>k[0]===S.kind)[1]):VKN[S.kind]?esc(L(...VKN[S.kind])):L("Natiijooyinka","Results")}</h3><span>${list.length} · <b style="color:var(--b);cursor:pointer" data-act="clearf">Nadiifi ✕</b></span></div>
    <div class="row" style="margin-top:-6px"><button class="chip" data-act="sortp" data-v="rate" aria-pressed="${S.sortp==="rate"}">${SI.star}Ugu qiimaynta badan</button><button class="chip" data-act="sortp" data-v="price" aria-pressed="${S.sortp==="price"}">${SI.tag}Qiimo jaban</button><button class="chip" data-act="ffree" aria-pressed="${!!S.ffree}">${SI.gift}Bilaash</button><button class="chip" data-act="fdeal" aria-pressed="${!!S.fdeal}">${SI.flame}Dalab</button><button class="chip" data-act="fon" aria-pressed="${!!S.fon}">${SI.phone}Online</button></div>
    ${list.length?`<div class="dlist">${list.map(card).join("")}</div>`:`<div class="empty"><div class="ei">🔍</div>Wax lama helin. Isku day adeeg ama magaalo kale.</div>`}`
   :`${FOCUS?`
-   ${docs.length?`<div class="sec" id="list"><h3><i class="shi">${SI.steth}</i>Dhakhaatiirta maqaarka</h3><span data-f="kind" data-v="doctor" style="cursor:pointer;color:var(--b)">Dhammaan (${docs.length}) ›</span></div><div class="dlist">${docs.map(card).join("")}</div>`:""}
-   ${others.length?`<div class="sec"><h3><i class="shi">${SI.clinic}</i>Kiliinigyada & laser</h3><span data-f="kind" data-v="laser" style="cursor:pointer;color:var(--b)">Dhammaan (${others.length}) ›</span></div><div class="dlist">${others.map(card).join("")}</div>`:""}
-   <div class="sec"><h3><i class="shi">${SI.drop}</i>Maxaa kaa haya?</h3><span class="mt">Taabo xaaladda</span></div><div class="cgrid">${CONCERNS.map(c=>`<button class="cg" data-act="sub" data-v="${esc(c[2])}" aria-pressed="${S.q===c[2]}">${cic(c[2])}<span>${esc(c[1])}</span></button>`).join("")}</div>
+   ${docs.length?`<div class="sec" id="list"><h3><i class="shi">${SI.steth}</i>${L("Dhakhaatiirta maqaarka","Featured dermatologists")}</h3><span data-act="nav" data-v="doctors" style="cursor:pointer;color:var(--b)">${L("Dhammaan","All")} (${docs.length}) ›</span></div><div class="dlist">${docs.slice(0,4).map(card).join("")}</div>`:""}
+   ${clinics.length?`<div class="sec"><h3><i class="shi">${SI.clinic}</i>${L("Kiliinigyada caafimaadka","Medical clinics")}</h3><span data-act="nav" data-v="clinics" style="cursor:pointer;color:var(--b)">${L("Dhammaan","All")} (${clinics.length}) ›</span></div>${clinics.some(p=>p.verified)?"":`<p class="mt secn">${L("Kiliinigyada halkan ku jira weli lama xaqiijin.","These clinics are not verified yet.")}</p>`}<div class="dlist">${clinics.slice(0,4).map(card).join("")}</div>`:""}
+   ${treat.length?`<div class="sec"><h3><i class="shi">${SI.spark}</i>${L("Daaweynta maqaarka ee la doorto","Popular skin treatments")}</h3></div>${svcRow(treat)}`:""}
+   <div class="sec"><h3><i class="shi">${SI.spark}</i>${L("Xarumaha quruxda","Beauty centers")}${profile.city&&beauties.some(p=>p.city===profile.city)?` · ${esc(profile.city)}`:""}</h3>${beauties.length?`<span data-act="nav" data-v="beauty" style="cursor:pointer;color:var(--b)">${L("Dhammaan","All")} (${beauties.length}) ›</span>`:""}</div>
+   ${beauties.length?`<div class="dlist">${beauties.slice(0,4).map(card).join("")}</div>${bsvc.length?`<div class="sec sm"><h3>${L("Adeegyada quruxda","Beauty services")}</h3></div>${svcRow(bsvc)}`:""}`:`<div class="bempty"><b>${L("Xarumaha quruxda weli lama soo bandhigin","No beauty centers listed yet")}</b><span>${L("Spa, facial, masaaj ama saloon ma leedahay? Isku diiwaangeli bilaash, hel ballamo iyo software maamul oo bilaash ah.","Run a spa, facial, massage or salon? List it free and get bookings plus free management software.")}</span><button class="btn" data-act="joinbiz">${L("Diiwaangeli ganacsigaaga","Register your business")}</button></div>`}
+   <div class="sec"><h3><i class="shi">${SI.drop}</i>${L("Xaaladaha maqaarka","Skin conditions")}</h3><span data-act="nav" data-v="cond" style="cursor:pointer;color:var(--b)">${L("Wax ka baro","Learn")} ›</span></div><div class="cgrid">${CONCERNS.map(c=>`<button class="cg" data-act="sub" data-v="${esc(c[2])}" aria-pressed="${S.q===c[2]}">${cic(c[2])}<span>${esc(c[1])}</span></button>`).join("")}</div>
    ${PV.some(p=>p.tele)?`<button class="tele" data-act="fon" style="margin-top:20px"><i>${SI.cam}</i><span><b>Sawir u dir dhakhtar maqaar</b><small>Guriga ka dir · jawaab 24 saacadood gudahood · Soomaaliya iyo qurbaha</small></span><em>›</em></button>`:""}`:""}
-   ${FOCUS?`<div class="sec"><h3><i class="shi">${SI.spark}</i>Sida ay u shaqayso</h3><span class="mt">3 tallaabo</span></div><div class="hiw" id="hiw">${HOW.map((h,i)=>`<div><em>${i+1}</em><i>${SI[h[0]]}</i><b>${h[1]}</b><span>${h[2]}</span></div>`).join("")}</div>`:""}
+   ${FOCUS?`<div class="sec"><h3><i class="shi">${SI.spark}</i>${L("Sida Maqaar u shaqeeyo","How Maqaar works")}</h3><span class="mt">${L("3 tallaabo","3 steps")}</span></div><div class="hiw" id="hiw">${HOW.map((h,i)=>`<div><em>${i+1}</em><i>${SI[h[0]]}</i><b>${h[1]}</b><span>${h[2]}</span></div>`).join("")}</div>`:""}
    ${frees.length?`<div class="promo frp2" data-act="ffree" role="button" tabindex="0"><div><small>BILAASH · LACAG MA JIRTO</small><b>${frees.length} dhakhtar ayaa maanta bilaash ah</b><span>La-tashi, sawir iyo wicitaan $0 · Eeg ›</span></div><i>${SI.gift}</i></div>`:""}
    ${deals.length?`<div class="promo" data-act="fdeal" role="button" tabindex="0"><div><small>DALABYADA TODOBAADKAN</small><b>Ilaa -${Math.max(...deals.map(p=>Number(p.disc)))}% qiimo dhimis</b><span>${deals.length} xarumood ayaa dalab haya · Eeg ›</span></div><i>${SI.flame}</i></div>
    <div class="sec"><h3><i class="shi">${SI.flame}</i>Dalabyada</h3><span data-act="fdeal" style="cursor:pointer;color:var(--b)">Dhammaan ›</span></div>
@@ -1616,9 +1695,9 @@ function renderFind(sc){
    ${top.length?`<div class="sec"><h3><i class="shi">${SI.star}</i>Ugu qiimaynta sarreeya</h3><span data-act="sortp" data-v="rate" style="cursor:pointer;color:var(--b)">Dhammaan ›</span></div><div class="hs">${top.map(p=>{const r=rate(p.id);return `<button class="deal" data-act="open" data-id="${esc(p.id)}"><span class="dimg" style="--ag:${AG[p.kind]||""};${avStyle(p)}">${photoOk(p.photo)?"":kic(p.kind)}${dOn(p)?`<em>-${Number(p.disc)}%</em>`:""}</span><b>${esc(p.name)}</b><small>${esc(kl(p.kind))} · ${esc(p.city)}</small><span class="dp">${STAR} ${r.avg.toFixed(1)} <small>(${r.n})</small></span></button>`}).join("")}</div>`:""}
    ${!FOCUS&&docs.length?`<div class="sec" id="list"><h3>Dhakhaatiirta maqaarka</h3><span data-f="kind" data-v="doctor" style="cursor:pointer;color:var(--b)">Dhammaan ›</span></div><div class="dlist">${docs.slice(0,3).map(dcard).join("")}</div>`:""}
    ${!FOCUS&&others.length?`<div class="sec"><h3>Xarumaha</h3><span>${others.length}</span></div><div class="dlist">${others.map(pcard).join("")}</div>`:""}
-   ${FOCUS?`<div class="sec"><h3><i class="shi">${SI.book}</i>Wax ka baro maqaarkaaga</h3><span data-act="tolearn" style="cursor:pointer;color:var(--b)">Dhammaan ›</span></div><div class="hs">${ART.slice(0,5).map(x=>`<button class="lc ${x[1]==="Digniin"?"w":""}" data-act="art" data-id="${x[0]}">${arti(x[0])}<small>${esc(x[1])}</small><b>${esc(x[2])}</b><span>${esc(String(x[3][0]).slice(0,80))}…</span></button>`).join("")}</div>`:""}
+   ${FOCUS?`<div class="sec"><h3><i class="shi">${SI.book}</i>${L("Maqaallada daryeelka maqaarka","Skincare articles")}</h3><span data-act="nav" data-v="articles" style="cursor:pointer;color:var(--b)">${L("Dhammaan","All")} ›</span></div><div class="hs">${ART.slice(0,5).map(x=>`<button class="lc ${x[1]==="Digniin"?"w":""}" data-act="art" data-id="${x[0]}">${arti(x[0])}<small>${esc(x[1])}</small><b>${esc(x[2])}</b><span>${esc(String(x[3][0]).slice(0,80))}…</span></button>`).join("")}</div>`:""}
    <div class="invite"><div><b><i class="ii">${SI.gift}</i>Casuun saaxiibadaa</b><span>U dir Maqaar saaxiibadaa si ay iyaguna u helaan dalabyada iyo qiimo dhimista.</span></div><button data-act="invite">La wadaag</button></div>
-   <button class="profoot" data-act="joinbiz">👩‍⚕️ Dhakhtar ama xarun ma tahay? <b>Halkan gal ›</b></button>`}
+   <div class="regs"><button class="reg" data-act="joinbiz"><i>${SI.steth}</i><b>${L("Isku diiwaangeli dhakhtar ahaan","Register as a doctor")}</b><span>${L("Bog xirfadeed, ballamo online ah iyo xaqiijin. Bilaash.","A professional profile, online bookings and verification. Free.")}</span></button><button class="reg r2" data-act="joinbiz"><i>${SI.clinic}</i><b>${L("Diiwaangeli ganacsigaaga","Register your business")}</b><span>${L("Kiliinig, spa ama saloon: ballamo iyo software maamul oo bilaash ah.","Clinic, spa or salon: bookings and free management software.")}</span></button></div>`}
   <footer class="ft"><div class="emerg">⚠️ Xaalad degdeg ah? Maqaar ma aha gurmad degdeg ah. Tag isbitaalka kuugu dhow.</div>
    <div class="cols"><div><div class="flogo">${LOGO}<span>MAQAAR</span></div><p>Qurux · Caafimaad · Daryeel. Ballanso dhakhaatiir maqaar oo xaqiijisan, xarun ama online.</p><p style="font-size:12.5px">Maqaar ma aha isbitaal. Waa goob ballan iyo la-tashi maqaar oo online ah.</p></div>
     <div><h4>Adeegyada</h4><ul><li><a data-f="kind" data-v="doctor">Dhakhaatiirta maqaarka</a></li><li><a data-f="kind" data-v="laser">Kiliinigyada & laser</a></li><li><a data-act="fon">La-tashi online & sawir</a></li><li><a data-act="tolearn">Wax ka baro maqaarkaaga</a></li></ul></div>
@@ -1629,6 +1708,7 @@ function renderFind(sc){
   q.onkeydown=e=>{if(e.key==="Enter"){const l=$("list");l&&l.scrollIntoView({behavior:"smooth"})}};
   const c=$("city");c.onchange=()=>{S.city=c.value;render()};
   const axc=$("axc");if(axc)axc.onchange=()=>{S.q=axc.value;render();setTimeout(()=>{const l=$("list");l&&l.scrollIntoView({behavior:"smooth"})},60)};
+  const axk=$("axk");if(axk)axk.onchange=()=>{S.kind=axk.value;render();setTimeout(()=>{const l=$("list");l&&l.scrollIntoView({behavior:"smooth"})},60)};
   const axm=$("axm");if(axm)axm.onchange=()=>{S.fon=!!axm.value;render();setTimeout(()=>{const l=$("list");l&&l.scrollIntoView({behavior:"smooth"})},60)};
 }
 function pcard(p){const pr=(p.services||[]).map(s=>Number(s.price)).filter(x=>x>=0),from=pr.length?Math.min(...pr):null,sel=seller(p);
@@ -1756,8 +1836,12 @@ function renderLearn(sc){
   const a=ART.find(x=>x[0]===S.art);
   if(a){header("Barasho",true);sc.innerHTML=`<div class="ahero ${a[1]==="Digniin"?"w":""}"><i>${({bleach:"⚠️",daily:"☀️",acne:"🧴",dark:"🌗",eczema:"💧",type:"🔍",when:"🩺"})[a[0]]||"📖"}</i><span class="tg ${a[1]==="Digniin"?"h":""}" style="margin:0">${a[1]}</span><h2>${a[2]}</h2><small>${a[3].length} qodob · ${Math.max(1,Math.round(a[3].join(" ").split(/\s+/).length/180))} daqiiqo akhris</small></div><div class="art">${a[3].map(p=>`<p>${p}</p>`).join("")}
    <div class="msg">Qoraalkan waa macluumaad guud oo ma beddelo la-tashiga dhakhtarka. Dhibaato joogta ah ma qabtaa? <b style="cursor:pointer;color:var(--b)" data-act="todoc">Raadi dhakhtar maqaar →</b></div></div>`;return}
-  header("Barasho");
-  sc.innerHTML=`<p class="mt" style="font-size:15px;margin:2px 0 4px">Wax ka baro maqaarkaaga iyo sida aad isaga ilaaliso kareemada khatarta ah.</p>`+ART.map(x=>`<button class="card acard" data-act="art" data-id="${x[0]}" style="cursor:pointer"><i style="${x[1]==="Digniin"?"background:#fff1df":""}">${({bleach:"⚠️",daily:"☀️",acne:"🧴",dark:"🌗",eczema:"💧",type:"🔍",when:"🩺"})[x[0]]||"📖"}</i><span style="flex:1"><span class="tg ${x[1]==="Digniin"?"h":""}" style="margin:0">${x[1]}</span><div class="nm" style="margin-top:5px">${x[2]}</div><div class="mt">${esc(x[3][0].slice(0,70))}…</div></span></button>`).join("");
+  const lt=S.lt||"",ARTL=lt?ART.filter(x=>ARTT[lt].includes(x[0])):ART,tc=CONCERNS.find(c=>/timo/i.test(c[1]));
+  header(lt?nvl(lt):L("Maqaallada","Articles"));
+  sc.innerHTML=`<div class="ltc" role="tablist">${[["",L("Dhammaan","All")],["face",nvl("face")],["cond",nvl("cond")],["hair",nvl("hair")]].map(([k,l])=>`<button class="chip" role="tab" data-act="lt" data-v="${k}" aria-pressed="${lt===k}">${esc(l)}</button>`).join("")}</div>
+  <p class="mt" style="font-size:15px;margin:10px 0 4px">${lt==="face"?L("Sida loo dhaqo wajiga, nooca maqaarkaaga iyo daryeelka maalinlaha ah.","How to wash your face, know your skin type, and daily care."):lt==="cond"?L("Xaaladaha maqaarka ee ugu badan, calaamadahooda iyo goorta dhakhtar loo tago.","Common skin conditions, their signs and when to see a doctor."):lt==="hair"?L("Daryeelka timaha, madaxa iyo ciddiyaha.","Care for hair, scalp and nails."):L("Wax ka baro maqaarkaaga iyo sida aad isaga ilaaliso kareemada khatarta ah.","Learn about your skin and how to avoid harmful creams.")}</p>
+  ${lt==="cond"?`<div class="cgrid" style="margin:10px 0 6px">${CONCERNS.map(c=>`<button class="cg" data-act="cond" data-v="${esc(c[2])}">${cic(c[2])}<span>${esc(c[1])}</span></button>`).join("")}</div><p class="mt" style="font-size:12.5px">${L("Taabo xaalad si aad u hesho dhakhtar ku takhasusay.","Tap a condition to find a doctor for it.")}</p>`:""}
+  ${lt==="hair"&&!ARTL.length?`<div class="bempty"><b>${L("Maqaallada timaha iyo ciddiyaha waa la diyaarinayaa","Hair and nail articles are being prepared")}</b><span>${L("Timo daadasho, cuncun madaxa ah ama ciddiyo fangas ah? Dhakhtar maqaar ayaa daaweeya.","Hair loss, itchy scalp or nail fungus? A dermatologist treats these.")}</span>${tc?`<button class="btn" data-act="cond" data-v="${esc(tc[2])}">${L("Raadi dhakhtar","Find a doctor")}</button>`:""}</div>`:""}`+ARTL.map(x=>`<button class="card acard" data-act="art" data-id="${x[0]}" style="cursor:pointer"><i style="${x[1]==="Digniin"?"background:#fff1df":""}">${({bleach:"⚠️",daily:"☀️",acne:"🧴",dark:"🌗",eczema:"💧",type:"🔍",when:"🩺"})[x[0]]||"📖"}</i><span style="flex:1"><span class="tg ${x[1]==="Digniin"?"h":""}" style="margin:0">${x[1]}</span><div class="nm" style="margin-top:5px">${x[2]}</div><div class="mt">${esc(x[3][0].slice(0,70))}…</div></span></button>`).join("");
 }
 function bkCard(b,admin){const[,mm,dd]=String(b.date).split("-").map(Number);return `<div class="card bkc st-${esc(b.status)}"><div class="bkt"><div class="dt"><b>${dd||""}</b><span>${MON[(mm||1)-1]}</span></div><div style="flex:1;min-width:0"><div class="bkn">${esc(b.service)}</div><div class="mt">${pretty(b.date).split(",")[0]} · ${esc(b.time)} · ${esc(b.mode)}</div><div class="mt">${esc(b.doctorName)}${b.skinType?` · Maqaar: ${esc(b.skinType)}`:""}</div></div><div style="text-align:right">${badge(b.paid&&!b.refunded&&b.status==="pending"?"confirmed":b.status)}${b.fee!==undefined?`<div class="bkf">$${esc(b.fee)}</div>`:""}</div></div>${b.address?`<div class="mt">Cinwaan: ${esc(b.address)}</div>`:""}
   ${b.payMode==="free"?`<div class="mt">Lacag: <span class="paid">🎁 Bilaash</span></div>`:""}${b.payMode&&b.payMode!=="free"&&(PAY_ONLINE||b.paid||b.payMode==="ussd")?`<div class="mt">Lacag: ${b.paid?'<span class="paid">waa la bixiyay ✓</span>'+(b.payRef?` · ${esc(b.payRef)}`:""):b.payMode==="auto"?`lama bixin${b.payFrom?` (${esc(b.payFrom)})`:""}`:b.payMode==="ussd"?(admin?"lama xaqiijin (EVC) — hubi taleefanka 615673106":"wali lama xaqiijin"):"lama bixin"}</div>`:""}
@@ -2079,8 +2163,21 @@ document.addEventListener("click",async e=>{
   else if(act==="todoc"){S.tab="find";S.prov=null;S.art=null;S.kind="doctor";render()}
   else if(act==="tofind"){S.tab="find";render()}
   else if(act==="filt"){S.filt=!S.filt;render()}
-  else if(act==="cond"){S.q=v;S.kind="doctor";render();setTimeout(()=>{const l=$("list");l&&l.scrollIntoView({behavior:"smooth",block:"start"})},50)}
+  else if(act==="cond"){S.tab="find";S.art=null;S.prov=null;S.q=v;S.kind="doctor";render();setTimeout(()=>{const l=$("list");l&&l.scrollIntoView({behavior:"smooth",block:"start"})},50)}
   else if(act==="sub"){S.q=S.q===v?"":v;render();setTimeout(()=>{const l=$("list");l&&l.scrollIntoView({behavior:"smooth",block:"start"})},50)}
+  else if(act==="drawer"){S.drawer=!S.drawer;renderDrawer();return}
+  else if(act==="lang"){LG=LG==="so"?"en":"so";try{localStorage.setItem("mq_lang",LG)}catch(e){}render()}
+  else if(act==="svcq"){S.tab="find";S.prov=null;S.q=v;render();setTimeout(()=>{const l=$("list");l&&l.scrollIntoView({behavior:"smooth",block:"start"})},60)}
+  else if(act==="nav"){S.drawer=false;S.prov=null;S.art=null;S.biz=false;S.match=null;S.tele=null;
+    const clr=()=>{S.q="";S.kind="";S.city="";S.gender="";S.fon=false;S.fhome=false;S.fdeal=false;S.ffree=false;S.sortp=""};
+    if(v==="mine"){S.tab="mine";render();sc.scrollTop=0}
+    else if(v==="login"){S.tab="admin";render();sc.scrollTop=0}
+    else if(["face","cond","hair","articles"].includes(v)){S.tab="learn";S.lt=v==="articles"?"":v;render();sc.scrollTop=0}
+    else{S.tab="find";clr();if(v==="doctors")S.kind="doctor";if(v==="clinics")S.kind="clinic";if(v==="beauty")S.kind="beauty";render();sc.scrollTop=0;window.scrollTo(0,0);
+      if(v==="services")setTimeout(()=>{const q=$("q");if(q){q.scrollIntoView({behavior:"smooth",block:"center"});q.focus({preventScroll:true})}},80);
+      else if(S.kind)setTimeout(()=>{const l=$("list");l&&l.scrollIntoView({behavior:"smooth",block:"start"})},60)}
+    return}
+  else if(act==="lt"){S.lt=v;S.art=null;render();sc.scrollTop=0}
   else if(act==="joinbiz"){S.biz=true;S.msg=null;vt(()=>{render();sc.scrollTop=0})}
   else if(act==="bizgo"){S.biz=false;S.tab="admin";S.authUp=true;S.msg=null;render();sc.scrollTop=0}
   else if(act==="bizshare"){const u=location.origin+location.pathname+"?biz=1",t="Dhakhtar / xarun maqaar ma tahay? Ku biir Maqaar bilaash: ballamo online, lacag EVC/Zaad iyo la-tashi fiidiyow.";try{if(navigator.share){await navigator.share({title:"Maqaar Business",text:t,url:u});return}}catch(e){return}window.open("https://wa.me/?text="+encodeURIComponent(t+" "+u),"_blank","noopener")}
