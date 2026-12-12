@@ -141,6 +141,12 @@ service cloud.firestore {
       }
     }
 
+    // Khidmadda ballanta (boqolley): qof walba wuu akhrin karaa (si qiimaha loo muujiyo), maamulka oo keliya ayaa beddela
+    match /cfg/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     match /payouts/{id} {
       allow read: if isAdmin() || ownsDoc(resource.data.pid);
       allow write: if isAdmin();
@@ -165,6 +171,8 @@ service cloud.firestore {
         && request.resource.data.phone is string && request.resource.data.phone.size() < 20
         && request.resource.data.phone.matches('^[+]?[0-9]{7,15}$')
         && request.resource.data.reason is string && request.resource.data.reason.size() <= 300
+        && request.resource.data.get('paid', false) == false
+        && !request.resource.data.keys().hasAny(['paidAt', 'payRef', 'payNet', 'paySid', 'confirmedAt', 'refunded', 'refundRef'])
         && limOk('u_' + request.auth.uid, id)
         && limOk('p_' + request.resource.data.phone, id);
       allow update: if isAdmin()

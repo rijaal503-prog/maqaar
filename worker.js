@@ -98,8 +98,9 @@ export default {
         if (!b) return reply({ ok: false, msg: "Ballan lama helin." }, 404);
         if (b.paid === true) return reply({ ok: true, already: true, msg: "Lacagta horay ayaa loo bixiyay ✓" });
         if (b.status === "cancelled") return reply({ ok: false, msg: "Ballantan waa la joojiyay." }, 400);
-        const amount = Number(b.fee);
-        if (!(amount > 0)) return reply({ ok: false, msg: "Qiimaha ballanta lama garanayo." }, 400);
+        const amount = await serverAmount(env, token, bookingId, b);
+        if (amount == null) return reply({ ok: false, msg: "Adeegga ballanta lama helin. Dib u ballanso." }, 400);
+        if (!(amount > 0)) return reply({ ok: false, msg: "Ballantan lacag online uma baahna." }, 400);
 
         const returnUrl = `${url.origin}/return/${bookingId}`;
         const s = await sifaloStart(env, sf, { amount, orderId: `${bookingId}_${Date.now().toString(36)}`, returnUrl, webhookUrl: `${url.origin}/hook/${bookingId}` });
@@ -122,8 +123,10 @@ export default {
         if (!b) return reply({ ok: false, msg: "Ballan lama helin." }, 404);
         if (b.paid === true) return reply({ ok: true, paid: true, msg: "Lacagta waa la helay ✓" });
         if (b.status === "cancelled") return reply({ ok: false, msg: "Ballantan waa la joojiyay." }, 400);
-        const amount = Number(b.fee);
-        if (!(amount > 0)) return reply({ ok: false, msg: "Qiimaha ballanta lama garanayo." }, 400);
+        // /status: lacagta horay loo xisaabiyay (snapshot) · /charge: server-ka ayaa dib u xisaabiya oo kaydiya
+        const amount = url.pathname === "/status" ? Number(b.fee) : await serverAmount(env, token, bookingId, b);
+        if (amount == null) return reply({ ok: false, msg: "Adeegga ballanta lama helin. Dib u ballanso." }, 400);
+        if (!(amount > 0)) return reply({ ok: false, msg: "Ballantan lacag online uma baahna." }, 400);
 
         // --- /status: hubi lacag sugaysa ---
         if (url.pathname === "/status") {
@@ -219,6 +222,80 @@ export default {
     return reply({ ok: true, msg: "Maqaar payments (Sifalo)" });
   },
 };
+
+// ---------------- Khidmadda ballanta (server-ka ayaa go'aamiya) ----------------
+// Qiimaha adeegga waxaa laga akhriyaa xarunta (doctors/{id}); boqolleyda waxaa laga akhriyaa cfg/fees (maamulka oo keliya ayaa beddeli kara).
+// Kala horreynta: adeeg > xarun > qayb > guud (5%). Xarunta/Guriga: online = khidmadda; Online/Sawir: online = adeegga + khidmadda.
+const TZ_OFF = 3 * 3600e3;
+const r2 = (x) => Math.round(Number(x) * 100) / 100;
+function dec(v) {
+  if (!v || typeof v !== "object") return null;
+  if ("stringValue" in v) return v.stringValue;
+  if ("integerValue" in v) return Number(v.integerValue);
+  if ("doubleValue" in v) return Number(v.doubleValue);
+  if ("booleanValue" in v) return v.booleanValue;
+  if ("timestampValue" in v) return v.timestampValue;
+  if ("nullValue" in v) return null;
+  if ("arrayValue" in v) return (v.arrayValue.values || []).map(dec);
+  if ("mapValue" in v) { const o = {}; for (const [k, x] of Object.entries(v.mapValue.fields || {})) o[k] = dec(x); return o; }
+  return null;
+}
+async function fsGetFull(env, token, path) {
+  const r = await fetch(`${fsBase(env)}/${path}`, { headers: { Authorization: `Bearer ${token}` } });
+  if (!r.ok) return null;
+  const f = (await r.json()).fields || {}; const o = {};
+  for (const [k, v] of Object.entries(f)) o[k] = dec(v);
+  return o;
+}
+function feePctFor(cfg, p, svc) {
+  const ok = (x) => x != null && x !== "" && isFinite(Number(x)) && Number(x) >= 0 && Number(x) <= 50;
+  const sv = (cfg.svc || {})[`${p.id}|${svc}`]; if (ok(sv)) return Number(sv);
+  const pv = (cfg.prov || {})[p.id]; if (ok(pv)) return Number(pv);
+  const cv = (cfg.cat || {})[p.kind]; if (ok(cv)) return Number(cv);
+  return ok(cfg.global) ? Number(cfg.global) : 5;
+}
+async function quote(env, token, b) {
+  const pid = String(b.doctorId || "");
+  if (!ID_RE.test(pid)) return null;
+  const p = await fsGetFull(env, token, `doctors/${pid}`);
+  if (!p) return null;
+  p.id = pid;
+  const cfg = (await fsGetFull(env, token, "cfg/fees")) || {};
+  const td = new Date(Date.now() + TZ_OFF).toISOString().slice(0, 10);
+  const free = !!p.freeOn && (!p.freeEnd || p.freeEnd >= td);
+  const dOn = Number(p.disc) > 0 && Number(p.disc) <= 90 && (!p.discEnd || p.discEnd >= td);
+  const dP = (x) => { x = Number(x) || 0; if (free) return 0; return dOn ? Math.round(x * (100 - Number(p.disc))) / 100 : x; };
+  const svcs = Array.isArray(p.services) ? p.services : [];
+  let price;
+  if (b.service === "La-tashi sawir") price = free ? 0 : (Number(p.telePrice) || 10);
+  else if (b.service === "La-tashi degdeg ah (online)") {
+    const pr = svcs.map((s) => dP(s && s.price)).filter((x) => x >= 0);
+    price = free ? 0 : (Number(p.telePrice) || (pr.length ? Math.min(...pr) : 9999) || 10);
+  } else {
+    const s = svcs.find((s) => s && String(s.name || "") === String(b.service || ""));
+    if (!s) return null;
+    price = dP(s.price);
+  }
+  price = r2(price);
+  const pct = feePctFor(cfg, p, b.service);
+  const fee = Math.round(price * pct) / 100;
+  const remote = b.mode === "Online" || b.mode === "Sawir";
+  return { price, pct, fee, total: r2(price + fee), collect: remote ? "all" : "fee", amount: r2(remote ? price + fee : fee) };
+}
+// Lacagta online ee la qaadayo: had iyo jeer server-ka; ballanta waxaa lagu kaydiyaa snapshot aan isbeddelin
+async function serverAmount(env, token, id, b) {
+  const q = await quote(env, token, b);
+  if (!q) return null;
+  const same = b.feeModel === "pct" && Math.abs(Number(b.fee) - q.amount) < 0.005 && Math.abs(Number(b.bkFee) - q.fee) < 0.005
+    && Math.abs(Number(b.svcPrice) - q.price) < 0.005 && Number(b.feePct) === q.pct && b.collect === q.collect;
+  if (!same) {
+    await patchFields(env, token, id, {
+      fee: { doubleValue: q.amount }, svcPrice: { doubleValue: q.price }, feePct: { doubleValue: q.pct }, bkFee: { doubleValue: q.fee },
+      total: { doubleValue: q.total }, collect: { stringValue: q.collect }, feeModel: { stringValue: "pct" },
+    });
+  }
+  return q.amount;
+}
 
 // ---------------- Sifalo ----------------
 function basicAuth(env) {
