@@ -171,10 +171,11 @@ export default {
           console.log("charge", JSON.stringify({ gw: acc.gateway, fmt: account.length, http: r.status, code, resp: String(j.response || j.message || "").slice(0, 120) }));
         }
         const sid = String(j.sid || "");
-        if (sid) await patchFields(env, token, bookingId, { paySid: { stringValue: sid.slice(0, 80) }, payFrom: { stringValue: acc.account }, payAt: { timestampValue: new Date().toISOString() } });
+        if (sid) await patchFields(env, token, bookingId, { paySid: { stringValue: sid.slice(0, 80) }, payFrom: { stringValue: acc.account }, payAt: { timestampValue: new Date().toISOString() }, payStatus: { stringValue: "processing" } });
         if (acc.gateway === "edahab" && code === "600") return reply({ ok: false, msg: codeMsg("600", "Receiver is not available") });
         if (code === "601") { await markPaid(env, token, bookingId, sid, acc.gateway, b.status); return reply({ ok: true, paid: true, msg: "Lacagta waa la helay ✓" }); }
         if (code === "603") return reply({ ok: true, pending: true, msg: "Geli PIN-ka taleefankaaga." });
+        try { await patchFields(env, token, bookingId, { payStatus: { stringValue: "failed" } }); } catch (e) {}
         return reply({ ok: false, msg: codeMsg(code, j.response) });
       } catch (e) {
         return reply({ ok: false, msg: "Khalad ayaa dhacay. Isku day mar kale.", err: String(e && e.message || e).slice(0, 160) }, 500);
@@ -425,7 +426,7 @@ async function patchFields(env, token, id, fields) {
 // Lacag la helay → ballanta si toos ah ayaa loo xaqiijinayaa (dhakhtarku gacanta kuma xaqiijiyo)
 async function markPaid(env, token, id, sid, method, status) {
   const confirm = status === "pending" || status == null;
-  const mask = ["paid", "payRef", "payNet", "paidAt", ...(confirm ? ["status", "confirmedAt"] : [])].map((k) => `updateMask.fieldPaths=${k}`).join("&");
+  const mask = ["paid", "payRef", "payNet", "paidAt", "payStatus", ...(confirm ? ["status", "confirmedAt"] : [])].map((k) => `updateMask.fieldPaths=${k}`).join("&");
   const r = await fetch(`${docUrl(env, id)}?${mask}`, {
     method: "PATCH",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
@@ -434,6 +435,7 @@ async function markPaid(env, token, id, sid, method, status) {
       payRef: { stringValue: String(sid).slice(0, 80) },
       payNet: { stringValue: `Sifalo${method ? " · " + String(method).slice(0, 20) : ""}` },
       paidAt: { timestampValue: new Date().toISOString() },
+      payStatus: { stringValue: "paid" },
       ...(confirm ? { status: { stringValue: "confirmed" }, confirmedAt: { timestampValue: new Date().toISOString() } } : {}),
     } }),
   });
