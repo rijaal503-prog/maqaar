@@ -1678,6 +1678,40 @@ function bizReceipt(p,x){const no="MQP-"+String(x.id||"").slice(-6).toUpperCase(
   let ov=$("rcov");if(!ov){ov=document.createElement("div");ov.id="rcov";document.body.appendChild(ov);ov.addEventListener("click",e=>{if(e.target===ov)ov.classList.remove("on")})}
   ov.innerHTML=`<div class="rcbx" role="dialog" aria-label="Rasiid"><div class="rcbar"><b>🧾 ${no}</b><button class="rcx" aria-label="Xir">✕</button></div><iframe title="Rasiid ${no}"></iframe></div>`;
   ov.querySelector("iframe").srcdoc=html;ov.querySelector(".rcx").onclick=()=>ov.classList.remove("on");ov.classList.add("on")}
+// ===== SEO: link gooni ah bog kasta (?r=...), cinwaan iyo sharax =====
+const RR0=new URLSearchParams(location.search).get("r");
+const RT={dermatology:["k","c_derm","Dhakhaatiirta & Isbitaallada Maqaarka","Dhakhaatiir maqaar oo xaqiijisan, isbitaallo iyo kiliinigyo maqaar. Ballanso online, ku bixi EVC ama Zaad."],
+ doctors:["k","doctor","Raadi Dhakhtar Maqaar","Raadi dhakhaatiirta maqaarka ee Soomaaliya: finan, cambaar, bahaq, baro madow. Ballanso online."],
+ hospitals:["k","clinic","Isbitaallada & Kiliinigyada Maqaarka","Isbitaallada iyo kiliinigyada maqaarka: waaxyaha, dhakhaatiirta, saacadaha iyo ballan online."],
+ "skin-care":["k","c_skin","Xarumaha Skin Care & Facial","Facial, Hydrafacial, nadiifinta wajiga iyo daaweynta finanka. Qiimaha eeg oo ballanso."],
+ "beauty-salons":["k","c_salon","Xarumaha Quruxda & Saloonnada","Makeup, timo, indho-shareer, manicure iyo pedicure. Is barbar dhig qiimaha oo ballanso."],
+ beauty:["k","beauty","Qurux & Wellness","Xarumaha quruxda, spa, laser, timo iyo ciddiyo ee Soomaaliya."],
+ spa:["k","c_spa","Xarumaha SPA, Massage & Sauna","Masaaj, sauna, qubeys uumi iyo body scrub. Ballanso online."],
+ "laser-cosmetic":["k","c_laser","Xarumaha Laser & Cosmetic","Laser, peel, microneedling iyo daaweynta nabarrada maqaarka."],
+ "hair-nail-care":["k","c_hair","Xarumaha Daryeelka Timaha & Ciddiyaha","Daaweynta timaha, madaxa iyo ciddiyaha."],
+ "skincare-products":["k","c_shop","Dukaamada Alaabaha Skincare","Kareemyo, serum, sunscreen iyo alaab daryeel maqaar oo laga helo dukaamada."],
+ "nutrition-wellness":["k","c_nutri","Nafaqada & Caafimaadka Maqaarka","Khubarada nafaqada iyo dietitians: la-tashi iyo qorshayaal cunto."],
+ "skin-conditions":["l","cond","Xaaladaha Maqaarka","Finanka, cambaarka, psoriasis, bahaqa, melasma iyo xaalado kale: calaamadaha, daaweynta iyo goorta dhakhtar la tago."],
+ "face-care":["l","face","Daryeelka Wajiga","Sida loo dhaqo wajiga, noocyada maqaarka iyo daryeelka maalinlaha ah."],
+ ingredients:["l","ing","Walxaha Skincare","Retinol, niacinamide, vitamin C, salicylic acid iyo walxo kale: waxay qabtaan iyo taxaddarka."],
+ "hair-nail-health":["l","hair","Caafimaadka Timaha & Ciddiyaha","Timo daadasho, qolofta madaxa, fangaska ciddiyaha iyo daryeelka."],
+ nutrition:["l","nutri","Nafaqada & Maqaarka","Nafaqada, fitamiinnada iyo caafimaadka maqaarka, timaha iyo ciddiyaha."],
+ articles:["l","","Barashada Maqaarka","Maqaallo ku saabsan daryeelka maqaarka, kareemada khatarta ah iyo goorta dhakhtar la tago."],
+ about:["a","","Nagu saabsan Maqaar","Maqaar: dhakhaatiirta maqaarka, xarumaha quruxda iyo software ganacsi oo bilaash ah, hal meel."]};
+const RDESC0="Maqaar: ballanso dhakhaatiirta maqaarka, isbitaallada, xarumaha quruxda, spa, laser iyo khubarada nafaqada ee Soomaaliya. Ku bixi EVC Plus ama Zaad.";
+function routeNow(){if(S.about)return "about";if(S.tab==="learn"){if(S.edu)return (S.edu.t==="cond"?"skin-conditions/":S.edu.t==="ing"?"ingredients/":S.edu.t==="nutri"?"nutrition/":"hair-nail-health/")+S.edu.id;const m={face:"face-care",cond:"skin-conditions",ing:"ingredients",hair:"hair-nail-health",nutri:"nutrition"};return m[S.lt]||"articles"}
+  if(S.tab!=="find"||S.prov||S.biz)return null;const e=Object.entries(RT).find(([k,v])=>v[0]==="k"&&v[1]===S.kind);return e?e[0]:""}
+function syncRoute(){try{const r=routeNow();let t="Maqaar · Dhakhaatiirta maqaarka, qurux & daryeel",d=RDESC0;
+  if(S.prov&&S.tab==="find"){t=`${S.prov.name} · ${kl(S.prov.kind)} · Maqaar`;d=`${S.prov.name}: ${kl(S.prov.kind)} ${S.prov.city?"· "+S.prov.city:""}. Eeg adeegyada, qiimaha iyo saacadaha bannaan, kadibna ballanso online.`}
+  else if(r){const top=r.split("/")[0],x=RT[top];if(x){t=`${x[2]} · Maqaar`;d=x[3]}if(S.edu){const c=[...CONDS,...INGS,...HAIRS,...NAILS,...NUTRIS].find(z=>z.id===S.edu.id);if(c){t=`${c.so||c.n}${c.en?" ("+c.en+")":""} · Maqaar`;d=String(c.def||c.what||c.txt||d).slice(0,155)}}}
+  document.title=t;const md=document.querySelector('meta[name="description"]');if(md)md.setAttribute("content",d);
+  if(r===null&&!(S.prov&&S.tab==="find"))return;const q=new URLSearchParams(location.search),want=S.prov&&S.tab==="find"?"p="+encodeURIComponent(S.prov.id):r?"r="+r:"";const cur=q.get("p")?"p="+encodeURIComponent(q.get("p")):q.get("r")?"r="+q.get("r"):"";
+  if(want!==cur)history.replaceState(null,"",location.pathname+(want?"?"+want:"")+location.hash)}catch(e){}}
+function applyRoute(r){const parts=String(r||"").split("/"),x=RT[parts[0]];if(!x)return;const fire=(act,v,t)=>{const el=document.createElement("button");el.dataset.act=act;el.dataset.v=v;if(t)el.dataset.t=t;el.style.display="none";($("scr")||document.body).appendChild(el);el.click();el.remove()};
+  if(x[0]==="a")return fire("nav","about");
+  if(x[0]==="k")return fire("nav",x[1]==="doctor"?"doctors":x[1]==="clinic"?"clinics":x[1]==="beauty"?"beauty":x[1]);
+  if(parts[1]){const t={cond:"cond",ing:"ing",hair:"hair",nutri:"nutri"}[x[1]];if(t)return fire("edu",parts[1],t)}
+  fire("nav",x[1]||"articles")}
 function renderDrawer(){let d=$("drawer");if(!d){d=document.createElement("div");d.id="drawer";document.body.appendChild(d)}
   d.className=S.drawer?"open":"";d.setAttribute("aria-hidden",S.drawer?"false":"true");
   d.innerHTML=S.drawer?`<div class="dbk" data-act="drawer"></div><nav class="dpn" aria-label="${L("Menu-ga","Menu")}"><div class="dph">${LOGO}<b>MAQAAR</b><button class="dpx" data-act="drawer" aria-label="${L("Xir","Close")}">✕</button></div>
@@ -1730,7 +1764,7 @@ function inF(p){return !FOCUS||KS(p).some(k=>FOCUS.includes(k))}
 function render(){
   $("tabs").innerHTML=`<div class="brand">${LOGO.replace('fill="#B8324E"','fill="#fff"').replace('fill="#F8E4E8"','fill="#CC4560"')}<span>Maqaar<small>Qurux · Caafimaad · Daryeel</small></span></div>`+TABS.filter(([k])=>k!=="admin"||isPro()).map(([k,l])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${ICON[k]}${l}</button>`).join("")+`<nav class="mn" aria-label="${L("Menu-ga","Main menu")}">${navLinks(["doctors","clinics","beauty","articles","products","about"],"mnl")}</nav><button class="lng" data-act="lang" aria-label="${L("Luqadda: ku beddel English","Language: switch to Somali")}">${LG==="so"?"EN":"SO"}</button><button class="tcta" data-act="nav" data-v="login">${isPro()?L("Maamul","Dashboard"):L("Gal","Log in")}</button>`;
   const sc=$("scr");sc.dataset.v=S.tab==="find"&&S.prov?"prov":S.tab==="find"?"home":"page";
-  document.documentElement.lang=LG;renderDrawer();
+  document.documentElement.lang=LG;renderDrawer();setTimeout(syncRoute,0);
   if(S.about&&!S.biz)renderAbout(sc);
   else if(S.biz)renderBiz(sc);
   else if(S.bapp&&S.tab==="admin")renderBizApp(sc);
@@ -2825,6 +2859,7 @@ document.addEventListener("input",e=>{if(!e.target||e.target.id!=="vq")return;S.
   {const sp=new URLSearchParams(location.search),dp=sp.get("p");if(dp){S.deep=dp;history.replaceState(null,"",location.pathname)}if(sp.get("biz")||sp.get("xarun")!==null){S.biz=true;history.replaceState(null,"",location.pathname)}if(sp.get("tab")==="admin"){S.tab="admin";history.replaceState(null,"",location.pathname)}const rc=sp.get("rc");if(rc){S.vq=rc;S.tab="admin";history.replaceState(null,"",location.pathname)}}
   api.start();
   api.getFees().then(f=>{if(f){FEES=normFees(f);render()}}).catch(()=>{});
+  if(RR0)setTimeout(()=>applyRoute(RR0),400);
   {const qp=new URLSearchParams(location.search),pd=qp.get("paid"),pfl=qp.get("payfail");
    if(pd||pfl){history.replaceState(null,"",location.pathname);S.tab="mine";
     setTimeout(()=>{toast(pd?"✓ Lacagta kaarka waa la helay. Ballantaada waa la xaqiijiyay, rasiidkana halkan ka eeg.":"Lacagta lama dhammaystirin. Ka isku day Ballamahayga → Bixi hadda.");render()},1600)}}

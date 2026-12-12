@@ -1,8 +1,53 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://maqaar.com/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
-  <url><loc>https://maqaar.com/xarun</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://maqaar.com/caawimaad.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://maqaar.com/?r=dermatology</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://maqaar.com/?r=doctors</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://maqaar.com/?r=hospitals</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://maqaar.com/?r=skin-care</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://maqaar.com/?r=beauty-salons</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://maqaar.com/?r=spa</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://maqaar.com/?r=laser-cosmetic</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://maqaar.com/?r=hair-nail-care</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://maqaar.com/?r=skincare-products</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://maqaar.com/?r=nutrition-wellness</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://maqaar.com/?r=skin-conditions</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://maqaar.com/?r=face-care</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://maqaar.com/?r=ingredients</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://maqaar.com/?r=hair-nail-health</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://maqaar.com/?r=nutrition</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://maqaar.com/?r=articles</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://maqaar.com/?r=about</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://maqaar.com/?r=skin-conditions/acne</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://maqaar.com/?r=skin-conditions/eczema</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://maqaar.com/?r=skin-conditions/psoriasis</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://maqaar.com/?r=skin-conditions/vitiligo</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://maqaar.com/?r=skin-conditions/melasma</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://maqaar.com/?r=skin-conditions/rosacea</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://maqaar.com/?r=skin-conditions/scabies</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://maqaar.com/?r=skin-conditions/fungal</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://maqaar.com/?r=skin-conditions/dermatitis</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://maqaar.com/?r=skin-conditions/allergy</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://maqaar.com/?r=skin-conditions/hives</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://maqaar.com/?r=skin-conditions/warts</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://maqaar.com/?r=skin-conditions/keloids</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://maqaar.com/?r=skin-conditions/skincancer</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://maqaar.com/?r=skin-conditions/hyperpig</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://maqaar.com/?r=ingredients/retinol</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://maqaar.com/?r=ingredients/niacinamide</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://maqaar.com/?r=ingredients/hyaluronic</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://maqaar.com/?r=ingredients/vitc</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://maqaar.com/?r=ingredients/salicylic</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://maqaar.com/?r=ingredients/glycolic</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://maqaar.com/?r=ingredients/azelaic</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://maqaar.com/?r=ingredients/benzoyl</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://maqaar.com/?r=ingredients/ceramides</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://maqaar.com/?r=ingredients/peptides</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://maqaar.com/?r=ingredients/lactic</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://maqaar.com/?r=ingredients/zinc</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://maqaar.com/?r=ingredients/titanium</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://maqaar.com/xarun</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://maqaar.com/caawimaad.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url><loc>https://maqaar.com/terms.html</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://maqaar.com/privacy.html</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
 </urlset>
