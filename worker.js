@@ -139,6 +139,13 @@ export default {
           return reply({ ok: false, msg: codeMsg(v.code, v.response) });
         }
 
+        // --- /charge: ilaali lacag laba jeer la jaro: codsi PIN ah oo 2 daqiiqo gudahood la diray → hubi, ha dirin mid cusub ---
+        if (b.paySid && b.payAt && Date.now() - Date.parse(b.payAt) < 120000) {
+          const v0 = await sifaloVerify(sf, b.paySid);
+          const ok0 = v0.amount == null || Math.abs(Number(v0.amount) - amount) < 0.01;
+          if (v0.success && ok0) { await markPaid(env, token, bookingId, b.paySid, v0.method, b.status); return reply({ ok: true, paid: true, msg: "Lacagta waa la helay ✓" }); }
+          if (v0.code === "603" || v0.code == null) return reply({ ok: true, pending: true, msg: "Codsi lacag ayaa horay loo diray. Geli PIN-ka ama sug daqiiqad." });
+        }
         // --- /charge: dir codsiga PIN-ka ---
         let acc = walletAccount(body.account || b.payFrom || b.phone);
         // Premier Wallet (Premier Bank): Sifalo waxay rabtaa 00252 + lambarka, gateway "pbwallet"
@@ -164,7 +171,7 @@ export default {
           console.log("charge", JSON.stringify({ gw: acc.gateway, fmt: account.length, http: r.status, code, resp: String(j.response || j.message || "").slice(0, 120) }));
         }
         const sid = String(j.sid || "");
-        if (sid) await patchFields(env, token, bookingId, { paySid: { stringValue: sid.slice(0, 80) }, payFrom: { stringValue: acc.account } });
+        if (sid) await patchFields(env, token, bookingId, { paySid: { stringValue: sid.slice(0, 80) }, payFrom: { stringValue: acc.account }, payAt: { timestampValue: new Date().toISOString() } });
         if (acc.gateway === "edahab" && code === "600") return reply({ ok: false, msg: codeMsg("600", "Receiver is not available") });
         if (code === "601") { await markPaid(env, token, bookingId, sid, acc.gateway, b.status); return reply({ ok: true, paid: true, msg: "Lacagta waa la helay ✓" }); }
         if (code === "603") return reply({ ok: true, pending: true, msg: "Geli PIN-ka taleefankaaga." });
@@ -279,8 +286,11 @@ async function quote(env, token, b) {
   price = r2(price);
   const pct = feePctFor(cfg, p, b.service);
   const fee = Math.round(price * pct) / 100;
-  const remote = b.mode === "Online" || b.mode === "Sawir";
-  return { price, pct, fee, total: r2(price + fee), collect: remote ? "all" : "fee", amount: r2(remote ? price + fee : fee) };
+  // Habka lacag-bixinta nooc kasta (maamulka): "fee" = khidmadda oo keliya online, "all" = adeegga + khidmadda online
+  const M0 = { Xarunta: "fee", Guriga: "fee", Online: "all", Sawir: "all" };
+  const mv = (cfg.modes || {})[b.mode];
+  const all = (mv === "all" || mv === "fee" ? mv : (M0[b.mode] || "fee")) === "all";
+  return { price, pct, fee, total: r2(price + fee), collect: all ? "all" : "fee", amount: r2(all ? price + fee : fee) };
 }
 // Lacagta online ee la qaadayo: had iyo jeer server-ka; ballanta waxaa lagu kaydiyaa snapshot aan isbeddelin
 async function serverAmount(env, token, id, b) {
@@ -398,7 +408,7 @@ async function getBooking(env, token, id) {
   if (!r.ok) return null;
   const f = (await r.json()).fields || {};
   const out = {};
-  for (const [k, v] of Object.entries(f)) out[k] = v.stringValue ?? v.integerValue ?? v.doubleValue ?? v.booleanValue ?? null;
+  for (const [k, v] of Object.entries(f)) out[k] = v.stringValue ?? v.integerValue ?? v.doubleValue ?? v.booleanValue ?? v.timestampValue ?? null;
   return out;
 }
 

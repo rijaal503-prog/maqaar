@@ -172,7 +172,7 @@ service cloud.firestore {
         && request.resource.data.phone.matches('^[+]?[0-9]{7,15}$')
         && request.resource.data.reason is string && request.resource.data.reason.size() <= 300
         && request.resource.data.get('paid', false) == false
-        && !request.resource.data.keys().hasAny(['paidAt', 'payRef', 'payNet', 'paySid', 'confirmedAt', 'refunded', 'refundRef'])
+        && !request.resource.data.keys().hasAny(['paidAt', 'payRef', 'payNet', 'paySid', 'payAt', 'confirmedAt', 'refunded', 'refundRef'])
         && limOk('u_' + request.auth.uid, id)
         && limOk('p_' + request.resource.data.phone, id);
       allow update: if isAdmin()
