@@ -132,6 +132,63 @@ service cloud.firestore {
         && request.resource.data.n == resource.data.n + 1;
     }
 
+    // Warqadda daaweynta: dhakhtarka (milkiilaha) ayaa qora, bukaanka iyo dhakhtarka oo keliya ayaa arka
+    match /rx/{bid} {
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.uid == request.auth.uid)
+        || ownsDoc(resource.data.pid);
+      allow create, update: if (isAdmin() || ownsDoc(bk(bid).doctorId))
+        && request.resource.data.bid == bid
+        && request.resource.data.pid == bk(bid).doctorId
+        && request.resource.data.uid == bk(bid).uid
+        && request.resource.data.keys().hasOnly(['bid', 'pid', 'uid', 'items', 'note', 'by', 'at'])
+        && request.resource.data.items is list && request.resource.data.items.size() <= 15
+        && request.resource.data.note is string && request.resource.data.note.size() <= 1500;
+      allow delete: if isAdmin() || ownsDoc(resource.data.pid);
+    }
+
+    // Liiska sugitaanka
+    match /wait/{id} {
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.uid == request.auth.uid)
+        || ownsDoc(resource.data.pid);
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.pid + '_' + request.resource.data.date + '_' + request.auth.uid
+        && request.resource.data.keys().hasOnly(['pid', 'date', 'uid', 'nm', 'ph', 'at'])
+        && request.resource.data.date is string && request.resource.data.date.size() == 10
+        && request.resource.data.nm is string && request.resource.data.nm.size() < 100
+        && request.resource.data.ph is string && request.resource.data.ph.matches('^[+]?[0-9]{7,15}$')
+        && exists(/databases/$(database)/documents/doctors/$(request.resource.data.pid));
+      allow delete: if isAdmin()
+        || (signedIn() && resource.data.uid == request.auth.uid)
+        || ownsDoc(resource.data.pid);
+    }
+
+    // Cabashooyinka: bukaanka ballantiisa oo keliya · admin ayaa xalliya
+    match /complaints/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && bk(request.resource.data.bid).uid == request.auth.uid
+        && request.resource.data.pid == bk(request.resource.data.bid).doctorId
+        && request.resource.data.keys().hasOnly(['bid', 'pid', 'uid', 'txt', 'st', 'at'])
+        && request.resource.data.st == 'open'
+        && request.resource.data.txt is string && request.resource.data.txt.size() >= 10 && request.resource.data.txt.size() <= 1000;
+      allow update, delete: if isAdmin();
+    }
+
+    // Ka warbixinta faallo ama su'aal
+    match /reports/{id} {
+      allow read, update, delete: if isAdmin();
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['k', 't', 'why', 'uid', 'at'])
+        && request.resource.data.k in ['review', 'qa']
+        && request.resource.data.t is string && request.resource.data.t.size() < 200
+        && request.resource.data.why is string && request.resource.data.why.size() <= 300;
+    }
+
     match /reviews/{bid} {
       allow read: if true;
       allow create: if signedIn()
