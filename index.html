@@ -1245,6 +1245,19 @@ body,.app{color:#2A2326}
 .cmpst{margin-top:8px;padding:8px 10px;border-radius:12px;background:#FBF1DF;color:#8A5A12;font-size:13px}.cmpst.ok{background:#E8F3EC;color:#1d5c3d}
 .rxf textarea{min-height:80px}.rpl{font-size:12px!important;color:#6F6468!important;margin:4px 0 0!important}
 
+/* ===== v50: xariga dhakhaatiirta & xarumaha (socda) ===== */
+.mq{margin:18px 0 4px}.mqh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.mqh b{font:700 16px var(--h);color:#3B1640}.mqh .linkb{white-space:nowrap;margin:0 0 0 10px}
+.mqw{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.mqk{display:flex;width:max-content;gap:10px;animation:mqs var(--d,40s) linear infinite}.mqdup{display:contents}
+.mqw:hover .mqk,.mqw:focus-within .mqk,.mqw:active .mqk{animation-play-state:paused}
+@keyframes mqs{from{transform:translateX(0)}to{transform:translateX(calc(-50% - 5px))}}
+.mqc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:10px;align-items:center;min-width:240px;max-width:260px;background:#fff;border:1px solid #EBDFDC;border-radius:18px;padding:10px 14px 10px 10px}
+.mqc:hover,.mqc:focus-visible{border-color:#C8405A;box-shadow:0 8px 20px -12px rgba(59,22,64,.4)}
+.mqa{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;background:linear-gradient(150deg,#F8E4E8,#EBC3CC);color:#3B1640;background-size:cover;background-position:center}
+.mqt{min-width:0;display:flex;flex-direction:column}.mqt b{font:700 14.5px var(--h);color:#3B1640;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mqv{font-style:normal;color:#1d5c3d;font-size:12px}
+.mqt small{font-size:12px;color:#6F6468;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mqt em{font-style:normal;font-size:12px;font-weight:700;color:#B8324E}
+@media(prefers-reduced-motion:reduce){.mqk{animation:none}.mqw{overflow-x:auto}.mqdup{display:none}}
+
 </style>
 
 </head>
@@ -2239,6 +2252,7 @@ function renderFind(sc){
    ${S.kind==="c_derm"&&list.length?(()=>{const H=list.filter(p=>p.plan==="clinic"||hasK(p,"hospital")),Dd=list.filter(p=>!H.includes(p));return `${Dd.length?`<div class="sec sm"><h3>${L("A. Dhakhaatiirta maqaarka","A. Dermatologists")}</h3><span>${Dd.length}</span></div><div class="dlist">${Dd.map(card).join("")}</div>`:""}<div class="sec sm"><h3>${L("B. Isbitaallada & kiliinigyada maqaarka","B. Dermatology hospitals & clinics")}</h3><span>${H.length}</span></div>${H.length?`<div class="dlist">${H.map(card).join("")}</div>`:`<div class="bempty"><b>${L("Isbitaal weli lama diiwaangelin","No hospitals listed yet")}</b><span>${L("Isbitaal ama kiliinig maqaar ma leedahay? Ku biir bilaash.","Run a dermatology hospital or clinic? Join for free.")}</span><button class="btn" data-act="joinbiz">${L("Diiwaangeli kiliinig","Register a clinic")}</button></div>`}`})()
    :list.length?`<div class="dlist">${list.map(card).join("")}</div>`:HC(S.kind)&&!S.q&&!S.city?`<div class="bempty"><b>${L("Weli xarun lama diiwaangelin qaybtan","Nothing listed in this category yet")}</b><span>${L("Ganacsi qaybtan ah ma leedahay? Ku biir bilaash, hel ballamo iyo software maamul oo bilaash ah.","Run a business in this category? Join free and get bookings plus free management tools.")}</span><button class="btn" data-act="joinbiz">${L("Diiwaangeli ganacsigaaga","Register your business")}</button></div>`:`<div class="empty"><div class="ei">🔍</div>${L("Wax lama helin. Isku day adeeg ama magaalo kale.","Nothing found. Try another service or city.")}</div>`}`
   :`${FOCUS?`
+   ${provMarquee()}
    ${homeNext()}
    <div class="sec" id="cats"><h3>${L("Waxa aad ka heli karto Maqaar","Explore Maqaar")}</h3><span class="mt">${L("8 qaybood","8 categories")}</span></div>
    <div class="hcg">${HCAT.map(c=>{const n=PV.filter(p=>hasK(p,c.k)).length;return `<button class="hcc" data-act="nav" data-v="${c.k}"><span class="hci"><img src="${UIMG(c.img)}" alt="" loading="lazy" decoding="async"></span><span class="hct"><b>${esc(LG==="en"?c.en:c.so)}</b><small>${esc(LG==="en"?c.so:c.en)}</small><span>${esc(L(c.d[0],c.d[1]))}</span><em>${n?`${n} ${L("diiwaangashan","listed")}`:L("Dhawaan","Coming soon")}</em></span></button>`}).join("")}</div>
@@ -2649,6 +2663,12 @@ function adminExtrasH(){const C=S.acmp,Rp=S.arep;
   return `<span class="lbl">🛡️ Cabashooyinka & warbixinnada</span>${C?`<div class="card oqa"><b>⚠️ Cabashooyinka (${C.filter(x=>x.st!=="done").length} furan)</b>${C.length?C.map(c=>`<div class="oqi"><small>${esc(new Date(Number(c.at)).toLocaleString("en-GB"))} · ${esc(((D.allProv||[]).find(p=>p.id===c.pid)||{}).name||c.pid)} · ${esc(c.st)}</small><p class="qq">${esc(c.txt)}</p>${c.st==="done"?(c.reply?`<p class="qaa">${esc(c.reply)}</p>`:""):`<textarea class="in" id="cr_${esc(c.id)}" maxlength="500" placeholder="Jawaabta bukaanka (wuu arkayaa)"></textarea><button class="btn" style="margin-top:6px" data-act="cmpdone" data-id="${esc(c.id)}">Xalli oo jawaab</button>`}</div>`).join(""):`<p class="mt">Cabasho ma jirto.</p>`}</div>`:`<button class="obiz" data-act="acmpload"><b>⚠️ Cabashooyinka bukaannada</b><small>Eeg oo xalli</small></button>`}
    ${Rp?`<div class="card oqa"><b>🚩 Warbixinnada (${Rp.length})</b>${Rp.length?Rp.map(r=>{const tx=r.k==="review"?((D.reviews.find(x=>x.id===r.t)||{}).text||"(faallo)"):"(su'aal)";return `<div class="oqi"><small>${esc(r.k)} · ${esc(new Date(Number(r.at)).toLocaleString("en-GB"))}</small><p class="qq">${esc(tx)}</p><p class="qaa">Sababta: ${esc(r.why||"—")}</p><button class="ghost danger" data-act="repdel" data-id="${esc(r.id)}" data-t="${esc(r.t)}" data-k="${esc(r.k)}">Tirtir qoraalka</button> <button class="linkb" data-act="repok" data-id="${esc(r.id)}">Iska dhaaf</button></div>`}).join(""):`<p class="mt">Warbixin ma jirto.</p>`}</div>`:`<button class="obiz" data-act="areload"><b>🚩 Faallooyin & su'aalo laga warbixiyay</b><small>Go'aami: tirtir ama iska dhaaf</small></button>`}
    <button class="obiz" data-act="backup"><b>💾 Soo deji kayd (backup)</b><small>Dhammaan xogta Firebase oo hal fayl JSON ah. Ku kaydi meel ammaan ah (xog bukaan ayuu ku jiraa).</small></button>`}
+function provMarquee(){const P=[...D.providers].filter(p=>p.bookable!==false).sort((a,b)=>(!!b.verified-!!a.verified)||(rate(b.id).avg-rate(a.id).avg)||String(a.name).localeCompare(String(b.name))).slice(0,16);
+  if(!P.length)return "";
+  const card=p=>{const R0=rate(p.id),ns=nextSlots(p);return `<button class="mqc" data-act="open" data-id="${esc(p.id)}"><span class="mqa" style="--ag:${AG[p.kind]||""};${avStyle(p)}">${picOk(p)?"":esc(ini(p.name))}</span><span class="mqt"><b>${esc(p.name)}${p.verified?` <i class="mqv">✓</i>`:""}</b><small>${esc(kl(p.kind))} · ${esc(p.city||"")}</small><em>${R0.n?`★ ${R0.avg.toFixed(1)}`:L("✨ Cusub","✨ New")}${ns?` · ${ns.k===0?L("Maanta","Today"):ns.k===1?L("Berri","Tomorrow"):""} ${ns.ts[0]}`:""}</em></span></button>`};
+  let L0=[...P];while(L0.length<8)L0=[...L0,...P];const row=L0.map(card).join("");
+  const dur=Math.max(30,L0.length*8);
+  return `<div class="mq" aria-label="${L("Dhakhaatiir & xarumo","Doctors & centers")}"><div class="mqh"><b>${L("Dhakhaatiir & xarumo hadda diyaar ah","Doctors & centers available now")}</b><button class="linkb" data-act="nav" data-v="doctors">${L("Dhammaan ›","All ›")}</button></div><div class="mqw"><div class="mqk" style="--d:${dur}s">${row}<span aria-hidden="true" class="mqdup">${row}</span></div></div></div>`}
 function homeNext(){const t=today(),l=[...(D.my||[])];
   const fu=l.map(b=>({b,f:fuDue(b,l)})).filter(x=>x.f&&x.f.ds<=ymd(new Date(Date.now()+7*864e5))&&x.f.ds>=ymd(new Date(Date.now()-30*864e5))).sort((a,b)=>a.f.ds.localeCompare(b.f.ds))[0];
   const nx=l.filter(b=>(b.status==="pending"||b.status==="confirmed")&&b.date>=t&&b.mode!=="Sawir").sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0];

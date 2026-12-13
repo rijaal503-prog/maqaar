@@ -1,5 +1,5 @@
 // Maqaar service worker: network-first, cache as offline fallback.
-const CACHE = "maqaar-v25";
+const CACHE = "maqaar-v26";
 const PUSH_SERVER = "https://maqaar-pay.rijaal503.workers.dev";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "privacy.html", "terms.html", "caawimaad.html"];
 
