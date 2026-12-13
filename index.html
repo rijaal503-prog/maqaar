@@ -1248,15 +1248,15 @@ body,.app{color:#2A2326}
 /* ===== v50: xariga dhakhaatiirta & xarumaha (socda) ===== */
 .mq{margin:18px 0 4px}.mqh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.mqh b{font:700 16px var(--h);color:#3B1640}.mqh .linkb{white-space:nowrap;margin:0 0 0 10px}
 .mqw{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-.mqk{display:flex;width:max-content;gap:10px;animation:mqs var(--d,40s) linear infinite}.mqdup{display:contents}
-.mqw:hover .mqk,.mqw:focus-within .mqk,.mqw:active .mqk{animation-play-state:paused}
-@keyframes mqs{from{transform:translateX(0)}to{transform:translateX(calc(-50% - 5px))}}
-.mqc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:10px;align-items:center;min-width:240px;max-width:260px;background:#fff;border:1px solid #EBDFDC;border-radius:18px;padding:10px 14px 10px 10px}
+.mqk{display:flex;width:max-content;gap:10px;will-change:transform}.mqdup{display:contents}
+
+.mqc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:10px;align-items:center;flex:0 0 auto;width:260px;background:#fff;border:1px solid #EBDFDC;border-radius:18px;padding:10px 14px 10px 10px}
 .mqc:hover,.mqc:focus-visible{border-color:#C8405A;box-shadow:0 8px 20px -12px rgba(59,22,64,.4)}
 .mqa{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;background:linear-gradient(150deg,#F8E4E8,#EBC3CC);color:#3B1640;background-size:cover;background-position:center}
 .mqt{min-width:0;display:flex;flex-direction:column}.mqt b{font:700 14.5px var(--h);color:#3B1640;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mqv{font-style:normal;color:#1d5c3d;font-size:12px}
 .mqt small{font-size:12px;color:#6F6468;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mqt em{font-style:normal;font-size:12px;font-weight:700;color:#B8324E}
-@media(prefers-reduced-motion:reduce){.mqk{animation:none}.mqw{overflow-x:auto}.mqdup{display:none}}
+@media(max-width:560px){.mqw{-webkit-mask-image:none;mask-image:none}.mqc{width:calc(100vw - 32px);padding:12px 14px}.mqa{width:54px;height:54px}}
+@media(prefers-reduced-motion:reduce){.mqw{overflow-x:auto}.mqdup{display:none}}
 
 </style>
 
@@ -2668,7 +2668,13 @@ function provMarquee(){const P=[...D.providers].filter(p=>p.bookable!==false).so
   const card=p=>{const R0=rate(p.id),ns=nextSlots(p);return `<button class="mqc" data-act="open" data-id="${esc(p.id)}"><span class="mqa" style="--ag:${AG[p.kind]||""};${avStyle(p)}">${picOk(p)?"":esc(ini(p.name))}</span><span class="mqt"><b>${esc(p.name)}${p.verified?` <i class="mqv">✓</i>`:""}</b><small>${esc(kl(p.kind))} · ${esc(p.city||"")}</small><em>${R0.n?`★ ${R0.avg.toFixed(1)}`:L("✨ Cusub","✨ New")}${ns?` · ${ns.k===0?L("Maanta","Today"):ns.k===1?L("Berri","Tomorrow"):""} ${ns.ts[0]}`:""}</em></span></button>`};
   let L0=[...P];while(L0.length<8)L0=[...L0,...P];const row=L0.map(card).join("");
   const dur=Math.max(30,L0.length*8);
-  return `<div class="mq" aria-label="${L("Dhakhaatiir & xarumo","Doctors & centers")}"><div class="mqh"><b>${L("Dhakhaatiir & xarumo hadda diyaar ah","Doctors & centers available now")}</b><button class="linkb" data-act="nav" data-v="doctors">${L("Dhammaan ›","All ›")}</button></div><div class="mqw"><div class="mqk" style="--d:${dur}s">${row}<span aria-hidden="true" class="mqdup">${row}</span></div></div></div>`}
+  return `<div class="mq" aria-label="${L("Dhakhaatiir & xarumo","Doctors & centers")}"><div class="mqh"><b>${L("Dhakhaatiir & xarumo hadda diyaar ah","Doctors & centers available now")}</b><button class="linkb" data-act="nav" data-v="doctors">${L("Dhammaan ›","All ›")}</button></div><div class="mqw"><div class="mqk" data-n="${L0.length}">${row}<span aria-hidden="true" class="mqdup">${row}</span></div></div></div>`}
+// Xariga: hal hal ayuu u socdaa · wuu istaagaa marka la taabto ama jiirka la saaro
+(()=>{let i=0,hold=0;const step=()=>{const k=document.querySelector(".mqk");if(!k)return;if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const w=k.closest(".mqw");if(Date.now()<hold||(w&&w.matches(":hover")))return;const c=k.querySelector(".mqc");if(!c)return;const n=Number(k.dataset.n)||1,dx=c.getBoundingClientRect().width+10;
+  if(k.dataset.i==null)i=0;i=(Number(k.dataset.i)||0)+1;k.style.transition="transform .7s cubic-bezier(.4,0,.2,1)";k.style.transform=`translateX(${-i*dx}px)`;k.dataset.i=i;
+  if(i>=n)setTimeout(()=>{k.style.transition="none";k.style.transform="translateX(0)";k.dataset.i=0},750)};
+  setInterval(step,3200);document.addEventListener("touchstart",e=>{if(e.target.closest&&e.target.closest(".mqw"))hold=Date.now()+6000},{passive:true})})();
 function homeNext(){const t=today(),l=[...(D.my||[])];
   const fu=l.map(b=>({b,f:fuDue(b,l)})).filter(x=>x.f&&x.f.ds<=ymd(new Date(Date.now()+7*864e5))&&x.f.ds>=ymd(new Date(Date.now()-30*864e5))).sort((a,b)=>a.f.ds.localeCompare(b.f.ds))[0];
   const nx=l.filter(b=>(b.status==="pending"||b.status==="confirmed")&&b.date>=t&&b.mode!=="Sawir").sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0];
