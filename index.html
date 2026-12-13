@@ -1572,6 +1572,7 @@ function qrMake(text){
 
 
 // ---- v47: xirmo, koodh, saaxiib keen, hadiyad, su'aal, warbixin
+const APPCHECK_KEY=""; // reCAPTCHA v3 site key (dadweyne): marka la helo halkan geli · Firebase → App Check → "Monitor" ka bilow
 const GIFT_ON=false; // iibka online ee kaarka hadiyadda: wuxuu furmayaa marka payout-ka & celinta la hubiyo
 let REF={earned:0,used:0};const refBal=()=>Math.max(0,(Number(REF.earned)||0)-(Number(REF.used)||0));
 const wkKey=d=>{d=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const dn=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-dn);const y=new Date(Date.UTC(d.getUTCFullYear(),0,1));return d.getUTCFullYear()+"-W"+String(Math.ceil(((d-y)/864e5+1)/7)).padStart(2,"0")};
@@ -1670,6 +1671,8 @@ function demoApi(){
     async bumpView(pid,wk){const k="maqaar_st_"+pid+"_"+wk;ls.set(k,(ls.get(k,0)||0)+1)},
     async getStat(pid,wk){return ls.get("maqaar_st_"+pid+"_"+wk,0)||0},
     async myRefs(){return {earned:0,used:0}},
+    async logErr(x){const L0=ls.get("maqaar_errs",[]);L0.push({id:"e"+Date.now(),...x});ls.set("maqaar_errs",L0.slice(-50))},async listErrs(){return ls.get("maqaar_errs",[])},async clearErrs(){ls.set("maqaar_errs",[])},
+    async ev(e,d){const k="maqaar_ev_"+d+"_"+e;ls.set(k,(ls.get(k,0)||0)+1)},async evRange(d0){const o=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),m=k.match(/^maqaar_ev_(\d{4}-\d{2}-\d{2})_(\w+)$/);if(m&&m[1]>=d0)o.push({d:m[1],e:m[2],n:ls.get(k,0)})}return o},
     async joinWait(pid,date,nm,ph){const L0=ls.get("maqaar_wait",[]);const id=pid+"_"+date+"_demo";if(!L0.some(x=>x.id===id))L0.push({id,pid,date,nm,ph,uid:"demo",at:Date.now()});ls.set("maqaar_wait",L0)},
     async myWait(){return ls.get("maqaar_wait",[])},async ownWait(pid){return ls.get("maqaar_wait",[]).filter(x=>x.pid===pid)},async delWait(id){ls.set("maqaar_wait",ls.get("maqaar_wait",[]).filter(x=>x.id!==id))},
     async complain(b,txt){const L0=ls.get("maqaar_cmp",[]);L0.push({id:"c"+Date.now(),bid:b.id,pid:b.doctorId,uid:"demo",txt,st:"open",at:Date.now()});ls.set("maqaar_cmp",L0)},
@@ -1685,7 +1688,9 @@ function demoApi(){
 async function firebaseApi(){
   const base=`https://www.gstatic.com/firebasejs/${FB_VER}/`;
   const [{initializeApp},A,F]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-auth.js"),import(base+"firebase-firestore.js")]);
-  const app=initializeApp(firebaseConfig),auth=A.getAuth(app),db=F.getFirestore(app);
+  const app=initializeApp(firebaseConfig);
+  if(APPCHECK_KEY){try{const AC=await import(base+"firebase-app-check.js");AC.initializeAppCheck(app,{provider:new AC.ReCaptchaV3Provider(APPCHECK_KEY),isTokenAutoRefreshEnabled:true})}catch(e){console.warn("App Check",e)}}
+  const auth=A.getAuth(app),db=F.getFirestore(app);
   const limBatch=async b=>{const ref=F.doc(F.collection(db,"bookings")),day=Math.floor(Date.now()/864e5),LV=[];
     for(const k of ["u_"+uid,"p_"+b.phone]){const x=await F.getDoc(F.doc(db,"limits",k)),d=x.exists()?x.data():null,n=d&&d.day===day?Number(d.n)+1:1;if(n>MAXB)throw new Error("LIMIT");LV.push([k,n])}
     const w=F.writeBatch(db);w.set(ref,{...b,uid,createdAt:F.serverTimestamp()});LV.forEach(([k,n])=>w.set(F.doc(db,"limits",k),{day,n,bid:ref.id}));await w.commit();return ref};
@@ -1787,6 +1792,11 @@ async function firebaseApi(){
     async delQA(id){await F.deleteDoc(F.doc(db,"qa",id))},
     async bumpView(pid,wk){const r=F.doc(db,"stats",pid+"_"+wk);try{await F.updateDoc(r,{n:F.increment(1)})}catch(e){try{await F.setDoc(r,{pid,wk,n:1})}catch(x){}}},
     async getStat(pid,wk){try{const d=await F.getDoc(F.doc(db,"stats",pid+"_"+wk));return d.exists()?Number(d.data().n)||0:0}catch(e){return 0}},
+    async logErr(x){await F.addDoc(F.collection(db,"errs"),{...x,uid})},
+    async listErrs(){const s=await F.getDocs(F.query(F.collection(db,"errs"),F.orderBy("at","desc"),F.limit(50)));return s.docs.map(d=>({id:d.id,...d.data()}))},
+    async clearErrs(){const s=await F.getDocs(F.query(F.collection(db,"errs"),F.limit(200)));await Promise.all(s.docs.map(d=>F.deleteDoc(d.ref)))},
+    async ev(e,d){const r=F.doc(db,"ev",d+"_"+e);try{await F.updateDoc(r,{n:F.increment(1)})}catch(x){try{await F.setDoc(r,{d,e,n:1})}catch(y){}}},
+    async evRange(d0){const s=await F.getDocs(F.query(F.collection(db,"ev"),F.where("d",">=",d0)));return s.docs.map(d=>d.data())},
     async joinWait(pid,date,nm,ph){await F.setDoc(F.doc(db,"wait",pid+"_"+date+"_"+uid),{pid,date,uid,nm,ph,at:Date.now()})},
     async myWait(){const s=await F.getDocs(F.query(F.collection(db,"wait"),F.where("uid","==",uid)));return s.docs.map(d=>({id:d.id,...d.data()})).filter(w=>w.date>=today())},
     async ownWait(pid){const s=await F.getDocs(F.query(F.collection(db,"wait"),F.where("pid","==",pid)));return s.docs.map(d=>({id:d.id,...d.data()}))},
@@ -2659,9 +2669,14 @@ function rxPrint(b,R0){const w=window.open("","_blank");if(!w)return toast("Daaq
 function waitBox(){const L0=S.owait;if(!L0)return `<button class="obiz" data-act="owload"><b>⏳ Liiska sugitaanka</b><small>Dadka sugaya maalmaha buuxa. Marka ballan la joojiyo, la xiriir.</small></button>`;
   const t=today(),L1=L0.filter(w=>w.date>=t).sort((a,b)=>a.date.localeCompare(b.date));
   return `<div class="card oqa"><b>⏳ Liiska sugitaanka (${L1.length})</b>${L1.length?L1.map(w=>`<div class="oqi"><small>${esc(pretty(w.date))} · ${esc(w.pn||"")}</small><p class="qq">${esc(w.nm||"Macmiil")} · ${esc(w.ph||"")}</p>${waMsg(w.ph,"")?`<a class="remb" href="${esc(waMsg(w.ph,`Asc ${String(w.nm||"").split(" ")[0]}, saacad ayaa ka banaanatay ${w.pn||""} ${pretty(w.date)}. Ma rabtaa inaad ballansato? · Maqaar`))}" target="_blank" rel="noopener">💬 U sheeg in saacad banaanatay</a>`:""}<button class="linkb" data-act="owdel" data-id="${esc(w.id)}">Ka saar</button></div>`).join(""):`<p class="mt">Cidna ma sugayso.</p>`}</div>`}
+function funnelH(L0){const days=[...Array(7)].map((_,i)=>ymd(new Date(Date.now()-(6-i)*864e5)));const g=(d,e)=>L0.filter(x=>x.d===d&&x.e===e).reduce((a,x)=>a+(Number(x.n)||0),0);
+  const N={visit:"Booqasho",prov:"Bog dhakhtar",slot:"Saacad dooray",book:"Ballansaday",paid:"Bixiyay"},tot=e=>days.reduce((a,d)=>a+g(d,e),0),pc=(a,b)=>b?Math.round(a/b*100)+"%":"–";
+  return `<div class="card cst"><b style="display:block;color:#3B1640;margin-bottom:6px">📈 Tirakoobka 7-dii maalmood</b><table><thead><tr><th></th>${days.map(d=>`<th>${Number(d.slice(8))}/${Number(d.slice(5,7))}</th>`).join("")}<th>Wadarta</th><th>%</th></tr></thead><tbody>${EVS.map((e,i)=>`<tr><td>${N[e]}</td>${days.map(d=>`<td>${g(d,e)||""}</td>`).join("")}<td><b>${tot(e)}</b></td><td>${i?pc(tot(e),tot(EVS[i-1])):""}</td></tr>`).join("")}</tbody></table><p class="mt" style="margin:8px 0 0">Qof kasta hal mar ayaa la tiriyaa fadhigiiba. % = inta u gudubtay tallaabada xigta.</p></div>`}
 function adminExtrasH(){const C=S.acmp,Rp=S.arep;
   return `<span class="lbl">🛡️ Cabashooyinka & warbixinnada</span>${C?`<div class="card oqa"><b>⚠️ Cabashooyinka (${C.filter(x=>x.st!=="done").length} furan)</b>${C.length?C.map(c=>`<div class="oqi"><small>${esc(new Date(Number(c.at)).toLocaleString("en-GB"))} · ${esc(((D.allProv||[]).find(p=>p.id===c.pid)||{}).name||c.pid)} · ${esc(c.st)}</small><p class="qq">${esc(c.txt)}</p>${c.st==="done"?(c.reply?`<p class="qaa">${esc(c.reply)}</p>`:""):`<textarea class="in" id="cr_${esc(c.id)}" maxlength="500" placeholder="Jawaabta bukaanka (wuu arkayaa)"></textarea><button class="btn" style="margin-top:6px" data-act="cmpdone" data-id="${esc(c.id)}">Xalli oo jawaab</button>`}</div>`).join(""):`<p class="mt">Cabasho ma jirto.</p>`}</div>`:`<button class="obiz" data-act="acmpload"><b>⚠️ Cabashooyinka bukaannada</b><small>Eeg oo xalli</small></button>`}
    ${Rp?`<div class="card oqa"><b>🚩 Warbixinnada (${Rp.length})</b>${Rp.length?Rp.map(r=>{const tx=r.k==="review"?((D.reviews.find(x=>x.id===r.t)||{}).text||"(faallo)"):"(su'aal)";return `<div class="oqi"><small>${esc(r.k)} · ${esc(new Date(Number(r.at)).toLocaleString("en-GB"))}</small><p class="qq">${esc(tx)}</p><p class="qaa">Sababta: ${esc(r.why||"—")}</p><button class="ghost danger" data-act="repdel" data-id="${esc(r.id)}" data-t="${esc(r.t)}" data-k="${esc(r.k)}">Tirtir qoraalka</button> <button class="linkb" data-act="repok" data-id="${esc(r.id)}">Iska dhaaf</button></div>`}).join(""):`<p class="mt">Warbixin ma jirto.</p>`}</div>`:`<button class="obiz" data-act="areload"><b>🚩 Faallooyin & su'aalo laga warbixiyay</b><small>Go'aami: tirtir ama iska dhaaf</small></button>`}
+   ${S.afun?funnelH(S.afun):`<button class="obiz" data-act="afun"><b>📈 Tirakoobka 7-dii maalmood</b><small>Booqasho → bog dhakhtar → saacad → ballan → lacag</small></button>`}
+   ${S.aerr?`<div class="card oqa"><b>🐞 Ciladaha app-ka (${S.aerr.length})</b>${S.aerr.length?S.aerr.map(x=>`<div class="oqi"><small>${esc(new Date(Number(x.at)).toLocaleString("en-GB"))} · ${esc(x.v||"")} · ${esc(x.path||"")}</small><p class="qq" style="font-family:monospace;font-size:12.5px">${esc(x.m)}</p><small>${esc((x.src||"").split("/").pop())}${x.ln?":"+esc(x.ln):""} · ${esc((x.ua||"").slice(0,70))}</small></div>`).join("")+`<button class="ghost danger" data-act="aerrclr">Tirtir dhammaan</button>`:`<p class="mt">Cilad lama diiwaangelin. ✓</p>`}</div>`:`<button class="obiz" data-act="aerr"><b>🐞 Ciladaha app-ka</b><small>Marka app-ku qof uga fashilmo halkan ayay ka muuqataa</small></button>`}
    <button class="obiz" data-act="backup"><b>💾 Soo deji kayd (backup)</b><small>Dhammaan xogta Firebase oo hal fayl JSON ah. Ku kaydi meel ammaan ah (xog bukaan ayuu ku jiraa).</small></button>`}
 function provMarquee(){const P=[...D.providers].filter(p=>p.bookable!==false).sort((a,b)=>(!!b.verified-!!a.verified)||(rate(b.id).avg-rate(a.id).avg)||String(a.name).localeCompare(String(b.name))).slice(0,16);
   if(!P.length)return "";
@@ -2683,7 +2698,7 @@ function homeNext(){const t=today(),l=[...(D.my||[])];
   return `<div class="hnx">${nx?`<div class="hnc"><span class="hnd"><b>${Number(nx.date.split("-")[2])}</b>${MON[Number(nx.date.split("-")[1])-1]}</span><div><small>${L("Ballantaada xigta","Your next booking")}</small><b>${esc(nx.service)}</b><span>${esc(nx.doctorName||"")} · ${nx.date===t?L("Maanta","Today"):pretty(nx.date).split(",")[0]} ${esc(nx.time)}</span></div><button class="btn" data-act="gomine">${L("Eeg","View")}</button></div>`:""}
    ${fu?`<div class="hnc fup"><span class="hnd">🔁</span><div><small>${L("Waqtigii dib-u-eegista","Follow-up due")} · ${fu.f.ds<=t?L("hadda","now"):pretty(fu.f.ds).split(",")[0]}</small><b>${esc(fu.f.p.name)}</b><span>${esc(fu.f.note||fu.b.service)}</span></div><button class="btn" data-act="open" data-id="${esc(fu.f.p.id)}">${L("Ballanso","Book")}</button></div>`:""}
    ${rv?`<div class="hnc rvp"><span class="hnd">★</span><div><small>${L("Sidee ayuu ahaa?","How was it?")}</small><b>${esc(rv.doctorName||"")}</b><span>${L("Qiimayntaadu waxay caawinaysaa dadka kale","Your review helps others")}</span></div><button class="btn" data-act="revgo" data-id="${esc(rv.id)}">${L("Qiimee","Rate")}</button></div>`:""}</div>`}
-async function provExtras(p){S.br=0;S.stf="";S.qa={pid:p.id,list:null};try{const L=await api.listQA(p.id);if(S.prov&&S.prov.id===p.id){S.qa={pid:p.id,list:L};if(S.tab==="find"&&!S.time){const sc=$("scr"),y=sc.scrollTop;render();sc.scrollTop=y}}}catch(e){S.qa={pid:p.id,list:[]}}
+async function provExtras(p){S.br=0;S.stf="";evHit("prov");S.qa={pid:p.id,list:null};try{const L=await api.listQA(p.id);if(S.prov&&S.prov.id===p.id){S.qa={pid:p.id,list:L};if(S.tab==="find"&&!S.time){const sc=$("scr"),y=sc.scrollTop;render();sc.scrollTop=y}}}catch(e){S.qa={pid:p.id,list:[]}}
   try{const k="mq_v_"+p.id+"_"+wkKey(new Date());if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,"1");api.bumpView(p.id,wkKey(new Date()))}}catch(e){}}
 function fillSugg(inp){let g=$("sugg");const t=String(inp.value||"").trim().toLowerCase();
   if(t.length<2){g&&g.remove();return}
@@ -3160,6 +3175,9 @@ document.addEventListener("click",async e=>{
   else if(act==="areload"){try{S.arep=await api.allReports();render()}catch(e){toast("Lama soo rari karo.")}}
   else if(act==="repok"){try{await api.delReport(a.dataset.id);S.arep=(S.arep||[]).filter(x=>x.id!==a.dataset.id);render()}catch(e){toast("Lama saarin.")}}
   else if(act==="repdel"){if(!confirm("Qoraalkan ma tirtiraa?"))return;try{if(a.dataset.k==="review")await api.delReview(a.dataset.t);else await api.delQA(a.dataset.t);await api.delReport(a.dataset.id);audit("report_delete",a.dataset.t,{k:a.dataset.k});S.arep=(S.arep||[]).filter(x=>x.id!==a.dataset.id);toast("✓ Waa la tirtiray");render()}catch(e){toast("Lama tirtiri karo.")}}
+  else if(act==="afun"){try{S.afun=await api.evRange(ymd(new Date(Date.now()-6*864e5)));render()}catch(e){toast("Tirakoobka lama soo rari karo.")}}
+  else if(act==="aerr"){try{S.aerr=await api.listErrs();render()}catch(e){toast("Ciladaha lama soo rari karo.")}}
+  else if(act==="aerrclr"){if(!confirm("Dhammaan ciladaha diiwaangashan ma tirtiraa?"))return;try{await api.clearErrs();S.aerr=[];render()}catch(e){toast("Lama tirtiri karo.")}}
   else if(act==="backup"){a.disabled=true;toast("Kaydka waa la diyaarinayaa…");try{const data=await api.backupAll();const blob=new Blob([JSON.stringify({at:new Date().toISOString(),data},null,1)],{type:"application/json"});const u=URL.createObjectURL(blob),x=document.createElement("a");x.href=u;x.download=`maqaar-backup-${today()}.json`;document.body.appendChild(x);x.click();setTimeout(()=>{URL.revokeObjectURL(u);x.remove()},2000);audit("backup",today(),{});toast("✓ Kaydka waa la soo dejiyay")}catch(e){toast("Kaydka lama samayn karo.")}a.disabled=false}
   else if(act==="ddel"){if(!confirm("Sawirkan ma tirtiraa?"))return;try{await IDB.del(a.dataset.id);S.diary=(S.diary||[]).filter(x=>x.id!==a.dataset.id);render()}catch(e){}}
   else if(act==="rtics"){const r={am:($("rt_am")||{}).value||"07:00",pm:($("rt_pm")||{}).value||"21:30",a:($("rt_a")||{}).value||"",p:($("rt_p")||{}).value||""};ls.set("maqaar_rt",r);
@@ -3182,7 +3200,7 @@ document.addEventListener("click",async e=>{
   else if(act==="mode"){grabForm();S.mode=v;render()}
   else if(act==="type"){grabForm();profile.type=profile.type===v?"":v;ls.set("maqaar_pf",profile);render()}
   else if(act==="day"){grabForm();S.day=v;S.time=null;D.counts={};api.watchSlots(S.prov.id,v);render()}
-  else if(act==="time"){S.time=v;document.querySelectorAll("#times .chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.v===v));setBookBtn($("bookbtn"))}
+  else if(act==="time"){S.time=v;evHit("slot");document.querySelectorAll("#times .chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.v===v));setBookBtn($("bookbtn"))}
   else if(act==="paid"){const b=findB(a.dataset.id);if(!b)return;try{await api.setPaid(b);audit("mark_paid",b.id,{fee:b.fee});toast("Lacagta waa la calaamadiyay ✓")}catch(err){toast("Lama beddeli karo hadda.")}}
   else if(act==="callopen"){return}
   else if(act==="paytry"){api.payTry(a.dataset.id);return}
@@ -3344,7 +3362,7 @@ async function book(btn){
       payMode:pay?"auto":par?"pkg":(q.amount>0?"ussd":(isFree(p)?"free":"later")),payFrom:pay?pf:"",paid:false});
     let payTxt="";
     if(pay){const r=await payNow(bid,q.amount,pf);if(r&&r.ok){saveReg({name:nm,phone:ph,payFrom:pf})}payTxt=r&&r.ok?" Lacagta waa la helay ✓.":` Lacagta lama bixin: ${(r&&r.msg)||"isku day mar kale"} Ka bixi "Ballamahayga".`}
-    pushNotify(bid);
+    pushNotify(bid);evHit("book");if(/✓/.test(payTxt))evHit("paid");
     if(par)payTxt=" 🎟️ Fadhigan waa qayb ka mid ah xirmadaada, lacag ma bixinaysid.";
     else if(!(Number(s.price)>0))payTxt=" 🎁 Waa bilaash, lacag ma bixinaysid.";
     if(refU)ls.set("maqaar_ref",null);S.pkgOf=null;
@@ -3420,6 +3438,11 @@ function enTree(root){if(LG!=="en"||!root)return;const w=document.createTreeWalk
   root.querySelectorAll&&root.querySelectorAll("[placeholder],[aria-label]").forEach(e=>["placeholder","aria-label"].forEach(a=>{const v=e.getAttribute(a);if(v){const x=enText(v);if(x!==v)e.setAttribute(a,x)}}))}
 new MutationObserver(ms=>{if(LG!=="en")return;for(const m of ms)m.addedNodes.forEach(x=>{if(x.nodeType===1)enTree(x);else if(x.nodeType===3){const y=enText(x.nodeValue||"");if(y!==x.nodeValue)x.nodeValue=y}})}).observe(document.body,{childList:true,subtree:true});
 
+// ---- v52: diiwaanka ciladaha (ugu badnaan 5 fadhigiiba) iyo tirakoob fudud (hal mar fadhigiiba)
+const ERRQ=[];let ERRN=0;const errLog=(m,src,ln)=>{try{if(ERRN>=5)return;ERRN++;const x={m:String(m||"").slice(0,300),src:String(src||"").slice(0,200),ln:Number(ln)||0,ua:navigator.userAgent.slice(0,160),path:(location.pathname+location.search).slice(0,120),v:(document.documentElement.outerHTML.match(/maqaar-v\d+/)||[""])[0],at:Date.now()};if(api&&api.logErr)api.logErr(x).catch(()=>{});else ERRQ.push(x)}catch(e){}};
+addEventListener("error",e=>{if(e&&e.message&&!/ResizeObserver|Script error/.test(e.message))errLog(e.message,e.filename,e.lineno)});
+addEventListener("unhandledrejection",e=>{const r=e&&e.reason;const m=String(r&&(r.message||r.code)||r||"");if(m&&!/permission|network|Failed to fetch|offline|unavailable|AbortError/i.test(m))errLog("promise: "+m,"",0)});
+const EVS=["visit","prov","slot","book","paid"];const evHit=e=>{try{if(!EVS.includes(e))return;const k="mq_ev_"+e;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");api&&api.ev&&api.ev(e,today()).catch(()=>{})}catch(x){}};
 window.__mqOK=true;
 (()=>{let dp=null;const vis=(ls.get("maqaar_vis",0)||0)+1;ls.set("maqaar_vis",vis);
   const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches||navigator.standalone;
@@ -3440,6 +3463,7 @@ document.addEventListener("input",e=>{if(!e.target||e.target.id!=="vq")return;S.
   {const sp=new URLSearchParams(location.search),rq=sp.get("ref");if(rq&&/^[A-Za-z0-9]{10,64}$/.test(rq)){ls.set("maqaar_ref",{u:rq,at:Date.now()});if(!sp.get("p"))history.replaceState(null,"",location.pathname)}}
   {const sp=new URLSearchParams(location.search),dp=sp.get("p");if(dp){S.deep=dp;history.replaceState(null,"",location.pathname)}if(sp.get("biz")||sp.get("xarun")!==null){S.biz=true;history.replaceState(null,"",location.pathname)}if(sp.get("tab")==="admin"){S.tab="admin";history.replaceState(null,"",location.pathname)}const rc=sp.get("rc");if(rc){S.vq=rc;S.tab="admin";history.replaceState(null,"",location.pathname)}}
   api.start();
+  ERRQ.splice(0).forEach(x=>api.logErr&&api.logErr(x).catch(()=>{}));setTimeout(()=>evHit("visit"),1500);
   api.getFees().then(f=>{if(f){FEES=normFees(f);render()}}).catch(()=>{});
   if(RR0)setTimeout(()=>applyRoute(RR0),400);
   api.getEduRev().then(m=>{EDUREV=m||{};if(S.edu)render()}).catch(()=>{});

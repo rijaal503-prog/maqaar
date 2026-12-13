@@ -46,7 +46,7 @@ const ID_RE = /^[A-Za-z0-9_\-]{6,200}$/;
 
 export default {
   // Maalin kasta (cron): sawirrada la-tashiga si toos ah u tirtir · 30 maalmood kadib jawaabta, 60 maalmood haddii aan laga jawaabin
-  async scheduled(event, env, ctx) { ctx.waitUntil(purgeOld(env).catch(() => {})); },
+  async scheduled(event, env, ctx) { ctx.waitUntil(purgeOld(env).catch(() => {})); ctx.waitUntil(backupAll(env).catch(() => {})); },
   // /charge wuxuu sii socdaa xitaa haddii macmiilku xiriirka gooyo (tusaale marka fariinta PIN-ka furanto)
   async fetch(req, env, ctx) {
     const p = this.main(req, env);
@@ -690,6 +690,38 @@ async function regRoute(req, env, reply, app) {
   }
   try { const r = await deliver(env, token, "__admin", { title: "🆕 Xarun cusub ayaa is-diiwaangelisay", body: `${name}${clinic ? ` · ${clinic}` : ""} · ${when}`, url: `${app}?tab=admin`, tag: "reg-" + pid }, app); out.push = r.sent; } catch (e) {}
   return reply(out);
+}
+
+// ---------- Kayd (backup) habeen kasta → Cloudflare KV (BACKUP) · 7-dii maalmood ee ugu dambeeyay ----------
+// Sawirrada la-tashiga (consultData/*/ph) lama kaydiyo · xog bukaan ayuu ku jiraa: KV-ga waxaa geli kara milkiilaha akoonka Cloudflare oo keliya
+async function fsListAll(env, token, path) {
+  const out = []; let pt = "";
+  for (let i = 0; i < 40; i++) {
+    const r = await fetch(`${fsBase(env)}/${path}?pageSize=300${pt ? "&pageToken=" + encodeURIComponent(pt) : ""}`, { headers: { Authorization: `Bearer ${token}` } });
+    if (!r.ok) break;
+    const j = await r.json();
+    for (const d of j.documents || []) { const o = { id: d.name.split("/").pop() }; for (const [k, v] of Object.entries(d.fields || {})) o[k] = dec(v); out.push(o); }
+    if (!j.nextPageToken) break; pt = j.nextPageToken;
+  }
+  return out;
+}
+async function backupAll(env) {
+  if (!env.BACKUP) return;
+  const token = await fbSignIn(env);
+  const C = ["doctors", "bookings", "reviews", "owners", "staff", "admins", "payouts", "cfg", "audit", "qa", "complaints", "wait", "reports", "rx", "refs", "stats", "contacts", "consultData", "pushsub", "ev", "errs"];
+  const data = {};
+  for (const c of C) { try { data[c] = await fsListAll(env, token, c); } catch (e) { data[c] = { error: String(e && e.message || e) }; } }
+  data.biz = {};
+  for (const p of Array.isArray(data.doctors) ? data.doctors : []) {
+    for (const sub of ["sales", "stock", "moves", "exp", "notes"]) {
+      try { const L = await fsListAll(env, token, `biz/${p.id}/${sub}`); if (L.length) (data.biz[p.id] = data.biz[p.id] || {})[sub] = L; } catch (e) {}
+    }
+  }
+  const day = new Date(Date.now() + TZ_OFF).toISOString().slice(0, 10);
+  const body = JSON.stringify({ at: new Date().toISOString(), data });
+  await env.BACKUP.put(`bk-${day}`, body, { metadata: { bytes: body.length, n: Object.fromEntries(Object.entries(data).map(([k, v]) => [k, Array.isArray(v) ? v.length : 0])) } });
+  const keys = (await env.BACKUP.list({ prefix: "bk-" })).keys.map((k) => k.name).sort();
+  for (const k of keys.slice(0, Math.max(0, keys.length - 7))) await env.BACKUP.delete(k);
 }
 
 // ---------- Tirtirka tooska ah ee sawirrada (xog xasaasi ah) ----------

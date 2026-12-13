@@ -189,6 +189,31 @@ service cloud.firestore {
         && request.resource.data.why is string && request.resource.data.why.size() <= 300;
     }
 
+    // Ciladaha app-ka (qoraal gaaban oo keliya) · admin ayaa akhriya
+    match /errs/{id} {
+      allow read, delete: if isAdmin();
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['m', 'src', 'ln', 'ua', 'path', 'v', 'at', 'uid'])
+        && request.resource.data.m is string && request.resource.data.m.size() <= 300
+        && request.resource.data.src is string && request.resource.data.src.size() <= 200
+        && request.resource.data.ua is string && request.resource.data.ua.size() <= 160
+        && request.resource.data.path is string && request.resource.data.path.size() <= 120
+        && request.resource.data.v is string && request.resource.data.v.size() <= 20;
+    }
+
+    // Tirakoob: tirada maalintii dhacdo kasta (xog shakhsi ah ma leh)
+    match /ev/{id} {
+      allow read: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['d', 'e', 'n'])
+        && request.resource.data.n == 1
+        && request.resource.data.e in ['visit', 'prov', 'slot', 'book', 'paid']
+        && request.resource.data.d is string && request.resource.data.d.size() == 10
+        && id == request.resource.data.d + '_' + request.resource.data.e;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n'])
+        && request.resource.data.n == resource.data.n + 1;
+    }
+
     match /reviews/{bid} {
       allow read: if true;
       allow create: if signedIn()
