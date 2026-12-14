@@ -234,7 +234,8 @@ service cloud.firestore {
       allow create: if signedIn()
         && exists(/databases/$(database)/documents/bookings/$(bid))
         && bk(bid).uid == request.auth.uid
-        && bk(bid).mode == 'Sawir'
+        && (bk(bid).mode == 'Sawir' || bk(bid).get('paid', false) == true || bk(bid).status in ['confirmed', 'done'])
+        && bk(bid).status != 'cancelled'
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.doctorId == bk(bid).doctorId
         && request.resource.data.photos is list && request.resource.data.photos.size() <= 3
