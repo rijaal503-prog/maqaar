@@ -1987,7 +1987,7 @@ function syncRoute(){try{const r=routeNow();let t="Maqaar · Dhakhaatiirta maqaa
   if(S.prov&&S.tab==="find"){t=`${S.prov.name} · ${kl(S.prov.kind)} · Maqaar`;d=`${S.prov.name}: ${kl(S.prov.kind)} ${S.prov.city?"· "+S.prov.city:""}. Eeg adeegyada, qiimaha iyo saacadaha bannaan, kadibna ballanso online.`}
   else if(r){const top=r.split("/")[0],x=RT[top];if(x){t=`${x[2]} · Maqaar`;d=x[3]}if(S.edu){const c=[...CONDS,...INGS,...HAIRS,...NAILS,...NUTRIS].find(z=>z.id===S.edu.id);if(c){t=`${c.so||c.n}${c.en?" ("+c.en+")":""} · Maqaar`;d=String(c.def||c.what||c.txt||d).slice(0,155)}}}
   document.title=t;const md=document.querySelector('meta[name="description"]');if(md)md.setAttribute("content",d);
-  if(r===null&&!(S.prov&&S.tab==="find"))return;const q=new URLSearchParams(location.search),want=S.prov&&S.tab==="find"?"p="+encodeURIComponent(S.prov.id):r?"r="+r:"";const cur=q.get("p")?"p="+encodeURIComponent(q.get("p")):q.get("r")?"r="+q.get("r"):"";
+  if(r===null&&!(S.prov&&S.tab==="find")){if(/[?&](r|p)=/.test(location.search))history.replaceState(null,"",location.pathname+location.hash);return}const q=new URLSearchParams(location.search),want=S.prov&&S.tab==="find"?"p="+encodeURIComponent(S.prov.id):r?"r="+r:"";const cur=q.get("p")?"p="+encodeURIComponent(q.get("p")):q.get("r")?"r="+q.get("r"):"";
   if(want!==cur)history.replaceState(null,"",location.pathname+(want?"?"+want:"")+location.hash)}catch(e){}}
 function applyRoute(r){const parts=String(r||"").split("/"),x=RT[parts[0]];if(!x)return;const fire=(act,v,t)=>{const el=document.createElement("button");el.dataset.act=act;el.dataset.v=v;if(t)el.dataset.t=t;el.style.display="none";($("scr")||document.body).appendChild(el);el.click();el.remove()};
   if(x[0]==="a")return fire("nav","about");
@@ -2701,6 +2701,10 @@ function provMarquee(){const P=[...D.providers].filter(p=>p.bookable!==false).so
   let L0=[...P];while(L0.length<8)L0=[...L0,...P];const row=L0.map(card).join("");
   const dur=Math.max(30,L0.length*8);
   return `<div class="mq" aria-label="${L("Dhakhaatiir & xarumo","Doctors & centers")}"><div class="mqh"><b>${L("Dhakhaatiir & xarumo hadda diyaar ah","Doctors & centers available now")}</b><button class="linkb" data-act="nav" data-v="doctors">${L("Dhammaan ›","All ›")}</button></div><div class="mqw"><div class="mqk" data-n="${L0.length}">${row}<span aria-hidden="true" class="mqdup">${row}</span></div></div></div>`}
+// Bogga oo furnaa muddo dheer: maalinta iyo saacadaha si toos ah ha isu cusboonaysiiyaan
+(()=>{const fresh=()=>{try{if(!S.prov||S.tab!=="find")return;if(S.day<today()){grabForm();S.day=today();S.time=null;api.watchSlots(S.prov.id,S.day);const sc=$("scr"),y=sc.scrollTop;render();sc.scrollTop=y;return}
+  const el=$("times");if(el){const was=S.time;el.innerHTML=timesHtml();if(was&&!S.time){const b=$("bookbtn");b&&setBookBtn(b)}}}catch(e){}};
+  setInterval(fresh,60000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")fresh()})})();
 // Xariga: hal hal ayuu u socdaa · wuu istaagaa marka la taabto ama jiirka la saaro
 (()=>{let i=0,hold=0;const step=()=>{const k=document.querySelector(".mqk");if(!k)return;if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const w=k.closest(".mqw");if(Date.now()<hold||(w&&w.matches(":hover")))return;const c=k.querySelector(".mqc");if(!c)return;const n=Number(k.dataset.n)||1,dx=c.getBoundingClientRect().width+10;
@@ -3166,7 +3170,7 @@ document.addEventListener("click",async e=>{
   else if(act==="clearf"){S.q="";S.kind="";S.city="";S.gender="";S.fon=false;S.fhome=false;S.fdeal=false;S.ffree=false;S.sortp="";render();sc.scrollTop=0}
   else if(act==="openslot"){e.stopPropagation();const p=D.providers.find(x=>x.id===a.dataset.id);if(!p)return;S.prov=p;S.svc=0;S.pkg=null;S.pkgOf=null;S.promoOk=null;provExtras(p);S.msg=null;S.reason="";S.payMode=PAY_ONLINE?"now":"later";S.mode="Xarunta";S.day=a.dataset.d;S.time=a.dataset.t;api.watchSlots(p.id,S.day);render();setTimeout(()=>{const x=$("times");x&&x.scrollIntoView({behavior:"smooth",block:"center"})},80)}
   else if(act==="tolist"){const l=$("list");l&&l.scrollIntoView({behavior:"smooth",block:"start"})}
-  else if(act==="gomine"){S.tab="mine";S.prov=null;render()}
+  else if(act==="gomine"){S.tab="mine";S.prov=null;S.about=false;S.biz=false;S.edu=null;S.bapp=null;S.tele=null;S.edit=null;vt(()=>{render();$("scr").scrollTop=0})}
   else if(act==="revgo"){S.tab="mine";S.prov=null;S.about=false;S.rev=a.dataset.id;S.revStars=0;S.revText="";render();setTimeout(()=>{const f=document.querySelector(".revf");f&&f.scrollIntoView({behavior:"smooth",block:"center"})},80)}
   else if(act==="svc"){grabForm();S.svc=+a.dataset.i;S.pkg=null;render()}
   else if(act==="pkgsel"){grabForm();S.pkg=S.pkg===v?null:v;S.promoOk=null;render();setTimeout(()=>{const x=$("times");x&&x.scrollIntoView({behavior:"smooth",block:"center"})},80)}
