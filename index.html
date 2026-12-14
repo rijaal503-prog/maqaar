@@ -1961,6 +1961,7 @@ function bizReceipt(p,x){const no="MQP-"+String(x.id||"").slice(-6).toUpperCase(
   ov.querySelector("iframe").srcdoc=html;ov.querySelector(".rcx").onclick=()=>ov.classList.remove("on");ov.classList.add("on")}
 // ===== SEO: link gooni ah bog kasta (?r=...), cinwaan iyo sharax =====
 const RR0=new URLSearchParams(location.search).get("r");
+const DP0=new URLSearchParams(location.search).get("p"); // ?p= waa la akhriyaa ka hor intaan syncRoute URL-ka nadiifin
 const RT={dermatology:["k","c_derm","Dhakhaatiirta & Isbitaallada Maqaarka","Dhakhaatiir maqaar oo xaqiijisan, isbitaallo iyo kiliinigyo maqaar. Ballanso online, ku bixi EVC ama Zaad."],
  doctors:["k","doctor","Raadi Dhakhtar Maqaar","Raadi dhakhaatiirta maqaarka ee Soomaaliya: finan, cambaar, bahaq, baro madow. Ballanso online."],
  hospitals:["k","clinic","Isbitaallada & Kiliinigyada Maqaarka","Isbitaallada iyo kiliinigyada maqaarka: waaxyaha, dhakhaatiirta, saacadaha iyo ballan online."],
@@ -2230,7 +2231,7 @@ function renderFind(sc){
   if(!D.ready&&D.slow){sc.innerHTML=`<div class="empty" style="margin-top:40px"><div class="ei">📶</div><b>Xogta way soo daahaysaa</b><div class="mt" style="margin:6px 0 14px">Hubi internetkaaga, kadibna isku day mar kale.</div><button class="btn" style="max-width:260px;margin:0 auto" onclick="location.reload()">↻ Dib u isku day</button></div>`;return}
   if(!D.ready){sc.innerHTML=`<div class="skhero"><div class="sk" style="width:70%;height:38px"></div><div class="sk" style="width:55%;height:38px;margin-top:10px"></div><div class="sk" style="width:85%;height:14px;margin-top:22px"></div><div class="sk" style="width:100%;max-width:560px;height:52px;margin-top:22px;border-radius:16px"></div></div>
    <div class="hcg" style="margin-top:22px">${[...Array(8)].map(()=>`<div class="skc"><div class="sk" style="aspect-ratio:4/3;border-radius:0"></div><div style="padding:12px"><div class="sk" style="height:14px;width:80%"></div><div class="sk" style="height:10px;width:50%;margin-top:8px"></div></div></div>`).join("")}</div>`;return}
-  if(S.deep&&!S.deepDone){S.deepDone=1;const dp=D.providers.find(x=>x.id===S.deep);if(dp){S.prov=dp;S.svc=0;S.pkg=null;S.pkgOf=null;S.promoOk=null;provExtras(dp);S.time=null;S.msg=null;S.day=today();S.mode="Xarunta";api.watchSlots(dp.id,S.day);return render()}}
+  if(S.deep&&!S.deepDone){const dp=D.providers.find(x=>x.id===S.deep);if(!dp&&performance.now()<15000){setTimeout(()=>{if(!S.deepDone&&!S.prov)render()},700)}else S.deepDone=1;if(dp){S.deepDone=1;S.prov=dp;S.svc=0;S.pkg=null;S.pkgOf=null;S.promoOk=null;provExtras(dp);S.time=null;S.msg=null;S.day=today();S.mode="Xarunta";api.watchSlots(dp.id,S.day);return render()}}
   const PV=D.providers.filter(inF);
   const t=S.q.trim().toLowerCase(),order=k=>KINDS.findIndex(x=>x[0]===k),filt=!!(t||S.kind||S.city||S.gender||S.fon||S.fhome||S.fdeal||S.ffree||S.sortp);
   const list=PV.filter(p=>(!S.kind||hasK(p,S.kind))&&(!S.city||p.city===S.city)&&(!S.gender||p.gender===S.gender||p.gender==="Labadaba")&&(!t||`${p.name} ${kls(p)} ${(p.specs||[]).join(" ")} ${(p.services||[]).map(s=>s.name).join(" ")} ${p.city} ${p.address||""}`.toLowerCase().includes(t)))
@@ -3477,7 +3478,7 @@ document.addEventListener("input",e=>{if(!e.target||e.target.id!=="vq")return;S.
 (async()=>{
   try{api=configured?await firebaseApi():demoApi()}catch(e){console.error(e);api=demoApi();toast("Firebase lama gaari karo. Nooca tusaalaha ayaa furan.")}
   {const sp=new URLSearchParams(location.search),rq=sp.get("ref");if(rq&&/^[A-Za-z0-9]{10,64}$/.test(rq)){ls.set("maqaar_ref",{u:rq,at:Date.now()});if(!sp.get("p"))history.replaceState(null,"",location.pathname)}}
-  {const sp=new URLSearchParams(location.search),dp=sp.get("p");if(dp){S.deep=dp;history.replaceState(null,"",location.pathname)}if(sp.get("biz")||sp.get("xarun")!==null){S.biz=true;history.replaceState(null,"",location.pathname)}if(sp.get("tab")==="admin"){S.tab="admin";history.replaceState(null,"",location.pathname)}const rc=sp.get("rc");if(rc){S.vq=rc;S.tab="admin";history.replaceState(null,"",location.pathname)}}
+  {const sp=new URLSearchParams(location.search),dp=sp.get("p")||DP0;if(dp){S.deep=dp;history.replaceState(null,"",location.pathname)}if(sp.get("biz")||sp.get("xarun")!==null){S.biz=true;history.replaceState(null,"",location.pathname)}if(sp.get("tab")==="admin"){S.tab="admin";history.replaceState(null,"",location.pathname)}const rc=sp.get("rc");if(rc){S.vq=rc;S.tab="admin";history.replaceState(null,"",location.pathname)}}
   api.start();
   ERRQ.splice(0).forEach(x=>api.logErr&&api.logErr(x).catch(()=>{}));setTimeout(()=>evHit("visit"),1500);
   api.getFees().then(f=>{if(f){FEES=normFees(f);render()}}).catch(()=>{});
