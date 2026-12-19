@@ -249,7 +249,9 @@ create view public.doctors_public with (security_invoker = true) as
   select id, slug, full_name, title, gender, photo_url, about, country_id, city_id, years_experience, qualifications, experience,
          online, in_clinic, sees_children, verification, premium
   from public.doctors where status = 'published';
-revoke select (license_number) on public.doctors from anon, authenticated;
+revoke select on public.doctors from anon, authenticated;
+grant select (id, slug, user_id, full_name, title, gender, photo_url, about, country_id, city_id, years_experience, qualifications, experience,
+  online, in_clinic, sees_children, verification, verified_at, premium, status, created_at) on public.doctors to anon, authenticated;
 
 -- Helpful indexes
 create index on public.doctors (country_id, city_id) where status = 'published';
