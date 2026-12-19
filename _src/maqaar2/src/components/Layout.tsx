@@ -3,6 +3,8 @@ import { LuGlobe, LuMenu, LuX, LuGitCompare } from 'react-icons/lu';
 import { LANGS, t, tx, getLang, rememberLang, type Lang } from '../lib/i18n';
 import { href, navigate, BASE } from '../lib/router';
 import { useStore, clearCompare } from '../lib/store';
+import { useAuth } from '../lib/auth';
+import { LuUser } from 'react-icons/lu';
 import { IS_SAMPLE } from '../lib/data';
 import { A, cx } from './ui';
 import { specById } from '../data/geo';
@@ -38,6 +40,7 @@ export function LangSelect({ page, id, className }: { page: string; id?: string;
 export function Header({ page, id }: { page: string; id?: string }) {
   const lang = getLang();
   const [open, setOpen] = useState(false);
+  const auth = useAuth(); const signed = !!auth.session;
   useEffect(() => setOpen(false), [page, id]);
   const active = (p: string) => page === p || (p === 'doctors' && page === 'doctor') || (p === 'clinics' && page === 'clinic') || (p === 'specialties' && page === 'specialty');
   return (
@@ -52,8 +55,9 @@ export function Header({ page, id }: { page: string; id?: string }) {
         </nav>
         <div className="ms-auto flex items-center gap-2">
           <LangSelect page={page} id={id} className="hidden sm:inline-flex" />
+          {signed ? <A to={href(lang, 'account')} className="hidden items-center gap-1.5 whitespace-nowrap rounded-full bg-brand-50 px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-100 md:inline-flex"><LuUser className="size-4" aria-hidden />{auth.profile?.full_name?.split(' ')[0] || 'Account'}</A> : <>
           <A to={href(lang, 'login')} className="hidden whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-semibold text-navy-900 hover:text-brand-700 md:inline-block">{t('nav.login')}</A>
-          <A to={href(lang, 'signup')} className="hidden whitespace-nowrap rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 md:inline-block">{t('nav.signup')}</A>
+          <A to={href(lang, 'signup')} className="hidden whitespace-nowrap rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 md:inline-block">{t('nav.signup')}</A></>}
           <button className="rounded-full p-2 text-navy-900 hover:bg-brand-50 xl:hidden" aria-expanded={open} aria-label={t('nav.menu')} onClick={() => setOpen(o => !o)}>
             {open ? <LuX className="size-6" /> : <LuMenu className="size-6" />}
           </button>
@@ -66,8 +70,9 @@ export function Header({ page, id }: { page: string; id?: string }) {
           </nav>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <LangSelect page={page} id={id} />
+            {signed ? <A to={href(lang, 'account')} className="rounded-full bg-brand-50 px-4 py-2 text-sm font-semibold text-brand-700">{auth.profile?.full_name || 'Account'}</A> : <>
             <A to={href(lang, 'login')} className="rounded-full border border-brand-200 px-4 py-2 text-sm font-semibold">{t('nav.login')}</A>
-            <A to={href(lang, 'signup')} className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white">{t('nav.signup')}</A>
+            <A to={href(lang, 'signup')} className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white">{t('nav.signup')}</A></>}
           </div>
         </div>
       )}

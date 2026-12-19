@@ -127,27 +127,4 @@ export function About() {
   );
 }
 
-export function Auth({ mode, as }: { mode: 'login' | 'signup'; as?: string }) {
-  const [role, setRole] = useState(as === 'doctor' || as === 'clinic' ? as : 'patient');
-  const [sent, setSent] = useState(false);
-  return (
-    <Section className="max-w-md">
-      <h1 className="text-2xl font-extrabold">{mode === 'login' ? t('auth.login') : t('auth.signup')}</h1>
-      <p className="mt-3 rounded-xl bg-warn-50 p-3 text-sm text-warn-700">{t('auth.soon')}</p>
-      <form className="mt-6 grid gap-4" onSubmit={e => { e.preventDefault(); setSent(true); }}>
-        {mode === 'signup' && <>
-          <fieldset><legend className="mb-1 text-sm font-medium">{t('auth.iam')}</legend>
-            <div className="grid grid-cols-3 gap-2">{(['patient', 'doctor', 'clinic'] as const).map(r => (
-              <label key={r} className={cx('cursor-pointer rounded-xl border px-3 py-2 text-center text-sm font-semibold', role === r ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-brand-200')}>
-                <input type="radio" name="role" value={r} checked={role === r} onChange={() => setRole(r)} className="sr-only" />{t('auth.' + r)}</label>))}</div></fieldset>
-          <Field label={t('auth.name')}><input className={inputCls} autoComplete="name" /></Field>
-        </>}
-        <Field label={t('auth.email')}><input type="email" className={inputCls} autoComplete="email" /></Field>
-        <Field label={t('auth.password')}><input type="password" className={inputCls} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} /></Field>
-        <Btn disabled>{t('auth.submit')}</Btn>
-        {sent && <p role="status" className="text-sm text-navy-600">{t('auth.soon')}</p>}
-      </form>
-    </Section>
-  );
-}
 

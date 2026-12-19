@@ -1,78 +1,100 @@
-import React, { useState } from 'react';
-import { LuFileText, LuShieldAlert } from 'react-icons/lu';
+import React, { useEffect, useState } from 'react';
+import { LuFileText, LuLock, LuRefreshCw } from 'react-icons/lu';
 import { t, tx, getLang, LANGS } from '../lib/i18n';
 import { href } from '../lib/router';
-import { COUNTRIES } from '../data/geo';
-import { allDoctors, allClinics, doctorById, clinicById, IS_SAMPLE, SOURCE } from '../lib/data';
-import { count } from '../lib/supa';
-import { useEffect } from 'react';
-import { VERIFY_QUEUE } from '../data/sample';
-import { A, Section, SampleTag, Btn } from '../components/ui';
+import { COUNTRIES, cityById } from '../data/geo';
+import { useAuth } from '../lib/auth';
+import { rest, rpc, count, signedUrl } from '../lib/supa';
+import { loadLive } from '../lib/data';
+import { A, Section, Btn, cx } from '../components/ui';
 
-/**
- * Admin dashboard (Phase 1 preview). Only counts what is actually loaded – no invented numbers.
- * Access control arrives with Supabase auth: this route will require role = 'admin' (see supabase/schema.sql).
- */
+/** Admin dashboard: real numbers from Supabase only. Access is enforced by the database (is_admin()), not just this screen. */
 export default function Admin() {
+  const lang = getLang(); const a = useAuth();
+  if (!a.ready) return <Section><p>…</p></Section>;
+  if (!a.session || a.profile?.role !== 'admin') return (
+    <Section className="max-w-md py-20 text-center">
+      <LuLock className="mx-auto size-10 text-brand-300" aria-hidden />
+      <h1 className="mt-4 text-2xl font-bold">{t('adm.title')}</h1>
+      <p className="mt-2 text-navy-600">{tx({ en: 'Admins only.', so: 'Maamulayaasha oo keliya.', ar: 'للمسؤولين فقط.', sw: 'Wasimamizi pekee.', am: 'ለአስተዳዳሪዎች ብቻ።', fr: 'Réservé aux administrateurs.', tr: 'Yalnızca yöneticiler.' })}</p>
+      {!a.session && <A to={href(lang, 'login')} className="mt-6 inline-block rounded-full bg-brand-600 px-5 py-2.5 font-semibold text-white">{t('nav.login')}</A>}
+    </Section>
+  );
+  return <AdminInner />;
+}
+
+interface Req { id: string; created_at: string; doctor_id: string | null; clinic_id: string | null; doctors: { full_name: string; slug: string; city_id: string } | null; clinics: { name: string; slug: string; city_id: string } | null; verification_documents: { kind: string; storage_path: string }[] }
+
+function AdminInner() {
   const lang = getLang();
-  const [queue, setQueue] = useState(VERIFY_QUEUE);
-  const [log, setLog] = useState<string[]>([]);
-  const docs = allDoctors(); const clinics = allClinics();
-  const [db, setDb] = useState<Record<string, number | null>>({});
-  useEffect(() => { Promise.all(['doctors', 'clinics', 'countries', 'cities', 'specialties'].map(async t => [t, await count(t, t === 'doctors' || t === 'clinics' ? 'status=eq.published' : '')] as const)).then(r => setDb(Object.fromEntries(r))); }, []);
-  const stats: [string, number | null][] = [
-    [t('adm.doctors'), docs.length], [t('adm.clinics'), clinics.length], [t('adm.patients'), null],
-    [t('adm.countries'), COUNTRIES.length], [t('adm.appointments'), null], [t('adm.revenue'), null], [t('adm.subs'), null],
-  ];
-  const act = (id: string, ok: boolean) => {
-    const it = queue.find(q => q.id === id); setQueue(q => q.filter(x => x.id !== id));
-    const name = it?.kind === 'doctor' ? doctorById(it.refId)?.name : clinicById(it?.refId || '')?.name;
-    setLog(l => [`${ok ? '✓ ' + t('adm.approve') : '✕ ' + t('adm.reject')}: ${name}`, ...l]);
+  const [stats, setStats] = useState<Record<string, number | null>>({});
+  const [queue, setQueue] = useState<Req[] | null>(null);
+  const [all, setAll] = useState<{ d: any[]; c: any[] }>({ d: [], c: [] });
+  const [err, setErr] = useState(''); const [busy, setBusy] = useState('');
+  const load = async () => {
+    setErr('');
+    try {
+      const keys: [string, string, string][] = [['patients', 'profiles', 'role=eq.patient'], ['doctorsAcc', 'profiles', 'role=eq.doctor'], ['clinicsAcc', 'profiles', 'role=eq.clinic'], ['doctors', 'doctors', 'status=eq.published'], ['clinics', 'clinics', 'status=eq.published'], ['appointments', 'appointments', ''], ['paid', 'payments', 'status=eq.paid'], ['subs', 'subscriptions', 'status=eq.active']];
+      const r = await Promise.all(keys.map(async ([k, tb, fl]) => [k, await count(tb, fl)] as const));
+      setStats(Object.fromEntries(r));
+      setQueue(await rest<Req[]>('verification_requests?status=eq.pending&order=created_at.asc&select=id,created_at,doctor_id,clinic_id,doctors(full_name,slug,city_id),clinics(name,slug,city_id),verification_documents(kind,storage_path)'));
+      const [d, c] = await Promise.all([rest<any[]>('doctors?select=id,slug,full_name,city_id,status,verification,created_at&order=created_at.desc&limit=200'), rest<any[]>('clinics?select=id,slug,name,city_id,status,verification,created_at&order=created_at.desc&limit=200')]);
+      setAll({ d, c });
+    } catch (x) { setErr((x as Error).message); }
   };
+  useEffect(() => { load(); }, []);
+  const decide = async (id: string, ok: boolean) => {
+    const note = ok ? null : window.prompt(tx({ en: 'Reason (shown to the provider)', so: 'Sababta (bixiyaha ayaa arkaya)' }));
+    if (!ok && note === null) return;
+    setBusy(id);
+    try { await rpc('decide_verification', { p_request: id, p_approve: ok, p_note: note }); await load(); loadLive(); } catch (x) { setErr((x as Error).message); } finally { setBusy(''); }
+  };
+  const openDoc = async (path: string) => { try { window.open(await signedUrl('verification', path), '_blank', 'noopener'); } catch (x) { setErr((x as Error).message); } };
+  const place = (id: string) => { const r = cityById(id); return r ? `${tx(r.city.name)}, ${tx(r.country.name)}` : id; };
+  const cards: [string, string][] = [[t('adm.patients'), 'patients'], [tx({ en: 'Doctor accounts', so: 'Akoonnada dhakhaatiirta' }), 'doctorsAcc'], [tx({ en: 'Clinic accounts', so: 'Akoonnada kiliinigyada' }), 'clinicsAcc'], [tx({ en: 'Published doctors', so: 'Dhakhaatiirta la daabacay' }), 'doctors'], [tx({ en: 'Published clinics', so: 'Kiliinigyada la daabacay' }), 'clinics'], [t('adm.appointments'), 'appointments'], [tx({ en: 'Paid payments', so: 'Lacag-bixinnada la bixiyay' }), 'paid'], [t('adm.subs'), 'subs']];
+  const badge = (s: string) => <span className={cx('rounded px-1.5 py-0.5 text-[11px] font-semibold', s === 'verified' || s === 'published' ? 'bg-ok-50 text-ok-600' : s === 'pending' ? 'bg-warn-50 text-warn-700' : s === 'rejected' ? 'bg-rose-50 text-rose-700' : 'bg-slate-100 text-slate-600')}>{s}</span>;
+
   return (
     <Section>
-      <div className="flex flex-wrap items-center gap-3"><h1 className="text-3xl font-extrabold tracking-tight">{t('adm.title')}</h1>{IS_SAMPLE && <SampleTag />}</div>
-      <p className="mt-2 max-w-3xl text-sm text-navy-600">{t('adm.note')}</p>
-      <div className="mt-4 rounded-2xl border border-brand-100 bg-brand-50/50 p-4 text-sm">
-        <b>Supabase:</b> <span className={SOURCE === 'supabase' ? 'text-ok-600' : 'text-warn-700'}>{SOURCE === 'supabase' ? '● connected' : SOURCE === 'offline' ? '● offline' : '● …'}</span>
-        <span className="ms-3 text-navy-600">{['doctors', 'clinics', 'countries', 'cities', 'specialties'].map(k => `${k}: ${db[k] ?? '—'}`).join(' · ')}</span>
+      <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-3xl font-extrabold tracking-tight">{t('adm.title')}</h1>
+        <Btn variant="ghost" onClick={load}><LuRefreshCw className="size-4" />{tx({ en: 'Refresh', so: 'Cusbooneysii' })}</Btn></div>
+      {err && <p className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{err}</p>}
+      <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+        {cards.map(([label, k]) => <div key={k} className="rounded-2xl border border-brand-100 p-4"><div className="text-xs text-navy-600">{label}</div><div className="mt-1 text-2xl font-extrabold">{stats[k] ?? '—'}</div></div>)}
       </div>
 
-      <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-7">
-        {stats.map(([k, v]) => (
-          <div key={k} className="rounded-2xl border border-brand-100 p-4">
-            <div className="text-xs text-navy-600">{k}</div>
-            <div className="mt-1 text-2xl font-extrabold">{v === null ? '—' : v}</div>
-            {v === null && <div className="text-[11px] text-navy-600">{tx({ en: 'No data yet', so: 'Weli xog ma jirto', ar: 'لا توجد بيانات بعد', sw: 'Hakuna data bado', fr: 'Pas encore de données', tr: 'Henüz veri yok', am: 'እስካሁን መረጃ የለም' })}</div>}
-          </div>
-        ))}
-      </div>
-
-      <h2 className="mt-10 text-xl font-bold">{t('adm.verify')} <span className="text-navy-600">({queue.length})</span></h2>
-      <p className="mt-1 flex items-center gap-2 text-xs text-warn-700"><LuShieldAlert className="size-4" aria-hidden />{t('adm.demo')}</p>
+      <h2 className="mt-10 text-xl font-bold">{t('adm.verify')} <span className="text-navy-600">({queue?.length ?? '…'})</span></h2>
       <div className="mt-4 grid gap-3">
-        {queue.length === 0 && <p className="text-sm text-navy-600">{t('adm.none')}</p>}
-        {queue.map(q => { const name = q.kind === 'doctor' ? doctorById(q.refId)?.name : clinicById(q.refId)?.name; return (
+        {queue?.length === 0 && <p className="text-sm text-navy-600">{t('adm.none')}</p>}
+        {queue?.map(q => { const name = q.doctors?.full_name || q.clinics?.name; const city = q.doctors?.city_id || q.clinics?.city_id || ''; return (
           <div key={q.id} className="flex flex-col gap-3 rounded-2xl border border-brand-100 p-4 md:flex-row md:items-center">
             <div className="min-w-0 flex-1">
-              <A to={href(lang, q.kind, q.refId)} className="font-semibold hover:text-brand-700">{name}</A> <span className="text-xs text-navy-600">· {q.kind === 'doctor' ? t('auth.doctor') : t('auth.clinic')}</span>
-              <div className="mt-1 flex flex-wrap gap-2 text-xs">{q.docs.map(d => <span key={d} className="inline-flex items-center gap-1 rounded-lg bg-brand-50 px-2 py-1 text-brand-700"><LuFileText className="size-3.5" aria-hidden />{d}</span>)}</div>
+              <b>{name}</b> <span className="text-xs text-navy-600">· {q.doctor_id ? t('auth.doctor') : t('auth.clinic')} · {place(city)} · {new Date(q.created_at).toLocaleDateString(lang)}</span>
+              <div className="mt-2 flex flex-wrap gap-2 text-xs">{q.verification_documents.map(d => <button key={d.storage_path} onClick={() => openDoc(d.storage_path)} className="inline-flex items-center gap-1 rounded-lg bg-brand-50 px-2 py-1 font-medium text-brand-700 hover:bg-brand-100"><LuFileText className="size-3.5" aria-hidden />{d.kind}</button>)}
+                {q.verification_documents.length === 0 && <span className="text-rose-700">{tx({ en: 'No documents', so: 'Dukumenti ma jiro' })}</span>}</div>
             </div>
-            <div className="flex gap-2"><Btn onClick={() => act(q.id, true)}>{t('adm.approve')}</Btn><Btn variant="ghost" onClick={() => act(q.id, false)}>{t('adm.reject')}</Btn></div>
+            <div className="flex gap-2"><Btn disabled={busy === q.id} onClick={() => decide(q.id, true)}>{t('adm.approve')}</Btn><Btn variant="ghost" disabled={busy === q.id} onClick={() => decide(q.id, false)}>{t('adm.reject')}</Btn></div>
           </div>
         ); })}
-        {log.length > 0 && <ul className="text-xs text-navy-600">{log.map((l, i) => <li key={i}>{l}</li>)}</ul>}
+      </div>
+
+      <div className="mt-10 grid gap-6 lg:grid-cols-2">
+        {([[t('adm.doctors'), all.d, 'doctor', 'full_name'], [t('adm.clinics'), all.c, 'clinic', 'name']] as const).map(([title, rows, kind, nk]) => (
+          <div key={kind}><h2 className="text-xl font-bold">{title} <span className="text-navy-600">({rows.length})</span></h2>
+            <ul className="mt-3 divide-y divide-brand-100 rounded-2xl border border-brand-100 text-sm">
+              {rows.length === 0 && <li className="px-4 py-3 text-navy-600">—</li>}
+              {rows.map((r: any) => <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
+                <span>{r.status === 'published' ? <A to={href(lang, kind, r.slug)} className="font-medium hover:text-brand-700">{r[nk]}</A> : <span className="font-medium">{r[nk]}</span>} <span className="text-xs text-navy-600">· {place(r.city_id)}</span></span>
+                <span className="flex gap-1">{badge(r.status)}{badge(r.verification)}</span></li>)}
+            </ul></div>
+        ))}
       </div>
 
       <div className="mt-10 grid gap-6 md:grid-cols-2">
         <div><h2 className="text-xl font-bold">{t('adm.geo')}</h2>
-          <ul className="mt-3 divide-y divide-brand-100 rounded-2xl border border-brand-100 text-sm">
-            {COUNTRIES.map(c => <li key={c.id} className="flex justify-between px-4 py-2.5"><span>{tx(c.name)}</span><span className="text-navy-600">{c.cities.length} · {c.currency}</span></li>)}
-          </ul></div>
+          <ul className="mt-3 divide-y divide-brand-100 rounded-2xl border border-brand-100 text-sm">{COUNTRIES.map(c => <li key={c.id} className="flex justify-between px-4 py-2.5"><span>{tx(c.name)}</span><span className="text-navy-600">{c.cities.length} · {c.currency}</span></li>)}</ul></div>
         <div><h2 className="text-xl font-bold">{t('adm.langs')}</h2>
-          <ul className="mt-3 divide-y divide-brand-100 rounded-2xl border border-brand-100 text-sm">
-            {LANGS.map(l => <li key={l.code} className="flex justify-between px-4 py-2.5"><span>{l.name}</span><span className="text-navy-600">{l.code.toUpperCase()} · {l.dir.toUpperCase()}</span></li>)}
-          </ul></div>
+          <ul className="mt-3 divide-y divide-brand-100 rounded-2xl border border-brand-100 text-sm">{LANGS.map(l => <li key={l.code} className="flex justify-between px-4 py-2.5"><span>{l.name}</span><span className="text-navy-600">{l.code.toUpperCase()} · {l.dir.toUpperCase()}</span></li>)}</ul></div>
       </div>
     </Section>
   );
