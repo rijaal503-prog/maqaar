@@ -1,53 +1,220 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://maqaar.com/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
-  <url><loc>https://maqaar.com/?r=dermatology</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://maqaar.com/?r=doctors</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://maqaar.com/?r=hospitals</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://maqaar.com/?r=skin-care</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://maqaar.com/?r=beauty-salons</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://maqaar.com/?r=spa</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://maqaar.com/?r=laser-cosmetic</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://maqaar.com/?r=hair-nail-care</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://maqaar.com/?r=skincare-products</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://maqaar.com/?r=nutrition-wellness</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://maqaar.com/?r=skin-conditions</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://maqaar.com/?r=face-care</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://maqaar.com/?r=ingredients</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://maqaar.com/?r=hair-nail-health</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://maqaar.com/?r=nutrition</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://maqaar.com/?r=articles</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://maqaar.com/?r=about</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://maqaar.com/?r=skin-conditions/acne</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://maqaar.com/?r=skin-conditions/eczema</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://maqaar.com/?r=skin-conditions/psoriasis</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://maqaar.com/?r=skin-conditions/vitiligo</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://maqaar.com/?r=skin-conditions/melasma</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://maqaar.com/?r=skin-conditions/rosacea</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://maqaar.com/?r=skin-conditions/scabies</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://maqaar.com/?r=skin-conditions/fungal</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://maqaar.com/?r=skin-conditions/dermatitis</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://maqaar.com/?r=skin-conditions/allergy</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://maqaar.com/?r=skin-conditions/hives</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://maqaar.com/?r=skin-conditions/warts</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://maqaar.com/?r=skin-conditions/keloids</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://maqaar.com/?r=skin-conditions/skincancer</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://maqaar.com/?r=skin-conditions/hyperpig</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://maqaar.com/?r=ingredients/retinol</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://maqaar.com/?r=ingredients/niacinamide</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://maqaar.com/?r=ingredients/hyaluronic</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://maqaar.com/?r=ingredients/vitc</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://maqaar.com/?r=ingredients/salicylic</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://maqaar.com/?r=ingredients/glycolic</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://maqaar.com/?r=ingredients/azelaic</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://maqaar.com/?r=ingredients/benzoyl</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://maqaar.com/?r=ingredients/ceramides</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://maqaar.com/?r=ingredients/peptides</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://maqaar.com/?r=ingredients/lactic</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://maqaar.com/?r=ingredients/zinc</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://maqaar.com/?r=ingredients/titanium</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://maqaar.com/xarun</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://maqaar.com/caawimaad.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://maqaar.com/terms.html</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
-  <url><loc>https://maqaar.com/privacy.html</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+<url><loc>https://maqaar.com/en/</loc></url>
+<url><loc>https://maqaar.com/en/doctors/</loc></url>
+<url><loc>https://maqaar.com/en/clinics/</loc></url>
+<url><loc>https://maqaar.com/en/specialties/</loc></url>
+<url><loc>https://maqaar.com/en/online/</loc></url>
+<url><loc>https://maqaar.com/en/hair-transplant/</loc></url>
+<url><loc>https://maqaar.com/en/prices/</loc></url>
+<url><loc>https://maqaar.com/en/reviews/</loc></url>
+<url><loc>https://maqaar.com/en/about/</loc></url>
+<url><loc>https://maqaar.com/en/specialty/general-dermatology/</loc></url>
+<url><loc>https://maqaar.com/en/specialty/acne/</loc></url>
+<url><loc>https://maqaar.com/en/specialty/eczema/</loc></url>
+<url><loc>https://maqaar.com/en/specialty/psoriasis/</loc></url>
+<url><loc>https://maqaar.com/en/specialty/skin-cancer/</loc></url>
+<url><loc>https://maqaar.com/en/specialty/cosmetic-dermatology/</loc></url>
+<url><loc>https://maqaar.com/en/specialty/hair-transplant/</loc></url>
+<url><loc>https://maqaar.com/en/specialty/laser-treatment/</loc></url>
+<url><loc>https://maqaar.com/en/specialty/pediatric-dermatology/</loc></url>
+<url><loc>https://maqaar.com/en/specialty/hair-scalp/</loc></url>
+<url><loc>https://maqaar.com/en/specialty/pigmentation/</loc></url>
+<url><loc>https://maqaar.com/en/specialty/skin-allergy/</loc></url>
+<url><loc>https://maqaar.com/en/city/mogadishu/</loc></url>
+<url><loc>https://maqaar.com/en/city/hargeisa/</loc></url>
+<url><loc>https://maqaar.com/en/city/nairobi/</loc></url>
+<url><loc>https://maqaar.com/en/city/garissa/</loc></url>
+<url><loc>https://maqaar.com/en/city/addis-ababa/</loc></url>
+<url><loc>https://maqaar.com/en/city/jigjiga/</loc></url>
+<url><loc>https://maqaar.com/en/city/dar-es-salaam/</loc></url>
+<url><loc>https://maqaar.com/en/city/kampala/</loc></url>
+<url><loc>https://maqaar.com/en/city/kigali/</loc></url>
+<url><loc>https://maqaar.com/en/city/djibouti-city/</loc></url>
+<url><loc>https://maqaar.com/so/</loc></url>
+<url><loc>https://maqaar.com/so/doctors/</loc></url>
+<url><loc>https://maqaar.com/so/clinics/</loc></url>
+<url><loc>https://maqaar.com/so/specialties/</loc></url>
+<url><loc>https://maqaar.com/so/online/</loc></url>
+<url><loc>https://maqaar.com/so/hair-transplant/</loc></url>
+<url><loc>https://maqaar.com/so/prices/</loc></url>
+<url><loc>https://maqaar.com/so/reviews/</loc></url>
+<url><loc>https://maqaar.com/so/about/</loc></url>
+<url><loc>https://maqaar.com/so/specialty/general-dermatology/</loc></url>
+<url><loc>https://maqaar.com/so/specialty/acne/</loc></url>
+<url><loc>https://maqaar.com/so/specialty/eczema/</loc></url>
+<url><loc>https://maqaar.com/so/specialty/psoriasis/</loc></url>
+<url><loc>https://maqaar.com/so/specialty/skin-cancer/</loc></url>
+<url><loc>https://maqaar.com/so/specialty/cosmetic-dermatology/</loc></url>
+<url><loc>https://maqaar.com/so/specialty/hair-transplant/</loc></url>
+<url><loc>https://maqaar.com/so/specialty/laser-treatment/</loc></url>
+<url><loc>https://maqaar.com/so/specialty/pediatric-dermatology/</loc></url>
+<url><loc>https://maqaar.com/so/specialty/hair-scalp/</loc></url>
+<url><loc>https://maqaar.com/so/specialty/pigmentation/</loc></url>
+<url><loc>https://maqaar.com/so/specialty/skin-allergy/</loc></url>
+<url><loc>https://maqaar.com/so/city/mogadishu/</loc></url>
+<url><loc>https://maqaar.com/so/city/hargeisa/</loc></url>
+<url><loc>https://maqaar.com/so/city/nairobi/</loc></url>
+<url><loc>https://maqaar.com/so/city/garissa/</loc></url>
+<url><loc>https://maqaar.com/so/city/addis-ababa/</loc></url>
+<url><loc>https://maqaar.com/so/city/jigjiga/</loc></url>
+<url><loc>https://maqaar.com/so/city/dar-es-salaam/</loc></url>
+<url><loc>https://maqaar.com/so/city/kampala/</loc></url>
+<url><loc>https://maqaar.com/so/city/kigali/</loc></url>
+<url><loc>https://maqaar.com/so/city/djibouti-city/</loc></url>
+<url><loc>https://maqaar.com/ar/</loc></url>
+<url><loc>https://maqaar.com/ar/doctors/</loc></url>
+<url><loc>https://maqaar.com/ar/clinics/</loc></url>
+<url><loc>https://maqaar.com/ar/specialties/</loc></url>
+<url><loc>https://maqaar.com/ar/online/</loc></url>
+<url><loc>https://maqaar.com/ar/hair-transplant/</loc></url>
+<url><loc>https://maqaar.com/ar/prices/</loc></url>
+<url><loc>https://maqaar.com/ar/reviews/</loc></url>
+<url><loc>https://maqaar.com/ar/about/</loc></url>
+<url><loc>https://maqaar.com/ar/specialty/general-dermatology/</loc></url>
+<url><loc>https://maqaar.com/ar/specialty/acne/</loc></url>
+<url><loc>https://maqaar.com/ar/specialty/eczema/</loc></url>
+<url><loc>https://maqaar.com/ar/specialty/psoriasis/</loc></url>
+<url><loc>https://maqaar.com/ar/specialty/skin-cancer/</loc></url>
+<url><loc>https://maqaar.com/ar/specialty/cosmetic-dermatology/</loc></url>
+<url><loc>https://maqaar.com/ar/specialty/hair-transplant/</loc></url>
+<url><loc>https://maqaar.com/ar/specialty/laser-treatment/</loc></url>
+<url><loc>https://maqaar.com/ar/specialty/pediatric-dermatology/</loc></url>
+<url><loc>https://maqaar.com/ar/specialty/hair-scalp/</loc></url>
+<url><loc>https://maqaar.com/ar/specialty/pigmentation/</loc></url>
+<url><loc>https://maqaar.com/ar/specialty/skin-allergy/</loc></url>
+<url><loc>https://maqaar.com/ar/city/mogadishu/</loc></url>
+<url><loc>https://maqaar.com/ar/city/hargeisa/</loc></url>
+<url><loc>https://maqaar.com/ar/city/nairobi/</loc></url>
+<url><loc>https://maqaar.com/ar/city/garissa/</loc></url>
+<url><loc>https://maqaar.com/ar/city/addis-ababa/</loc></url>
+<url><loc>https://maqaar.com/ar/city/jigjiga/</loc></url>
+<url><loc>https://maqaar.com/ar/city/dar-es-salaam/</loc></url>
+<url><loc>https://maqaar.com/ar/city/kampala/</loc></url>
+<url><loc>https://maqaar.com/ar/city/kigali/</loc></url>
+<url><loc>https://maqaar.com/ar/city/djibouti-city/</loc></url>
+<url><loc>https://maqaar.com/sw/</loc></url>
+<url><loc>https://maqaar.com/sw/doctors/</loc></url>
+<url><loc>https://maqaar.com/sw/clinics/</loc></url>
+<url><loc>https://maqaar.com/sw/specialties/</loc></url>
+<url><loc>https://maqaar.com/sw/online/</loc></url>
+<url><loc>https://maqaar.com/sw/hair-transplant/</loc></url>
+<url><loc>https://maqaar.com/sw/prices/</loc></url>
+<url><loc>https://maqaar.com/sw/reviews/</loc></url>
+<url><loc>https://maqaar.com/sw/about/</loc></url>
+<url><loc>https://maqaar.com/sw/specialty/general-dermatology/</loc></url>
+<url><loc>https://maqaar.com/sw/specialty/acne/</loc></url>
+<url><loc>https://maqaar.com/sw/specialty/eczema/</loc></url>
+<url><loc>https://maqaar.com/sw/specialty/psoriasis/</loc></url>
+<url><loc>https://maqaar.com/sw/specialty/skin-cancer/</loc></url>
+<url><loc>https://maqaar.com/sw/specialty/cosmetic-dermatology/</loc></url>
+<url><loc>https://maqaar.com/sw/specialty/hair-transplant/</loc></url>
+<url><loc>https://maqaar.com/sw/specialty/laser-treatment/</loc></url>
+<url><loc>https://maqaar.com/sw/specialty/pediatric-dermatology/</loc></url>
+<url><loc>https://maqaar.com/sw/specialty/hair-scalp/</loc></url>
+<url><loc>https://maqaar.com/sw/specialty/pigmentation/</loc></url>
+<url><loc>https://maqaar.com/sw/specialty/skin-allergy/</loc></url>
+<url><loc>https://maqaar.com/sw/city/mogadishu/</loc></url>
+<url><loc>https://maqaar.com/sw/city/hargeisa/</loc></url>
+<url><loc>https://maqaar.com/sw/city/nairobi/</loc></url>
+<url><loc>https://maqaar.com/sw/city/garissa/</loc></url>
+<url><loc>https://maqaar.com/sw/city/addis-ababa/</loc></url>
+<url><loc>https://maqaar.com/sw/city/jigjiga/</loc></url>
+<url><loc>https://maqaar.com/sw/city/dar-es-salaam/</loc></url>
+<url><loc>https://maqaar.com/sw/city/kampala/</loc></url>
+<url><loc>https://maqaar.com/sw/city/kigali/</loc></url>
+<url><loc>https://maqaar.com/sw/city/djibouti-city/</loc></url>
+<url><loc>https://maqaar.com/am/</loc></url>
+<url><loc>https://maqaar.com/am/doctors/</loc></url>
+<url><loc>https://maqaar.com/am/clinics/</loc></url>
+<url><loc>https://maqaar.com/am/specialties/</loc></url>
+<url><loc>https://maqaar.com/am/online/</loc></url>
+<url><loc>https://maqaar.com/am/hair-transplant/</loc></url>
+<url><loc>https://maqaar.com/am/prices/</loc></url>
+<url><loc>https://maqaar.com/am/reviews/</loc></url>
+<url><loc>https://maqaar.com/am/about/</loc></url>
+<url><loc>https://maqaar.com/am/specialty/general-dermatology/</loc></url>
+<url><loc>https://maqaar.com/am/specialty/acne/</loc></url>
+<url><loc>https://maqaar.com/am/specialty/eczema/</loc></url>
+<url><loc>https://maqaar.com/am/specialty/psoriasis/</loc></url>
+<url><loc>https://maqaar.com/am/specialty/skin-cancer/</loc></url>
+<url><loc>https://maqaar.com/am/specialty/cosmetic-dermatology/</loc></url>
+<url><loc>https://maqaar.com/am/specialty/hair-transplant/</loc></url>
+<url><loc>https://maqaar.com/am/specialty/laser-treatment/</loc></url>
+<url><loc>https://maqaar.com/am/specialty/pediatric-dermatology/</loc></url>
+<url><loc>https://maqaar.com/am/specialty/hair-scalp/</loc></url>
+<url><loc>https://maqaar.com/am/specialty/pigmentation/</loc></url>
+<url><loc>https://maqaar.com/am/specialty/skin-allergy/</loc></url>
+<url><loc>https://maqaar.com/am/city/mogadishu/</loc></url>
+<url><loc>https://maqaar.com/am/city/hargeisa/</loc></url>
+<url><loc>https://maqaar.com/am/city/nairobi/</loc></url>
+<url><loc>https://maqaar.com/am/city/garissa/</loc></url>
+<url><loc>https://maqaar.com/am/city/addis-ababa/</loc></url>
+<url><loc>https://maqaar.com/am/city/jigjiga/</loc></url>
+<url><loc>https://maqaar.com/am/city/dar-es-salaam/</loc></url>
+<url><loc>https://maqaar.com/am/city/kampala/</loc></url>
+<url><loc>https://maqaar.com/am/city/kigali/</loc></url>
+<url><loc>https://maqaar.com/am/city/djibouti-city/</loc></url>
+<url><loc>https://maqaar.com/fr/</loc></url>
+<url><loc>https://maqaar.com/fr/doctors/</loc></url>
+<url><loc>https://maqaar.com/fr/clinics/</loc></url>
+<url><loc>https://maqaar.com/fr/specialties/</loc></url>
+<url><loc>https://maqaar.com/fr/online/</loc></url>
+<url><loc>https://maqaar.com/fr/hair-transplant/</loc></url>
+<url><loc>https://maqaar.com/fr/prices/</loc></url>
+<url><loc>https://maqaar.com/fr/reviews/</loc></url>
+<url><loc>https://maqaar.com/fr/about/</loc></url>
+<url><loc>https://maqaar.com/fr/specialty/general-dermatology/</loc></url>
+<url><loc>https://maqaar.com/fr/specialty/acne/</loc></url>
+<url><loc>https://maqaar.com/fr/specialty/eczema/</loc></url>
+<url><loc>https://maqaar.com/fr/specialty/psoriasis/</loc></url>
+<url><loc>https://maqaar.com/fr/specialty/skin-cancer/</loc></url>
+<url><loc>https://maqaar.com/fr/specialty/cosmetic-dermatology/</loc></url>
+<url><loc>https://maqaar.com/fr/specialty/hair-transplant/</loc></url>
+<url><loc>https://maqaar.com/fr/specialty/laser-treatment/</loc></url>
+<url><loc>https://maqaar.com/fr/specialty/pediatric-dermatology/</loc></url>
+<url><loc>https://maqaar.com/fr/specialty/hair-scalp/</loc></url>
+<url><loc>https://maqaar.com/fr/specialty/pigmentation/</loc></url>
+<url><loc>https://maqaar.com/fr/specialty/skin-allergy/</loc></url>
+<url><loc>https://maqaar.com/fr/city/mogadishu/</loc></url>
+<url><loc>https://maqaar.com/fr/city/hargeisa/</loc></url>
+<url><loc>https://maqaar.com/fr/city/nairobi/</loc></url>
+<url><loc>https://maqaar.com/fr/city/garissa/</loc></url>
+<url><loc>https://maqaar.com/fr/city/addis-ababa/</loc></url>
+<url><loc>https://maqaar.com/fr/city/jigjiga/</loc></url>
+<url><loc>https://maqaar.com/fr/city/dar-es-salaam/</loc></url>
+<url><loc>https://maqaar.com/fr/city/kampala/</loc></url>
+<url><loc>https://maqaar.com/fr/city/kigali/</loc></url>
+<url><loc>https://maqaar.com/fr/city/djibouti-city/</loc></url>
+<url><loc>https://maqaar.com/tr/</loc></url>
+<url><loc>https://maqaar.com/tr/doctors/</loc></url>
+<url><loc>https://maqaar.com/tr/clinics/</loc></url>
+<url><loc>https://maqaar.com/tr/specialties/</loc></url>
+<url><loc>https://maqaar.com/tr/online/</loc></url>
+<url><loc>https://maqaar.com/tr/hair-transplant/</loc></url>
+<url><loc>https://maqaar.com/tr/prices/</loc></url>
+<url><loc>https://maqaar.com/tr/reviews/</loc></url>
+<url><loc>https://maqaar.com/tr/about/</loc></url>
+<url><loc>https://maqaar.com/tr/specialty/general-dermatology/</loc></url>
+<url><loc>https://maqaar.com/tr/specialty/acne/</loc></url>
+<url><loc>https://maqaar.com/tr/specialty/eczema/</loc></url>
+<url><loc>https://maqaar.com/tr/specialty/psoriasis/</loc></url>
+<url><loc>https://maqaar.com/tr/specialty/skin-cancer/</loc></url>
+<url><loc>https://maqaar.com/tr/specialty/cosmetic-dermatology/</loc></url>
+<url><loc>https://maqaar.com/tr/specialty/hair-transplant/</loc></url>
+<url><loc>https://maqaar.com/tr/specialty/laser-treatment/</loc></url>
+<url><loc>https://maqaar.com/tr/specialty/pediatric-dermatology/</loc></url>
+<url><loc>https://maqaar.com/tr/specialty/hair-scalp/</loc></url>
+<url><loc>https://maqaar.com/tr/specialty/pigmentation/</loc></url>
+<url><loc>https://maqaar.com/tr/specialty/skin-allergy/</loc></url>
+<url><loc>https://maqaar.com/tr/city/mogadishu/</loc></url>
+<url><loc>https://maqaar.com/tr/city/hargeisa/</loc></url>
+<url><loc>https://maqaar.com/tr/city/nairobi/</loc></url>
+<url><loc>https://maqaar.com/tr/city/garissa/</loc></url>
+<url><loc>https://maqaar.com/tr/city/addis-ababa/</loc></url>
+<url><loc>https://maqaar.com/tr/city/jigjiga/</loc></url>
+<url><loc>https://maqaar.com/tr/city/dar-es-salaam/</loc></url>
+<url><loc>https://maqaar.com/tr/city/kampala/</loc></url>
+<url><loc>https://maqaar.com/tr/city/kigali/</loc></url>
+<url><loc>https://maqaar.com/tr/city/djibouti-city/</loc></url>
 </urlset>
