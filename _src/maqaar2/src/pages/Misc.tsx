@@ -41,7 +41,7 @@ export function Compare() {
           <table className="w-full min-w-[640px]">
             <thead><tr><th />{(docs.length ? docs : cls).map(x => (
               <th key={x.id} scope="col" className="pb-4 pe-4 text-start align-top">
-                <div className="flex items-start gap-3"><Avatar name={x.name} size="sm" square={!!cls.length} /><div><A to={href(lang, docs.length ? 'doctor' : 'clinic', x.id)} className="font-bold hover:text-brand-700">{x.name}</A><div className="mt-1"><SampleTag /></div></div>
+                <div className="flex items-start gap-3"><Avatar name={x.name} size="sm" square={!!cls.length} /><div><A to={href(lang, docs.length ? 'doctor' : 'clinic', x.id)} className="font-bold hover:text-brand-700">{x.name}</A><div className="mt-1">{x.sample && <SampleTag />}</div></div>
                   <button onClick={() => toggleCompare({ kind: kind!, id: x.id })} className="ms-auto rounded-full p-1 text-navy-600 hover:bg-brand-50" aria-label={t('cmp.remove')}><LuX className="size-4" /></button></div>
               </th>))}</tr></thead>
             <tbody>
@@ -91,7 +91,7 @@ export function Prices() {
           <tbody>
             {docs.map(d => (
               <tr key={d.id} className="border-t border-brand-100">
-                <td className="px-4 py-3"><A to={href(lang, 'doctor', d.id)} className="font-semibold hover:text-brand-700">{d.name}</A> <SampleTag /></td>
+                <td className="px-4 py-3"><A to={href(lang, 'doctor', d.id)} className="font-semibold hover:text-brand-700">{d.name}</A> {d.sample && <SampleTag />}</td>
                 <td className="px-4 py-3 text-navy-600">{placeName(d.city)}</td>
                 <td className="px-4 py-3 font-semibold">{fmtMoney(d.price.initial, cur)}</td>
                 <td className="px-4 py-3">{d.price.followup ? fmtMoney(d.price.followup, cur) : '—'}</td>

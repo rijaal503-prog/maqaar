@@ -3,7 +3,9 @@ import { LuFileText, LuShieldAlert } from 'react-icons/lu';
 import { t, tx, getLang, LANGS } from '../lib/i18n';
 import { href } from '../lib/router';
 import { COUNTRIES } from '../data/geo';
-import { allDoctors, allClinics, doctorById, clinicById, IS_SAMPLE } from '../lib/data';
+import { allDoctors, allClinics, doctorById, clinicById, IS_SAMPLE, SOURCE } from '../lib/data';
+import { count } from '../lib/supa';
+import { useEffect } from 'react';
 import { VERIFY_QUEUE } from '../data/sample';
 import { A, Section, SampleTag, Btn } from '../components/ui';
 
@@ -16,6 +18,8 @@ export default function Admin() {
   const [queue, setQueue] = useState(VERIFY_QUEUE);
   const [log, setLog] = useState<string[]>([]);
   const docs = allDoctors(); const clinics = allClinics();
+  const [db, setDb] = useState<Record<string, number | null>>({});
+  useEffect(() => { Promise.all(['doctors', 'clinics', 'countries', 'cities', 'specialties'].map(async t => [t, await count(t, t === 'doctors' || t === 'clinics' ? 'status=eq.published' : '')] as const)).then(r => setDb(Object.fromEntries(r))); }, []);
   const stats: [string, number | null][] = [
     [t('adm.doctors'), docs.length], [t('adm.clinics'), clinics.length], [t('adm.patients'), null],
     [t('adm.countries'), COUNTRIES.length], [t('adm.appointments'), null], [t('adm.revenue'), null], [t('adm.subs'), null],
@@ -29,6 +33,10 @@ export default function Admin() {
     <Section>
       <div className="flex flex-wrap items-center gap-3"><h1 className="text-3xl font-extrabold tracking-tight">{t('adm.title')}</h1>{IS_SAMPLE && <SampleTag />}</div>
       <p className="mt-2 max-w-3xl text-sm text-navy-600">{t('adm.note')}</p>
+      <div className="mt-4 rounded-2xl border border-brand-100 bg-brand-50/50 p-4 text-sm">
+        <b>Supabase:</b> <span className={SOURCE === 'supabase' ? 'text-ok-600' : 'text-warn-700'}>{SOURCE === 'supabase' ? '● connected' : SOURCE === 'offline' ? '● offline' : '● …'}</span>
+        <span className="ms-3 text-navy-600">{['doctors', 'clinics', 'countries', 'cities', 'specialties'].map(k => `${k}: ${db[k] ?? '—'}`).join(' · ')}</span>
+      </div>
 
       <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-7">
         {stats.map(([k, v]) => (

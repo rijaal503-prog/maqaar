@@ -2,13 +2,15 @@ import React from 'react';
 import { hydrateRoot, createRoot } from 'react-dom/client';
 import App from './App';
 import { useLocation, navigate, BASE } from './lib/router';
+import { loadLive, onData } from './lib/data';
 import { detectLang, LANG_CODES } from './lib/i18n';
 
 function Root() {
   const url = useLocation();
   // First render must match the prerendered HTML, which was built without a query string.
   const [ready, setReady] = React.useState(false);
-  React.useEffect(() => setReady(true), []);
+  const [, setVer] = React.useState(0);
+  React.useEffect(() => { setReady(true); const off = onData(() => setVer(v => v + 1)); loadLive(); return off; }, []);
   return <App url={ready ? url : url.split('?')[0]} />;
 }
 

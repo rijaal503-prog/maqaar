@@ -92,7 +92,7 @@ export function DoctorProfile({ id }: { id?: string }) {
           <div className="flex flex-col gap-5 rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50 to-white p-6 sm:flex-row">
             <Avatar name={d.name} size="lg" />
             <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2"><SampleTag /><VerifyBadge s={d.verified} />{d.online && <OnlineChip />}</div>
+              <div className="flex flex-wrap items-center gap-2">{d.sample && <SampleTag />}<VerifyBadge s={d.verified} />{d.online && <OnlineChip />}</div>
               <h1 className="mt-2 text-3xl font-extrabold tracking-tight">{d.name}</h1>
               <p className="text-navy-600">{d.title}</p>
               <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-navy-800">
@@ -142,7 +142,7 @@ export function ClinicProfile({ id }: { id?: string }) {
       <div className="flex flex-col gap-5 rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50 to-white p-6 sm:flex-row">
         <Avatar name={c.name} size="lg" square />
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2"><SampleTag /><VerifyBadge s={c.verified} /></div>
+          <div className="flex flex-wrap items-center gap-2">{c.sample && <SampleTag />}<VerifyBadge s={c.verified} /></div>
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight">{c.name}</h1>
           <p className="mt-1 flex items-center gap-1.5 text-navy-800"><LuMapPin className="size-4 text-brand-600" aria-hidden />{c.address} · {placeName(c.city)}</p>
           <div className="mt-2"><Rating value={c.rating} count={c.reviewCount} /></div>
