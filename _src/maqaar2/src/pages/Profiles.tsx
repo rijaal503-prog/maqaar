@@ -1,0 +1,178 @@
+import React, { useState } from 'react';
+import { LuMapPin, LuBuilding2, LuGraduationCap, LuBriefcase, LuGlobe, LuClock, LuPhone, LuInfo, LuVideo, LuChevronLeft, LuChevronRight, LuUser } from 'react-icons/lu';
+import { t, tx, getLang } from '../lib/i18n';
+import { href } from '../lib/router';
+import { specById, fmtMoney } from '../data/geo';
+import { clinicById, doctorById, doctorsAtClinic, weekSlots } from '../lib/data';
+import { useStore } from '../lib/store';
+import type { Doctor, Clinic } from '../data/sample';
+import { A, Avatar, SampleTag, VerifyBadge, OnlineChip, Rating, cx } from '../components/ui';
+import { CardActions, DoctorCard, langNames, placeName, useMounted } from '../components/Cards';
+import NotFound from './NotFound';
+
+function MapEmbed({ lat, lng, label }: { lat: number; lng: number; label: string }) {
+  const d = 0.008; const bbox = [lng - d, lat - d, lng + d, lat + d].join(',');
+  return <iframe title={label} loading="lazy" className="h-56 w-full rounded-2xl border border-brand-100" src={`https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat},${lng}`} />;
+}
+
+function Block({ icon: I, title, children }: { icon: typeof LuInfo; title: string; children: React.ReactNode }) {
+  return (
+    <section className="border-t border-brand-100 py-6 first:border-0 first:pt-0">
+      <h2 className="mb-3 flex items-center gap-2 text-lg font-bold"><I className="size-5 text-brand-600" aria-hidden />{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function PriceRows({ d, cur }: { d: Doctor; cur: string }) {
+  const rows: [string, number | undefined][] = [[t('p.initial'), d.price.initial], [t('p.followup'), d.price.followup], [t('p.onlinePrice'), d.online ? d.price.online : undefined]];
+  return (
+    <dl className="divide-y divide-brand-100 rounded-2xl border border-brand-100">
+      {rows.filter(r => r[1]).map(([k, v]) => (
+        <div key={k} className="flex items-center justify-between px-4 py-3 text-sm"><dt>{k}</dt><dd className="font-semibold">{fmtMoney(v!, cur)}{cur !== 'USD' && <span className="ms-2 text-xs font-normal text-navy-600">({fmtMoney(v!)})</span>}</dd></div>
+      ))}
+      <div className="px-4 py-2 text-xs text-navy-600">{d.price.status === 'confirmed' ? '✓ ' + t('p.confirmed') : t('p.estimated')}{cur !== 'USD' && ' · ' + t('prices.rates')}</div>
+    </dl>
+  );
+}
+
+/** Booking widget in the style of the reference: mode switch, address, day columns with slots. */
+function BookingWidget({ d }: { d: Doctor }) {
+  const m = useMounted(); const lang = getLang(); const cl = d.clinicId ? clinicById(d.clinicId) : undefined;
+  const [mode, setMode] = useState<'clinic' | 'online'>(d.inClinic ? 'clinic' : 'online');
+  const [off, setOff] = useState(0); const [pick, setPick] = useState<string | null>(null);
+  const loc = lang;
+  const wk = m ? weekSlots(d, new Date(Date.now() + off * 86400000 * 3)).slice(0, 3) : [];
+  return (
+    <div id="book" className="scroll-mt-28 rounded-3xl border border-brand-100 bg-white p-5 shadow-[0_10px_40px_-20px_rgba(11,37,69,0.35)]">
+      <h2 className="text-lg font-bold">{t('p.book')}</h2>
+      {d.online && d.inClinic && (
+        <div className="mt-3 grid grid-cols-2 rounded-full bg-brand-50 p-1 text-sm font-semibold" role="tablist">
+          {(['clinic', 'online'] as const).map(k => <button key={k} role="tab" aria-selected={mode === k} onClick={() => setMode(k)} className={cx('rounded-full py-2', mode === k ? 'bg-white text-brand-700 shadow-sm' : 'text-navy-600')}>{k === 'clinic' ? t('p.inclinic') : t('p.online')}</button>)}
+        </div>
+      )}
+      <div className="mt-4 flex items-start gap-2 text-sm text-navy-800">
+        {mode === 'clinic' ? <><LuMapPin className="mt-0.5 size-4 shrink-0 text-brand-600" aria-hidden /><span>{cl ? <>{cl.name}<br /><span className="text-navy-600">{cl.address}</span></> : placeName(d.city)}</span></>
+          : <><LuVideo className="mt-0.5 size-4 shrink-0 text-brand-600" aria-hidden /><span>{t('p.online')}</span></>}
+      </div>
+      <div className="mt-2 text-sm"><span className="text-navy-600">{t('p.initial')}: </span><b>{fmtMoney(mode === 'online' && d.price.online ? d.price.online : d.price.initial)}</b></div>
+      <div className="mt-4 flex items-start gap-1">
+        <button disabled={off === 0} onClick={() => setOff(o => o - 1)} className="mt-3 rounded-full p-1 text-brand-700 disabled:opacity-30" aria-label="Previous days"><LuChevronLeft className="size-5 rtl:rotate-180" /></button>
+        <div className="grid flex-1 grid-cols-3 gap-2">
+          {!m && <div className="col-span-3 h-48" />}
+          {wk.map((w, i) => (
+            <div key={i} className="text-center">
+              <div className="text-xs font-semibold">{w.date.toLocaleDateString(loc, { weekday: 'short' })}</div>
+              <div className="mb-2 text-[11px] text-navy-600">{w.date.toLocaleDateString(loc, { day: 'numeric', month: 'short' })}</div>
+              <div className="grid gap-1.5">
+                {w.slots.length === 0 && <div className="rounded-lg bg-slate-50 py-2 text-xs text-slate-400">—</div>}
+                {w.slots.map(s => { const k = w.date.toDateString() + s; return (
+                  <button key={s} onClick={() => setPick(k)} aria-pressed={pick === k} className={cx('rounded-lg py-2 text-xs font-semibold', pick === k ? 'bg-brand-600 text-white' : 'bg-brand-50 text-brand-700 hover:bg-brand-100')}>{s}</button>
+                ); })}
+              </div>
+            </div>
+          ))}
+        </div>
+        <button disabled={off >= 3} onClick={() => setOff(o => o + 1)} className="mt-3 rounded-full p-1 text-brand-700 disabled:opacity-30" aria-label="Next days"><LuChevronRight className="size-5 rtl:rotate-180" /></button>
+      </div>
+      {pick && <p role="status" className="mt-4 rounded-xl bg-warn-50 p-3 text-xs text-warn-700">{t('p.bookSoon')}</p>}
+    </div>
+  );
+}
+
+export function DoctorProfile({ id }: { id?: string }) {
+  const d = id ? doctorById(id) : undefined; const lang = getLang(); const { currency } = useStore(); const m = useMounted();
+  if (!d) return <NotFound />;
+  const cl = d.clinicId ? clinicById(d.clinicId) : undefined;
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <nav className="mb-4 text-sm text-navy-600" aria-label="Breadcrumb"><A to={href(lang, 'doctors')} className="hover:underline">{t('nav.doctors')}</A> / <A to={href(lang, 'city', d.city)} className="hover:underline">{placeName(d.city).split(',')[0]}</A> / <span className="text-navy-900">{d.name}</span></nav>
+      <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
+        <div>
+          <div className="flex flex-col gap-5 rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50 to-white p-6 sm:flex-row">
+            <Avatar name={d.name} size="lg" />
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2"><SampleTag /><VerifyBadge s={d.verified} />{d.online && <OnlineChip />}</div>
+              <h1 className="mt-2 text-3xl font-extrabold tracking-tight">{d.name}</h1>
+              <p className="text-navy-600">{d.title}</p>
+              <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-navy-800">
+                <span className="flex items-center gap-1.5"><LuMapPin className="size-4 text-brand-600" aria-hidden />{placeName(d.city)}</span>
+                <span className="flex items-center gap-1.5"><LuBriefcase className="size-4 text-brand-600" aria-hidden />{d.years} {t('p.years')}</span>
+              </div>
+              <div className="mt-2"><Rating value={d.rating} count={d.reviewCount} /></div>
+              <div className="mt-4"><CardActions kind="doctor" id={d.id} /></div>
+            </div>
+          </div>
+
+          <div className="mt-8">
+            <Block icon={LuInfo} title={t('p.about')}><p className="text-navy-800">{d.about}</p>
+              <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+                <div><dt className="text-navy-600">{t('p.languages')}</dt><dd className="font-medium">{langNames(d.languages as string[])}</dd></div>
+                <div><dt className="text-navy-600">{t('p.patients')}</dt><dd className="font-medium">{d.kids ? t('p.adultsKids') : t('p.adults')}</dd></div>
+                <div><dt className="text-navy-600">{t('p.hours')}</dt><dd className="font-medium">{d.hours}</dd></div>
+              </dl>
+            </Block>
+            <Block icon={LuUser} title={t('p.expertise')}>
+              <div className="flex flex-wrap gap-2">{d.specialties.map(s => <A key={s} to={href(lang, 'specialty', s)} className="rounded-full bg-brand-50 px-3 py-1 text-sm text-brand-700 hover:bg-brand-100">{tx(specById(s)?.name)}</A>)}</div>
+            </Block>
+            <Block icon={LuGraduationCap} title={t('p.qualifications')}><ul className="list-disc space-y-1 ps-5 text-navy-800">{d.qualifications.map(q => <li key={q}>{q}</li>)}</ul></Block>
+            <Block icon={LuBriefcase} title={t('p.experience')}><ul className="list-disc space-y-1 ps-5 text-navy-800">{d.experience.map(q => <li key={q}>{q}</li>)}</ul></Block>
+            <Block icon={LuGlobe} title={t('p.services')}><PriceRows d={d} cur={m ? currency : 'USD'} /></Block>
+            {cl && <Block icon={LuBuilding2} title={t('p.clinic')}>
+              <A to={href(lang, 'clinic', cl.id)} className="font-semibold text-brand-700 hover:underline">{cl.name}</A>
+              <p className="mb-3 text-sm text-navy-600">{cl.address}</p>
+              <MapEmbed lat={cl.lat} lng={cl.lng} label={cl.name} />
+            </Block>}
+            <Block icon={LuInfo} title={t('rev.title')}><p className="text-sm text-navy-600">{t('p.noReviews')}. {t('rev.sub')}</p></Block>
+          </div>
+        </div>
+        <aside className="lg:sticky lg:top-28 lg:self-start"><BookingWidget d={d} /></aside>
+      </div>
+    </div>
+  );
+}
+
+export function ClinicProfile({ id }: { id?: string }) {
+  const c = id ? clinicById(id) : undefined; const lang = getLang(); const { currency } = useStore(); const m = useMounted();
+  if (!c) return <NotFound />;
+  const team = doctorsAtClinic(c.id); const cur = m ? currency : 'USD';
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <nav className="mb-4 text-sm text-navy-600" aria-label="Breadcrumb"><A to={href(lang, 'clinics')} className="hover:underline">{t('nav.clinics')}</A> / <span className="text-navy-900">{c.name}</span></nav>
+      <div className="flex flex-col gap-5 rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50 to-white p-6 sm:flex-row">
+        <Avatar name={c.name} size="lg" square />
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2"><SampleTag /><VerifyBadge s={c.verified} /></div>
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight">{c.name}</h1>
+          <p className="mt-1 flex items-center gap-1.5 text-navy-800"><LuMapPin className="size-4 text-brand-600" aria-hidden />{c.address} · {placeName(c.city)}</p>
+          <div className="mt-2"><Rating value={c.rating} count={c.reviewCount} /></div>
+          <div className="mt-4 flex flex-wrap gap-2"><CardActions kind="clinic" id={c.id} />{team.length > 0 && <a href="#team" className="rounded-full bg-brand-600 px-4 py-1.5 text-xs font-semibold text-white">{t('p.book')}</a>}</div>
+        </div>
+      </div>
+      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_340px]">
+        <div>
+          <Block icon={LuInfo} title={t('p.about')}><p className="text-navy-800">{c.about}</p>
+            <div className="mt-3 flex flex-wrap gap-2">{c.specialties.map(s => <A key={s} to={href(lang, 'specialty', s)} className="rounded-full bg-brand-50 px-3 py-1 text-sm text-brand-700">{tx(specById(s)?.name)}</A>)}</div></Block>
+          <Block icon={LuGlobe} title={t('p.services')}>
+            <dl className="divide-y divide-brand-100 rounded-2xl border border-brand-100">
+              {c.services.map(s => <div key={s.name} className="flex items-center justify-between gap-3 px-4 py-3 text-sm"><dt>{s.name}</dt><dd className="text-end"><b>{fmtMoney(s.usd, cur)}</b><span className={cx('ms-2 rounded px-1.5 py-0.5 text-[11px]', s.status === 'confirmed' ? 'bg-ok-50 text-ok-600' : 'bg-slate-100 text-slate-600')}>{s.status === 'confirmed' ? t('p.confirmed') : t('p.estimated')}</span></dd></div>)}
+            </dl>
+          </Block>
+          {c.hairTransplant && <Block icon={LuInfo} title={tx(specById('hair-transplant')?.name)}><p className="rounded-xl bg-brand-50 p-4 text-sm text-navy-800">{t('p.consent')}</p></Block>}
+          <div id="team" className="scroll-mt-28"><Block icon={LuUser} title={t('p.team')}>
+            <div className="grid gap-4">{team.map(d => <DoctorCard key={d.id} d={d} />)}{team.length === 0 && <p className="text-sm text-navy-600">—</p>}</div>
+          </Block></div>
+        </div>
+        <aside className="grid content-start gap-4 lg:sticky lg:top-28 lg:self-start">
+          <MapEmbed lat={c.lat} lng={c.lng} label={c.name} />
+          <div className="rounded-2xl border border-brand-100 p-4 text-sm">
+            <p className="flex items-center gap-2"><LuClock className="size-4 text-brand-600" aria-hidden /><b>{t('p.openHours')}</b></p><p className="ms-6 text-navy-800">{t('p.days')} {c.hours}</p>
+            <p className="mt-3 flex items-center gap-2"><LuPhone className="size-4 text-brand-600" aria-hidden /><b>{t('p.contact')}</b></p><p className="ms-6 text-navy-800" dir="ltr">{c.phone}</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+export type { Doctor, Clinic };

@@ -1,0 +1,96 @@
+import React, { useMemo, useState } from 'react';
+import { LuSlidersHorizontal } from 'react-icons/lu';
+import { t, tx, getLang, LANGS } from '../lib/i18n';
+import { href, navigate, type Route } from '../lib/router';
+import { cityById, specById, countryById } from '../data/geo';
+import { searchDoctors, searchClinics, type DoctorFilter } from '../lib/data';
+import { SearchBar } from '../components/Search';
+import { DoctorCard, ClinicCard } from '../components/Cards';
+import { A, Section, cx } from '../components/ui';
+
+export interface DirProps {
+  route: Route; kind: 'doctors' | 'clinics';
+  fixed?: DoctorFilter & { hair?: boolean }; title?: string; intro?: string; emptyCta?: boolean;
+}
+
+const chk = 'size-4 rounded border-brand-200 accent-brand-600';
+
+export default function Directory({ route, kind, fixed = {}, title, intro, emptyCta }: DirProps) {
+  const lang = getLang(); const q = route.q;
+  const qCity = q.get('city') || undefined;
+  const base = { q: q.get('q') || undefined, country: q.get('country') || (qCity ? cityById(qCity)?.country.id : undefined), city: qCity, spec: q.get('spec') || undefined, ...fixed };
+  const [f, setF] = useState<DoctorFilter>({ sort: 'rel' });
+  const [showF, setShowF] = useState(false);
+  const all = { ...base, ...f };
+  const docs = useMemo(() => kind === 'doctors' ? searchDoctors(all) : [], [JSON.stringify(all), kind]);
+  const clinics = useMemo(() => kind === 'clinics' ? searchClinics(all) : [], [JSON.stringify(all), kind]);
+  const n = kind === 'doctors' ? docs.length : clinics.length;
+  const pageTitle = title || (() => {
+    const parts = [kind === 'doctors' ? t('nav.doctors') : t('nav.clinics')];
+    if (base.spec) parts[0] = tx(specById(base.spec)?.name);
+    if (base.city) parts.push(tx(cityById(base.city)?.city.name)); else if (base.country) parts.push(tx(countryById(base.country)?.name));
+    return parts.join(' · ');
+  })();
+  const set = (p: Partial<DoctorFilter>) => setF({ ...f, ...p });
+  const clear = () => { setF({ sort: 'rel' }); if (!title) navigate(href(lang, kind), true); };
+
+  const filters = (
+    <div className="grid gap-5 text-sm">
+      {kind === 'doctors' && <>
+        <label className="flex items-center gap-2"><input type="checkbox" className={chk} checked={!!f.online} onChange={e => set({ online: e.target.checked || undefined })} />{t('f.online')}</label>
+        <label className="flex items-center gap-2"><input type="checkbox" className={chk} checked={!!f.kids} onChange={e => set({ kids: e.target.checked || undefined })} />{tx({ en: 'Sees children', so: 'Carruurta wuu arkaa', ar: 'يعالج الأطفال', sw: 'Huona watoto', fr: 'Reçoit les enfants', tr: 'Çocuk hasta kabul eder', am: 'ልጆችን ያክማል' })}</label>
+      </>}
+      <label className="flex items-center gap-2"><input type="checkbox" className={chk} checked={!!f.verified} onChange={e => set({ verified: e.target.checked || undefined })} />{t('f.verified')}</label>
+      {kind === 'doctors' && <>
+        <label className="grid gap-1"><span className="font-medium">{t('f.language')}</span>
+          <select value={f.lang || ''} onChange={e => set({ lang: e.target.value || undefined })} className="rounded-xl border border-brand-200 px-3 py-2">
+            <option value="">{t('f.any')}</option>{LANGS.map(l => <option key={l.code} value={l.code}>{l.name}</option>)}
+          </select></label>
+        <label className="grid gap-1"><span className="font-medium">{t('f.maxPrice')}: {f.maxPrice ? '$' + f.maxPrice : t('f.any')}</span>
+          <input type="range" min={5} max={50} step={5} value={f.maxPrice || 50} onChange={e => set({ maxPrice: +e.target.value >= 50 ? undefined : +e.target.value })} className="accent-brand-600" /></label>
+      </>}
+      <button onClick={clear} className="justify-self-start text-sm font-semibold text-brand-700 hover:underline">{t('f.clear')}</button>
+    </div>
+  );
+
+  return (
+    <>
+      <div className="border-b border-brand-100 bg-brand-50/60">
+        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+          {!title && <SearchBar compact initial={base} target={kind} key={route.path + route.q.toString()} />}
+          <h1 className={cx('text-2xl font-extrabold tracking-tight md:text-3xl', !title && 'mt-6')}>{pageTitle}</h1>
+          {intro && <p className="mt-2 max-w-3xl text-navy-600">{intro}</p>}
+        </div>
+      </div>
+      <Section className="pt-6">
+        <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
+          <aside className="lg:sticky lg:top-24 lg:self-start">
+            <button className="mb-3 inline-flex items-center gap-2 rounded-full border border-brand-200 px-4 py-2 text-sm font-semibold lg:hidden" aria-expanded={showF} onClick={() => setShowF(s => !s)}><LuSlidersHorizontal className="size-4" />{t('f.filters')}</button>
+            <div className={cx('rounded-2xl border border-brand-100 p-4 lg:block', showF ? 'block' : 'hidden')}>
+              <h2 className="mb-4 hidden text-sm font-bold lg:block">{t('f.filters')}</h2>{filters}
+            </div>
+          </aside>
+          <div>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-navy-600" aria-live="polite"><b className="text-navy-900">{n}</b> {t('f.results')}</p>
+              {kind === 'doctors' && <label className="flex items-center gap-2 text-sm"><span className="text-navy-600">{t('f.sort')}</span>
+                <select value={f.sort} onChange={e => set({ sort: e.target.value as DoctorFilter['sort'] })} className="rounded-full border border-brand-200 px-3 py-1.5">
+                  <option value="rel">{t('f.sortRel')}</option><option value="price">{t('f.sortPrice')}</option><option value="rating">{t('f.sortRating')}</option>
+                </select></label>}
+            </div>
+            <div className="grid gap-4">
+              {docs.map(d => <DoctorCard key={d.id} d={d} />)}
+              {clinics.map(c => <ClinicCard key={c.id} c={c} />)}
+              {n === 0 && (
+                <div className="rounded-3xl border border-dashed border-brand-200 p-10 text-center">
+                  <p className="text-navy-800">{emptyCta ? t('city.empty') : t('f.none')}</p>
+                  <A to={href(lang, emptyCta ? 'signup' : kind, undefined, emptyCta ? { as: 'doctor' } : undefined)} className="mt-4 inline-block rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white">{emptyCta ? t('home.prosCta') : t('f.clear')}</A>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </Section>
+    </>
+  );
+}
