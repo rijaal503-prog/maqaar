@@ -50,7 +50,7 @@ function Page({ r }: { r: Route }) {
     case 'clinics': return <Directory route={r} kind="clinics" />;
     case 'specialties': return <Specialties />;
     case 'specialty': { const sp = specById(r.id || ''); return sp ? <Directory key={sp.id} route={r} kind="doctors" fixed={{ spec: sp.id }} title={tx(sp.name)} intro={tx(sp.desc)} emptyCta /> : <NotFound />; }
-    case 'city': { const c = cityById(r.id || ''); return c ? <Directory key={c.city.id} route={r} kind="doctors" fixed={{ city: c.city.id }} title={`${t('city.title')} ${tx(c.city.name)}`} intro={`${c.country.flag} ${tx(c.country.name)}`} emptyCta /> : <NotFound />; }
+    case 'city': { const c = cityById(r.id || ''); return c ? <Directory key={c.city.id} route={r} kind="doctors" fixed={{ city: c.city.id }} title={`${t('city.title')} ${tx(c.city.name)}`} intro={tx(c.country.name)} emptyCta /> : <NotFound />; }
     case 'online': return <Directory route={r} kind="doctors" fixed={{ online: true }} title={t('online.title')} />;
     case 'hair-transplant': return <Directory route={r} kind="clinics" fixed={{ hair: true }} title={t('hair.title')} intro={t('hair.sub')} />;
     case 'doctor': return <DoctorProfile id={r.id} />;

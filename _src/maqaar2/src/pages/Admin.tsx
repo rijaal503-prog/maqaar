@@ -59,7 +59,7 @@ export default function Admin() {
       <div className="mt-10 grid gap-6 md:grid-cols-2">
         <div><h2 className="text-xl font-bold">{t('adm.geo')}</h2>
           <ul className="mt-3 divide-y divide-brand-100 rounded-2xl border border-brand-100 text-sm">
-            {COUNTRIES.map(c => <li key={c.id} className="flex justify-between px-4 py-2.5"><span>{c.flag} {tx(c.name)}</span><span className="text-navy-600">{c.cities.length} · {c.currency}</span></li>)}
+            {COUNTRIES.map(c => <li key={c.id} className="flex justify-between px-4 py-2.5"><span>{tx(c.name)}</span><span className="text-navy-600">{c.cities.length} · {c.currency}</span></li>)}
           </ul></div>
         <div><h2 className="text-xl font-bold">{t('adm.langs')}</h2>
           <ul className="mt-3 divide-y divide-brand-100 rounded-2xl border border-brand-100 text-sm">

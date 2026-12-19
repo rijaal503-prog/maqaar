@@ -26,7 +26,7 @@ export default function Home() {
           <div className="mt-6 flex flex-wrap gap-2">
             {COUNTRIES.map(c => (
               <A key={c.id} to={href(lang, 'doctors', undefined, { country: c.id })} className="inline-flex items-center gap-1.5 rounded-full border border-brand-100 bg-white px-3 py-1.5 text-sm text-navy-800 hover:border-brand-300 hover:text-brand-700">
-                <span aria-hidden>{c.flag}</span>{tx(c.name)}
+                {tx(c.name)}
               </A>
             ))}
           </div>
@@ -72,7 +72,7 @@ export default function Home() {
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {SEO_CITIES.map(id => { const r = cityById(id)!; const n = countDoctors({ city: id }); return (
             <A key={id} to={href(lang, 'city', id)} className="flex items-center justify-between rounded-2xl border border-brand-100 px-4 py-3 hover:border-brand-300">
-              <span><span className="block font-semibold">{tx(r.city.name)}</span><span className="text-xs text-navy-600">{r.country.flag} {tx(r.country.name)}</span></span>
+              <span><span className="block font-semibold">{tx(r.city.name)}</span><span className="text-xs text-navy-600">{tx(r.country.name)}</span></span>
               <span className="text-sm font-semibold text-brand-700">{n}</span>
             </A>
           ); })}

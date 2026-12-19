@@ -30,7 +30,7 @@ export function SearchBar({ initial = {}, compact, target = 'doctors' }: { initi
         <span className="sr-only">{t('search.country')}</span>
         <select value={v.country || ''} onChange={e => setV({ ...v, country: e.target.value || undefined, city: undefined })} className={sel}>
           <option value="">{t('search.allCountries')}</option>
-          {COUNTRIES.map(c => <option key={c.id} value={c.id}>{c.flag} {tx(c.name)}</option>)}
+          {COUNTRIES.map(c => <option key={c.id} value={c.id}>{tx(c.name)}</option>)}
         </select>
       </label>
       <label className={cx(cell, 'bg-white')}>
