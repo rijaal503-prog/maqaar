@@ -92,8 +92,8 @@ export function Footer() {
         <div className="grid content-start gap-2 text-sm">
           <A to={href(lang, 'online')} className="text-navy-800 hover:text-brand-700">{t('p.online')}</A>
           <A to={href(lang, 'hair-transplant')} className="text-navy-800 hover:text-brand-700">{tx(specById('hair-transplant')?.name)}</A>
-          <a href="/privacy.html" className="text-navy-800 hover:text-brand-700">{t('ft.privacy')}</a>
-          <a href="/terms.html" className="text-navy-800 hover:text-brand-700">{t('ft.terms')}</a>
+          <A to={href(lang, 'privacy')} className="text-navy-800 hover:text-brand-700">{t('ft.privacy')}</A>
+          <A to={href(lang, 'terms')} className="text-navy-800 hover:text-brand-700">{t('ft.terms')}</A>
           <a href="mailto:info@maqaar.com" className="text-navy-800 hover:text-brand-700">{t('ft.contact')}: info@maqaar.com</a>
         </div>
       </div>

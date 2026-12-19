@@ -9,6 +9,7 @@ import Directory from './pages/Directory';
 import { DoctorProfile, ClinicProfile } from './pages/Profiles';
 import { Specialties, Compare, Prices, Reviews, About, Auth } from './pages/Misc';
 import Admin from './pages/Admin';
+import Legal from './pages/Legal';
 import NotFound from './pages/NotFound';
 
 export const SITE = 'https://maqaar.com';
@@ -39,6 +40,8 @@ export function seoFor(r: Route): Seo {
     case 'login': return s(t('nav.login'), t('auth.soon'), { noindex: true });
     case 'signup': return s(t('nav.signup'), t('home.prosDesc'), { noindex: true });
     case 'admin': return s(t('adm.title'), '', { noindex: true });
+    case 'privacy': return s(t('ft.privacy'));
+    case 'terms': return s(t('ft.terms'));
     default: return { title: `${t('nf.title')} | ${brand}`, desc: '', noindex: true, status: 404 };
   }
 }
@@ -62,6 +65,8 @@ function Page({ r }: { r: Route }) {
     case 'login': return <Auth mode="login" />;
     case 'signup': return <Auth mode="signup" as={r.q.get('as') || undefined} />;
     case 'admin': return <Admin />;
+    case 'privacy': return <Legal kind="privacy" />;
+    case 'terms': return <Legal kind="terms" />;
     default: return <NotFound />;
   }
 }
