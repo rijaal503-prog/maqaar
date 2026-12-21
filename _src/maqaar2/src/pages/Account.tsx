@@ -16,6 +16,9 @@ const S = {
   checkEmail: { en: 'Check your email and click the link to confirm your account.', so: 'Fiiri email-kaaga oo riix linkiga si aad u xaqiijiso akoonkaaga.', ar: 'تحقق من بريدك الإلكتروني واضغط على الرابط لتأكيد حسابك.', sw: 'Angalia barua pepe yako na ubofye kiungo kuthibitisha akaunti.', am: 'ኢሜይልዎን ይመልከቱ እና መለያዎን ለማረጋገጥ ሊንኩን ይጫኑ።', fr: 'Consultez votre e-mail et cliquez sur le lien pour confirmer votre compte.', tr: 'E-postanızı kontrol edin ve hesabınızı onaylamak için bağlantıya tıklayın.' },
   forgot: { en: 'Forgot password?', so: 'Furaha ma ilowday?', ar: 'نسيت كلمة المرور؟', sw: 'Umesahau nenosiri?', am: 'የይለፍ ቃል ረሱ?', fr: 'Mot de passe oublié ?', tr: 'Şifremi unuttum' },
   resetSent: { en: 'If that email has an account, a reset link is on its way.', so: 'Haddii email-kaas akoon leeyahay, link dib-u-dejin ah ayaa loo diray.', ar: 'إذا كان لهذا البريد حساب، فقد أُرسل رابط إعادة التعيين.', sw: 'Ikiwa barua pepe hiyo ina akaunti, kiungo kimetumwa.', am: 'መለያ ካለ፣ የዳግም ማስጀመሪያ ሊንክ ተልኳል።', fr: 'Si ce compte existe, un lien de réinitialisation a été envoyé.', tr: 'Bu e-postanın hesabı varsa sıfırlama bağlantısı gönderildi.' },
+  resetHelp: { en: 'Enter your email and we will send you a link to choose a new password.', so: 'Geli email-kaaga, waxaan kuu soo diraynaa link aad ku doorato furo cusub.', ar: 'أدخل بريدك وسنرسل لك رابطًا لاختيار كلمة مرور جديدة.', sw: 'Weka barua pepe yako tutakutumia kiungo cha kuchagua nenosiri jipya.', am: 'ኢሜይልዎን ያስገቡ፣ አዲስ የይለፍ ቃል ለመምረጥ ሊንክ እንልካለን።', fr: 'Saisissez votre e-mail : nous vous enverrons un lien pour choisir un nouveau mot de passe.', tr: 'E-postanızı girin, yeni şifre için bağlantı gönderelim.' },
+  sendLink: { en: 'Send reset link', so: 'Soo dir linkiga', ar: 'أرسل الرابط', sw: 'Tuma kiungo', am: 'ሊንክ ላክ', fr: 'Envoyer le lien', tr: 'Bağlantıyı gönder' },
+  changePw: { en: 'Change password', so: 'Beddel furaha sirta', ar: 'تغيير كلمة المرور', sw: 'Badilisha nenosiri', am: 'የይለፍ ቃል ቀይር', fr: 'Changer le mot de passe', tr: 'Şifreyi değiştir' },
   newPw: { en: 'Choose a new password', so: 'Dooro furo cusub', ar: 'اختر كلمة مرور جديدة', sw: 'Chagua nenosiri jipya', am: 'አዲስ የይለፍ ቃል ይምረጡ', fr: 'Choisissez un nouveau mot de passe', tr: 'Yeni şifre seçin' },
   pwSaved: { en: 'Password updated.', so: 'Furaha waa la beddelay.', ar: 'تم تحديث كلمة المرور.', sw: 'Nenosiri limesasishwa.', am: 'የይለፍ ቃል ተቀይሯል።', fr: 'Mot de passe mis à jour.', tr: 'Şifre güncellendi.' },
   minPw: { en: 'At least 8 characters', so: 'Ugu yaraan 8 xaraf', ar: '8 أحرف على الأقل', sw: 'Angalau herufi 8', am: 'ቢያንስ 8 ቁምፊዎች', fr: 'Au moins 8 caractères', tr: 'En az 8 karakter' },
@@ -93,20 +96,27 @@ export function AuthPage({ mode, as }: { mode: 'login' | 'signup'; as?: string }
           <Field label={t('auth.name')}><input required className={inputCls} autoComplete="name" value={f.name} onChange={e => setF({ ...f, name: e.target.value })} /></Field>
         </>}
         <Field label={t('auth.email')}><input required type="email" className={inputCls} autoComplete="email" value={f.email} onChange={e => setF({ ...f, email: e.target.value })} /></Field>
-        {!forgot && <Field label={t('auth.password')}><input required type="password" minLength={mode === 'signup' ? 8 : undefined} className={inputCls} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={f.pw} onChange={e => setF({ ...f, pw: e.target.value })} />{mode === 'signup' && <span className="mt-1 block text-xs text-navy-600">{s('minPw')}</span>}</Field>}
-        <Btn disabled={busy}>{busy ? '…' : forgot ? t('auth.submit') : mode === 'login' ? t('nav.login') : t('nav.signup')}</Btn>
+        {!forgot && <div>
+          <Field label={t('auth.password')}><input required type="password" minLength={mode === 'signup' ? 8 : undefined} className={inputCls} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={f.pw} onChange={e => setF({ ...f, pw: e.target.value })} /></Field>
+          {mode === 'signup' && <span className="mt-1 block text-xs text-navy-600">{s('minPw')}</span>}
+          {mode === 'login' && <button type="button" onClick={() => { setForgot(true); setErr(''); setInfo(''); }} className="mt-2 text-sm font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800">{s('forgot')}</button>}
+        </div>}
+        {forgot && <p className="-mt-2 text-sm text-navy-600">{s('resetHelp')}</p>}
+        <Btn disabled={busy}>{busy ? '…' : forgot ? s('sendLink') : mode === 'login' ? t('nav.login') : t('nav.signup')}</Btn>
         {err && <Msg>{err}</Msg>}{info && <Msg ok>{info}</Msg>}
       </form>
       <div className="mt-6 grid gap-2 text-sm">
-        {mode === 'login' && <button type="button" onClick={() => { setForgot(!forgot); setErr(''); setInfo(''); }} className="justify-self-start font-semibold text-brand-700 hover:underline">{forgot ? t('nav.login') : s('forgot')}</button>}
+        {forgot && <button type="button" onClick={() => { setForgot(false); setErr(''); setInfo(''); }} className="justify-self-start font-semibold text-brand-700 hover:underline">← {t('nav.login')}</button>}
         <p className="text-navy-600">{mode === 'login' ? s('noAccount') : s('haveAccount')} <A to={href(lang, mode === 'login' ? 'signup' : 'login')} className="font-semibold text-brand-700 hover:underline">{mode === 'login' ? t('nav.signup') : t('nav.login')}</A></p>
       </div>
     </Section>
   );
 }
 
-function NewPassword() {
+function NewPassword({ open: o0 = true }: { open?: boolean }) {
+  const [o, setO] = useState(o0);
   const [pw, setPw] = useState(''); const [m, setM] = useState<[boolean, string] | null>(null);
+  if (!o) return <button onClick={() => setO(true)} className="mt-6 text-sm font-semibold text-brand-700 underline underline-offset-2">{s('changePw')}</button>;
   return (
     <form className="mt-6 grid max-w-sm gap-3 rounded-2xl border border-brand-100 p-4" onSubmit={async e => { e.preventDefault(); try { await setPassword(pw); setM([true, s('pwSaved')]); } catch (x) { setM([false, (x as Error).message]); } }}>
       <Field label={s('newPw')}><input type="password" minLength={8} required className={inputCls} autoComplete="new-password" value={pw} onChange={e => setPw(e.target.value)} /></Field>
@@ -131,7 +141,7 @@ export default function Account() {
           <Btn variant="ghost" onClick={() => signOut().then(() => navigate(href(lang)))}><LuLogOut className="size-4" />{s('logout')}</Btn>
         </div>
       </div>
-      {a.recovery && <NewPassword />}
+      <NewPassword key={a.recovery ? 'r' : 'n'} open={a.recovery} />
       {role === 'patient' && <p className="mt-8 rounded-2xl bg-brand-50 p-5 text-navy-800">{s('patientHome')}</p>}
       {(role === 'doctor' || role === 'clinic') && <ProviderEditor kind={role} userId={a.session.user.id} defaultName={a.profile?.full_name || ''} />}
     </Section>

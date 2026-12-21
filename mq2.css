@@ -295,6 +295,9 @@ margin-inline-start: auto;
 .me-1 {
 margin-inline-end: var(--spacing);
 }
+.-mt-2 {
+margin-top: calc(var(--spacing) * -2);
+}
 .mt-0\.5 {
 margin-top: calc(var(--spacing) * 0.5);
 }
@@ -999,6 +1002,9 @@ color: color-mix(in oklab, var(--color-white) 85%, transparent);
 }
 .underline {
 text-decoration-line: underline;
+}
+.underline-offset-2 {
+text-underline-offset: 2px;
 }
 .accent-brand-600 {
 accent-color: var(--color-brand-600);
