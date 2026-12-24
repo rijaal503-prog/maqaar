@@ -7,7 +7,8 @@ import { useAuth, signIn, signUp, signOut, sendReset, setPassword, refreshProfil
 import { rest, insert, patch, del, rpc, upload } from '../lib/supa';
 import { loadLive } from '../lib/data';
 import { A, Section, Field, inputCls, Btn, cx } from '../components/ui';
-import CompanyEditor from './CompanyEditor';
+import CompanyEditor, { uploadImage } from './CompanyEditor';
+import { LuImagePlus, LuX } from 'react-icons/lu';
 
 type M = Partial<Record<Lang, string>>;
 const S = {
@@ -158,8 +159,9 @@ interface Form {
   pInit: string; pFollow: string; pOnline: string; confirmed: boolean;
   days: number[]; from: string; to: string;
   address: string; phone: string; hours: string; hair: boolean;
+  photo: string; photos: string[];
 }
-const empty = (name: string): Form => ({ name, title: '', country: '', city: '', years: '', about: '', qual: '', specs: [], langs: [], online: false, kids: false, inClinic: true, pInit: '', pFollow: '', pOnline: '', confirmed: false, days: [1, 2, 3, 4, 5], from: '09:00', to: '17:00', address: '', phone: '', hours: '', hair: false });
+const empty = (name: string): Form => ({ name, title: '', country: '', city: '', years: '', about: '', qual: '', specs: [], langs: [], online: false, kids: false, inClinic: true, pInit: '', pFollow: '', pOnline: '', confirmed: false, days: [1, 2, 3, 4, 5], from: '09:00', to: '17:00', address: '', phone: '', hours: '', hair: false, photo: '', photos: [] });
 
 function ProviderEditor({ kind, userId, defaultName }: { kind: 'doctor' | 'clinic'; userId: string; defaultName: string }) {
   const lang = getLang();
@@ -168,18 +170,18 @@ function ProviderEditor({ kind, userId, defaultName }: { kind: 'doctor' | 'clini
   const load = async () => {
     try {
       if (kind === 'doctor') {
-        const r = await rest<any[]>(`doctors?user_id=eq.${userId}&select=id,slug,status,verification,full_name,title,country_id,city_id,years_experience,about,qualifications,online,in_clinic,sees_children,doctor_specialties(specialty_id),doctor_languages(lang),services(kind,price,price_status),availability(weekday,start_time,end_time)`);
+        const r = await rest<any[]>(`doctors?user_id=eq.${userId}&select=id,slug,status,verification,full_name,photo_url,title,country_id,city_id,years_experience,about,qualifications,online,in_clinic,sees_children,doctor_specialties(specialty_id),doctor_languages(lang),services(kind,price,price_status),availability(weekday,start_time,end_time)`);
         const d = r[0]; if (!d) return setF(empty(defaultName));
         const sv = (k: string) => d.services.find((x: any) => x.kind === k)?.price ?? '';
-        setF({ ...empty(''), id: d.id, slug: d.slug, status: d.status, verification: d.verification, name: d.full_name, title: d.title || '', country: d.country_id, city: d.city_id, years: String(d.years_experience ?? ''), about: (d.about?.[lang] || Object.values(d.about || {})[0] || '') as string, qual: (d.qualifications || []).join('\n'),
+        setF({ ...empty(''), photo: d.photo_url || '', id: d.id, slug: d.slug, status: d.status, verification: d.verification, name: d.full_name, title: d.title || '', country: d.country_id, city: d.city_id, years: String(d.years_experience ?? ''), about: (d.about?.[lang] || Object.values(d.about || {})[0] || '') as string, qual: (d.qualifications || []).join('\n'),
           specs: d.doctor_specialties.map((x: any) => x.specialty_id), langs: d.doctor_languages.map((x: any) => x.lang), online: d.online, inClinic: d.in_clinic, kids: d.sees_children,
           pInit: String(sv('initial')), pFollow: String(sv('followup')), pOnline: String(sv('online')), confirmed: d.services.some((x: any) => x.price_status === 'confirmed'),
           days: d.availability.length ? [...new Set<number>(d.availability.map((x: any) => x.weekday))] : [1, 2, 3, 4, 5],
           from: d.availability[0]?.start_time?.slice(0, 5) || '09:00', to: d.availability[0]?.end_time?.slice(0, 5) || '17:00' });
       } else {
-        const r = await rest<any[]>(`clinics?owner_id=eq.${userId}&select=id,slug,status,verification,name,about,country_id,city_id,address,phone,hours,hair_transplant,clinic_specialties(specialty_id),services(kind,price,price_status)`);
+        const r = await rest<any[]>(`clinics?owner_id=eq.${userId}&select=id,slug,status,verification,name,logo_url,photos,about,country_id,city_id,address,phone,hours,hair_transplant,clinic_specialties(specialty_id),services(kind,price,price_status)`);
         const c = r[0]; if (!c) return setF(empty(defaultName));
-        setF({ ...empty(''), id: c.id, slug: c.slug, status: c.status, verification: c.verification, name: c.name, about: (c.about?.[lang] || Object.values(c.about || {})[0] || '') as string, country: c.country_id, city: c.city_id, address: c.address || '', phone: c.phone || '', hours: typeof c.hours === 'string' ? c.hours : '', hair: c.hair_transplant,
+        setF({ ...empty(''), photo: c.logo_url || '', photos: c.photos || [], id: c.id, slug: c.slug, status: c.status, verification: c.verification, name: c.name, about: (c.about?.[lang] || Object.values(c.about || {})[0] || '') as string, country: c.country_id, city: c.city_id, address: c.address || '', phone: c.phone || '', hours: typeof c.hours === 'string' ? c.hours : '', hair: c.hair_transplant,
           specs: c.clinic_specialties.map((x: any) => x.specialty_id), pInit: String(c.services.find((x: any) => x.kind === 'initial')?.price ?? ''), confirmed: c.services.some((x: any) => x.price_status === 'confirmed') });
       }
     } catch (x) { setMsg([false, (x as Error).message]); setF(empty(defaultName)); }
@@ -197,7 +199,7 @@ function ProviderEditor({ kind, userId, defaultName }: { kind: 'doctor' | 'clini
     try {
       const ps = f.confirmed ? 'confirmed' : 'estimated';
       if (kind === 'doctor') {
-        const row = { full_name: f.name.trim(), title: f.title.trim() || null, country_id: f.country, city_id: f.city, years_experience: f.years ? +f.years : null, about: { [lang]: f.about.trim() }, qualifications: f.qual.split('\n').map(x => x.trim()).filter(Boolean), online: f.online, in_clinic: f.inClinic, sees_children: f.kids };
+        const row = { full_name: f.name.trim(), title: f.title.trim() || null, country_id: f.country, city_id: f.city, years_experience: f.years ? +f.years : null, about: { [lang]: f.about.trim() }, qualifications: f.qual.split('\n').map(x => x.trim()).filter(Boolean), online: f.online, in_clinic: f.inClinic, sees_children: f.kids, photo_url: f.photo || null };
         let id = f.id;
         if (!id) id = (await insert('doctors', { ...row, user_id: userId, slug: slugify(f.name) }))[0].id;
         else await patch('doctors', `id=eq.${id}`, row);
@@ -209,7 +211,7 @@ function ProviderEditor({ kind, userId, defaultName }: { kind: 'doctor' | 'clini
         await del('availability', `doctor_id=eq.${id}`);
         if (f.days.length) await insert('availability', f.days.map(d => ({ doctor_id: id, weekday: d, start_time: f.from, end_time: f.to, mode: 'clinic' })));
       } else {
-        const row = { name: f.name.trim(), about: { [lang]: f.about.trim() }, country_id: f.country, city_id: f.city, address: f.address.trim() || null, phone: f.phone.trim() || null, hours: f.hours.trim() || null, hair_transplant: f.hair };
+        const row = { name: f.name.trim(), about: { [lang]: f.about.trim() }, country_id: f.country, city_id: f.city, address: f.address.trim() || null, phone: f.phone.trim() || null, hours: f.hours.trim() || null, hair_transplant: f.hair, logo_url: f.photo || null, photos: f.photos };
         let id = f.id;
         if (!id) id = (await insert('clinics', { ...row, owner_id: userId, slug: slugify(f.name) }))[0].id;
         else await patch('clinics', `id=eq.${id}`, row);
@@ -227,6 +229,17 @@ function ProviderEditor({ kind, userId, defaultName }: { kind: 'doctor' | 'clini
     <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_340px]">
       <form onSubmit={save} className="grid gap-5 rounded-3xl border border-brand-100 p-5 sm:p-6">
         <h2 className="text-xl font-bold">{s('yourProfile')}</h2>
+        <div className="flex flex-wrap items-center gap-4">
+          {f.photo ? <img src={f.photo} alt="" className={cx('size-24 border border-brand-100 bg-white', kind === 'doctor' ? 'rounded-full object-cover' : 'rounded-2xl object-contain')} /> : <div className={cx('grid size-24 place-items-center bg-brand-50 text-brand-300', kind === 'doctor' ? 'rounded-full' : 'rounded-2xl')}><LuImagePlus className="size-8" /></div>}
+          <label className="cursor-pointer rounded-full border border-brand-200 px-4 py-2 text-sm font-semibold hover:bg-brand-50">{kind === 'doctor' ? tx({ en: 'Profile photo', so: 'Sawirka profile-ka', ar: 'الصورة الشخصية', fr: 'Photo de profil', sw: 'Picha ya wasifu', tr: 'Profil fotoğrafı', am: 'የመገለጫ ፎቶ' }) : 'Logo'}
+            <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={async ev => { const fl = ev.target.files?.[0]; if (!fl) return; try { up({ photo: await uploadImage(userId, fl, kind === 'doctor' ? 'photo' : 'logo') }); } catch (x) { setMsg([false, (x as Error).message]); } }} /></label>
+          {kind === 'doctor' && <span className="max-w-xs text-xs text-navy-600">{tx({ en: 'A clear, professional photo of yourself. JPG/PNG, up to 5 MB.', so: 'Sawir cad oo xirfadeed oo adiga ah. JPG/PNG, ilaa 5 MB.' })}</span>}
+        </div>
+        {kind === 'clinic' && <fieldset><legend className="mb-2 text-sm font-medium">{tx({ en: 'Clinic photos (up to 6, no patient faces without consent)', so: 'Sawirrada kiliiniga (ilaa 6, wejiga bukaan la’aan oggolaansho)' })}</legend>
+          <div className="flex flex-wrap gap-2">
+            {f.photos.map(u => <div key={u} className="relative"><img src={u} alt="" className="size-24 rounded-xl object-cover" /><button type="button" onClick={() => up({ photos: f.photos.filter(x => x !== u) })} className="absolute -end-2 -top-2 rounded-full bg-white p-1 shadow" aria-label="Remove"><LuX className="size-3.5" /></button></div>)}
+            {f.photos.length < 6 && <label className="grid size-24 cursor-pointer place-items-center rounded-xl border border-dashed border-brand-200 text-brand-500 hover:bg-brand-50"><LuImagePlus className="size-6" /><input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={async ev => { const fl = ev.target.files?.[0]; if (!fl) return; try { const u = await uploadImage(userId, fl, 'clinic'); up({ photos: [...f.photos, u] }); } catch (x) { setMsg([false, (x as Error).message]); } }} /></label>}
+          </div></fieldset>}
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={kind === 'doctor' ? s('fName') : s('fClinicName')}><input required className={inputCls} value={f.name} onChange={e => up({ name: e.target.value })} /></Field>
           {kind === 'doctor' ? <Field label={s('fTitle')}><input className={inputCls} value={f.title} onChange={e => up({ title: e.target.value })} /></Field>

@@ -13,9 +13,9 @@ const subs = new Set<() => void>();
 export const onData = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 
 type Row = Record<string, any>;
-const DOC_COLS = 'id,slug,full_name,title,gender,about,country_id,city_id,years_experience,qualifications,experience,online,in_clinic,sees_children,verification,premium,' +
+const DOC_COLS = 'id,slug,full_name,title,gender,photo_url,about,country_id,city_id,years_experience,qualifications,experience,online,in_clinic,sees_children,verification,premium,' +
   'doctor_specialties(specialty_id),doctor_languages(lang),services(kind,price,price_status),availability(weekday,start_time,end_time),clinic_doctors(clinic_id)';
-const CL_COLS = 'id,slug,name,about,country_id,city_id,address,lat,lng,phone,hours,hair_transplant,verification,premium,clinic_specialties(specialty_id),services(name,kind,price,price_status)';
+const CL_COLS = 'id,slug,name,logo_url,photos,about,country_id,city_id,address,lat,lng,phone,hours,hair_transplant,verification,premium,clinic_specialties(specialty_id),services(name,kind,price,price_status)';
 const txt = (j: any) => (typeof j === 'string' ? j : j?.en || Object.values(j || {})[0] || '') as string;
 const vs = (v: string) => (v === 'verified' || v === 'pending' ? v : 'unverified') as Doctor['verified'];
 
@@ -32,14 +32,14 @@ function mapDoctor(r: Row, clinicSlug: Record<string, string>): Doctor {
     years: r.years_experience || 0, qualifications: r.qualifications || [], experience: r.experience || [], about: txt(r.about),
     price: { initial: +(sv('initial')?.price || 0), followup: sv('followup') ? +sv('followup').price : undefined, online: sv('online') ? +sv('online').price : undefined, status: sv('initial')?.price_status === 'confirmed' ? 'confirmed' : 'estimated' },
     online: !!r.online, inClinic: r.in_clinic !== false, kids: !!r.sees_children, verified: vs(r.verification), premium: !!r.premium,
-    reviewCount: 0, hours: `${h0}–${h1}`, days: [...new Set(av.map(a => +a.weekday))], slots,
+    reviewCount: 0, hours: `${h0}–${h1}`, days: [...new Set(av.map(a => +a.weekday))], slots, photo: r.photo_url || undefined,
   };
 }
 function mapClinic(r: Row): Clinic {
   return {
     id: r.slug, sample: false, name: r.name, country: r.country_id, city: r.city_id, address: r.address || '', lat: r.lat || 0, lng: r.lng || 0,
     phone: r.phone || '', hours: typeof r.hours === 'string' ? r.hours : '', specialties: (r.clinic_specialties || []).map((x: Row) => x.specialty_id),
-    verified: vs(r.verification), premium: !!r.premium, hairTransplant: !!r.hair_transplant, reviewCount: 0, about: txt(r.about),
+    verified: vs(r.verification), premium: !!r.premium, hairTransplant: !!r.hair_transplant, reviewCount: 0, about: txt(r.about), logo: r.logo_url || undefined, photos: r.photos || [],
     services: (r.services || []).map((s: Row) => ({ name: s.name, usd: +s.price, status: s.price_status === 'confirmed' ? 'confirmed' : 'estimated' })),
   };
 }

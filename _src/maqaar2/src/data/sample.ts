@@ -9,13 +9,13 @@ export interface Doctor {
   country: string; city: string; clinicId?: string; specialties: string[]; languages: Lang[] | string[];
   years: number; qualifications: string[]; experience: string[]; about: string;
   price: Price; online: boolean; inClinic: boolean; kids: boolean; verified: VStatus; premium: boolean;
-  rating?: number; reviewCount: number; hours: string; days: number[]; slots: string[];
+  rating?: number; reviewCount: number; hours: string; days: number[]; slots: string[]; photo?: string;
 }
 export interface Clinic {
   id: string; sample: boolean; name: string; country: string; city: string; address: string; lat: number; lng: number;
   phone: string; services: { name: string; usd: number; status: 'estimated' | 'confirmed' }[];
   hours: string; specialties: string[]; verified: VStatus; premium: boolean; hairTransplant: boolean;
-  rating?: number; reviewCount: number; about: string;
+  rating?: number; reviewCount: number; about: string; logo?: string; photos?: string[];
 }
 
 const S = ['08:30', '09:00', '09:30', '10:00', '10:30', '11:00', '14:00', '14:30', '15:00', '16:00', '16:30', '17:00'];

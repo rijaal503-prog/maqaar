@@ -45,10 +45,11 @@ export function Rating({ value, count }: { value?: number; count: number }) {
 
 const TONES = ['bg-brand-100 text-brand-700', 'bg-sky-100 text-sky-800', 'bg-indigo-100 text-indigo-800', 'bg-cyan-100 text-cyan-800'];
 /** Initials avatar. Real profiles will use uploaded photos; samples never use photos of real people. */
-export function Avatar({ name, size = 'md', square }: { name: string; size?: 'sm' | 'md' | 'lg'; square?: boolean }) {
+export function Avatar({ name, size = 'md', square, src }: { name: string; size?: 'sm' | 'md' | 'lg'; square?: boolean; src?: string }) {
   const ini = name.replace(/^(Dr\.|Sample)\s+/g, '').split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
   let h = 0; for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) | 0;
   const s = size === 'lg' ? 'size-24 text-2xl' : size === 'sm' ? 'size-10 text-sm' : 'size-16 text-lg';
+  if (src) return <img src={src} alt="" loading="lazy" className={cx('shrink-0 border border-brand-100 bg-white', square ? 'rounded-2xl object-contain' : 'rounded-full object-cover', s)} />;
   return <div aria-hidden className={cx('grid shrink-0 place-items-center font-bold', square ? 'rounded-2xl' : 'rounded-full', s, TONES[Math.abs(h) % TONES.length])}>{ini}</div>;
 }
 

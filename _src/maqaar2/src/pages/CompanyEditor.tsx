@@ -43,7 +43,7 @@ const slugify = (x: string) => x.toLowerCase().normalize('NFD').replace(/[\u0300
 const chip = (on: boolean) => cx('rounded-full border px-3 py-1.5 text-sm', on ? 'border-brand-500 bg-brand-50 font-semibold text-brand-700' : 'border-brand-200');
 const publicUrl = (path: string) => `${SUPABASE_URL}/storage/v1/object/public/media/${path}`;
 
-async function uploadImage(userId: string, file: File, prefix: string) {
+export async function uploadImage(userId: string, file: File, prefix: string) {
   if (file.size > 5 * 1024 * 1024) throw new Error(`${file.name}: > 5 MB`);
   const ext = (file.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
   return publicUrl(await upload('media', `${userId}/${prefix}-${Date.now()}.${ext}`, file));

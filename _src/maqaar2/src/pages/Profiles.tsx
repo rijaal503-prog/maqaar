@@ -90,7 +90,7 @@ export function DoctorProfile({ id }: { id?: string }) {
       <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
         <div>
           <div className="flex flex-col gap-5 rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50 to-white p-6 sm:flex-row">
-            <Avatar name={d.name} size="lg" />
+            <Avatar name={d.name} size="lg" src={d.photo} />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">{d.sample && <SampleTag />}<VerifyBadge s={d.verified} />{d.online && <OnlineChip />}</div>
               <h1 className="mt-2 text-3xl font-extrabold tracking-tight">{d.name}</h1>
@@ -140,7 +140,7 @@ export function ClinicProfile({ id }: { id?: string }) {
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <nav className="mb-4 text-sm text-navy-600" aria-label="Breadcrumb"><A to={href(lang, 'clinics')} className="hover:underline">{t('nav.clinics')}</A> / <span className="text-navy-900">{c.name}</span></nav>
       <div className="flex flex-col gap-5 rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50 to-white p-6 sm:flex-row">
-        <Avatar name={c.name} size="lg" square />
+        <Avatar name={c.name} size="lg" square src={c.logo} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">{c.sample && <SampleTag />}<VerifyBadge s={c.verified} /></div>
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight">{c.name}</h1>
@@ -151,6 +151,7 @@ export function ClinicProfile({ id }: { id?: string }) {
       </div>
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_340px]">
         <div>
+          {c.photos && c.photos.length > 0 && <div className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-3">{c.photos.map(u => <a key={u} href={u} target="_blank" rel="noopener"><img src={u} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-2xl object-cover" /></a>)}</div>}
           <Block icon={LuInfo} title={t('p.about')}><p className="text-navy-800">{c.about}</p>
             <div className="mt-3 flex flex-wrap gap-2">{c.specialties.map(s => <A key={s} to={href(lang, 'specialty', s)} className="rounded-full bg-brand-50 px-3 py-1 text-sm text-brand-700">{tx(specById(s)?.name)}</A>)}</div></Block>
           <Block icon={LuGlobe} title={t('p.services')}>

@@ -1,5 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { LuSlidersHorizontal } from 'react-icons/lu';
+import { LuSlidersHorizontal, LuList, LuMap } from 'react-icons/lu';
+import MapView, { type Pin } from '../components/MapView';
+import { clinicById } from '../lib/data';
+import { placeName } from '../components/Cards';
 import { t, tx, getLang, LANGS } from '../lib/i18n';
 import { href, navigate, type Route } from '../lib/router';
 import { cityById, specById, countryById } from '../data/geo';
@@ -21,10 +24,15 @@ export default function Directory({ route, kind, fixed = {}, title, intro, empty
   const base = { q: q.get('q') || undefined, country: q.get('country') || (qCity ? cityById(qCity)?.country.id : undefined), city: qCity, spec: q.get('spec') || undefined, ...fixed };
   const [f, setF] = useState<DoctorFilter>({ sort: 'rel' });
   const [showF, setShowF] = useState(false);
+  const [view, setView] = useState<'list' | 'map'>('list');
   const all = { ...base, ...f };
   const docs = useMemo(() => kind === 'doctors' ? searchDoctors(all) : [], [JSON.stringify(all), kind]);
   const clinics = useMemo(() => kind === 'clinics' ? searchClinics(all) : [], [JSON.stringify(all), kind]);
   const n = kind === 'doctors' ? docs.length : clinics.length;
+  const jit = (id: string) => { let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) | 0; return ((h % 100) / 100) * 0.02; };
+  const pins: Pin[] = view !== 'map' ? [] : kind === 'doctors'
+    ? docs.map(d => { const cl = d.clinicId ? clinicById(d.clinicId) : undefined; const ci = cityById(d.city)?.city; const lat = cl?.lat || (ci ? ci.lat + jit(d.id) : 0), lng = cl?.lng || (ci ? ci.lng + jit(d.id + 'x') : 0); return { lat, lng, title: d.name, sub: cl?.name || placeName(d.city), href: href(lang, 'doctor', d.id) }; }).filter(p => p.lat)
+    : clinics.map(c => ({ lat: c.lat, lng: c.lng, title: c.name, sub: c.address, href: href(lang, 'clinic', c.id) })).filter(p => p.lat);
   const pageTitle = title || (() => {
     const parts = [kind === 'doctors' ? t('nav.doctors') : t('nav.clinics')];
     if (base.spec) parts[0] = tx(specById(base.spec)?.name);
@@ -72,13 +80,18 @@ export default function Directory({ route, kind, fixed = {}, title, intro, empty
           </aside>
           <div>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-navy-600" aria-live="polite"><b className="text-navy-900">{n}</b> {t('f.results')}</p>
+              <div className="flex items-center gap-3"><p className="text-sm text-navy-600" aria-live="polite"><b className="text-navy-900">{n}</b> {t('f.results')}</p>
+                <div className="inline-flex rounded-full border border-brand-200 p-0.5 text-xs font-semibold" role="tablist">
+                  <button role="tab" aria-selected={view === 'list'} onClick={() => setView('list')} className={cx('inline-flex items-center gap-1 rounded-full px-3 py-1.5', view === 'list' ? 'bg-brand-600 text-white' : 'text-navy-800')}><LuList className="size-3.5" />{tx({ en: 'List', so: 'Liis', ar: 'قائمة', sw: 'Orodha', am: 'ዝርዝር', fr: 'Liste', tr: 'Liste' })}</button>
+                  <button role="tab" aria-selected={view === 'map'} onClick={() => setView('map')} className={cx('inline-flex items-center gap-1 rounded-full px-3 py-1.5', view === 'map' ? 'bg-brand-600 text-white' : 'text-navy-800')}><LuMap className="size-3.5" />{tx({ en: 'Map', so: 'Khariidad', ar: 'خريطة', sw: 'Ramani', am: 'ካርታ', fr: 'Carte', tr: 'Harita' })}</button>
+                </div></div>
               {kind === 'doctors' && <label className="flex items-center gap-2 text-sm"><span className="text-navy-600">{t('f.sort')}</span>
                 <select value={f.sort} onChange={e => set({ sort: e.target.value as DoctorFilter['sort'] })} className="rounded-full border border-brand-200 px-3 py-1.5">
                   <option value="rel">{t('f.sortRel')}</option><option value="price">{t('f.sortPrice')}</option><option value="rating">{t('f.sortRating')}</option>
                 </select></label>}
             </div>
-            <div className="grid gap-4">
+            {view === 'map' && n > 0 && <div className="mb-6"><MapView pins={pins} /></div>}
+            <div className={cx('grid gap-4', view === 'map' && 'hidden')}>
               {docs.map(d => <DoctorCard key={d.id} d={d} />)}
               {clinics.map(c => <ClinicCard key={c.id} c={c} />)}
               {n === 0 && (

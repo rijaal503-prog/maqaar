@@ -59,7 +59,7 @@ export function DoctorCard({ d, showSlots = true }: { d: Doctor; showSlots?: boo
   return (
     <article className="grid gap-5 rounded-3xl border border-brand-100 bg-white p-5 shadow-sm md:grid-cols-[1fr_300px]">
       <div className="flex min-w-0 gap-4">
-        <Avatar name={d.name} />
+        <Avatar name={d.name} src={d.photo} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">{d.sample && <SampleTag />}<VerifyBadge s={d.verified} /></div>
           <h3 className="mt-1 text-lg font-bold text-navy-900"><A to={href(lang, 'doctor', d.id)} className="hover:text-brand-700">{d.name}</A></h3>
@@ -89,7 +89,7 @@ export function DoctorMini({ d }: { d: Doctor }) {
   const lang = getLang();
   return (
     <A to={href(lang, 'doctor', d.id)} className="flex h-full flex-col gap-3 rounded-3xl border border-brand-100 bg-white p-5 transition-shadow hover:shadow-md">
-      <div className="flex items-center gap-3"><Avatar name={d.name} size="sm" /><div className="min-w-0"><div className="truncate font-bold text-navy-900">{d.name}</div><div className="truncate text-xs text-navy-600">{tx(specById(d.specialties[0])?.name)}</div></div></div>
+      <div className="flex items-center gap-3"><Avatar name={d.name} size="sm" src={d.photo} /><div className="min-w-0"><div className="truncate font-bold text-navy-900">{d.name}</div><div className="truncate text-xs text-navy-600">{tx(specById(d.specialties[0])?.name)}</div></div></div>
       <div className="flex flex-wrap items-center gap-2">{d.sample && <SampleTag />}<VerifyBadge s={d.verified} />{d.online && <OnlineChip />}</div>
       <div className="mt-auto flex items-center justify-between text-sm"><span className="text-navy-600">{placeName(d.city).split(',')[0]}</span><b>{fmtMoney(d.price.initial)}</b></div>
     </A>
@@ -100,7 +100,7 @@ export function ClinicCard({ c }: { c: Clinic }) {
   const lang = getLang();
   return (
     <article className="flex flex-col gap-4 rounded-3xl border border-brand-100 bg-white p-5 shadow-sm sm:flex-row">
-      <Avatar name={c.name} square />
+      <Avatar name={c.name} square src={c.logo} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">{c.sample && <SampleTag />}<VerifyBadge s={c.verified} /></div>
         <h3 className="mt-1 text-lg font-bold"><A to={href(lang, 'clinic', c.id)} className="hover:text-brand-700">{c.name}</A></h3>
