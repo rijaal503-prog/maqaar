@@ -40,6 +40,8 @@ for (const f of files) {
     const t = m[0].replace(/^['"`]+|['"`,]+$/g, '');
     if (t.length > 1 && t.length < 80) cand.add(t);
   }
+  // second pass: plain class names that end right before ) } ; etc.
+  for (const m of s.matchAll(/[^\s"'`{}();,<>]+/g)) if (m[0].length > 1 && m[0].length < 80) cand.add(m[0]);
 }
 const css = fs.readFileSync('src/styles.css', 'utf8');
 const c = await compile(css, {
