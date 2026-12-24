@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { LuSlidersHorizontal, LuList, LuMap } from 'react-icons/lu';
 import MapView, { type Pin } from '../components/MapView';
-import { clinicById } from '../lib/data';
+import { clinicById, allDoctors, allClinics } from '../lib/data';
 import { placeName } from '../components/Cards';
 import { t, tx, getLang, LANGS } from '../lib/i18n';
 import { href, navigate, type Route } from '../lib/router';
@@ -94,12 +94,12 @@ export default function Directory({ route, kind, fixed = {}, title, intro, empty
             <div className={cx('grid gap-4', view === 'map' && 'hidden')}>
               {docs.map(d => <DoctorCard key={d.id} d={d} />)}
               {clinics.map(c => <ClinicCard key={c.id} c={c} />)}
-              {n === 0 && (
+              {n === 0 && (() => { const none = kind === 'doctors' ? allDoctors().length === 0 : allClinics().length === 0; const cta = emptyCta || none; return (
                 <div className="rounded-3xl border border-dashed border-brand-200 p-10 text-center">
-                  <p className="text-navy-800">{emptyCta ? t('city.empty') : t('f.none')}</p>
-                  <A to={href(lang, emptyCta ? 'signup' : kind, undefined, emptyCta ? { as: 'doctor' } : undefined)} className="mt-4 inline-block rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white">{emptyCta ? t('home.prosCta') : t('f.clear')}</A>
+                  <p className="text-navy-800">{cta ? (kind === 'clinics' ? tx({ en: 'No clinics are listed here yet. Run a skin clinic? List it for free.', so: 'Weli xarun caafimaad halkan kuma qorna. Ma leedahay xarun maqaar? Bilaash ku diiwaangeli.', ar: 'لا توجد عيادات مدرجة بعد. سجّل عيادتك مجانًا.', sw: 'Bado hakuna kliniki. Sajili yako bure.', am: 'እስካሁን ክሊኒክ የለም። በነፃ ያስመዝግቡ።', fr: 'Aucune clinique pour le moment. Inscrivez la vôtre gratuitement.', tr: 'Henüz klinik yok. Ücretsiz kaydolun.' }) : t('city.empty')) : t('f.none')}</p>
+                  <A to={href(lang, cta ? 'signup' : kind, undefined, cta ? { as: kind === 'clinics' ? 'clinic' : 'doctor' } : undefined)} className="mt-4 inline-block rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white">{cta ? t('home.prosCta') : t('f.clear')}</A>
                 </div>
-              )}
+              ); })()}
             </div>
           </div>
         </div>
