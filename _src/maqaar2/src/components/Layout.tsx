@@ -9,7 +9,7 @@ import { IS_SAMPLE } from '../lib/data';
 import { A, cx } from './ui';
 import { specById } from '../data/geo';
 
-const NAV: [string, string][] = [['home', 'nav.home'], ['doctors', 'nav.doctors'], ['clinics', 'nav.clinics'], ['specialties', 'nav.specialties'], ['prices', 'nav.prices'], ['reviews', 'nav.reviews'], ['about', 'nav.about']];
+const NAV: [string, string][] = [['doctors', 'nav.doctors'], ['clinics', 'nav.clinics'], ['specialties', 'nav.specialties'], ['products', 'nav.products'], ['conditions', 'nav.conditions']];
 
 function Logo() {
   return (
@@ -42,7 +42,7 @@ export function Header({ page, id }: { page: string; id?: string }) {
   const [open, setOpen] = useState(false);
   const auth = useAuth(); const signed = !!auth.session;
   useEffect(() => setOpen(false), [page, id]);
-  const active = (p: string) => page === p || (p === 'doctors' && page === 'doctor') || (p === 'clinics' && page === 'clinic') || (p === 'specialties' && page === 'specialty');
+  const active = (p: string) => page === p || (p === 'doctors' && page === 'doctor') || (p === 'clinics' && page === 'clinic') || (p === 'specialties' && page === 'specialty') || (p === 'products' && (page === 'product' || page === 'company')) || (p === 'conditions' && page === 'condition');
   return (
     <header className="sticky top-0 z-40 border-b border-brand-100 bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
@@ -66,7 +66,7 @@ export function Header({ page, id }: { page: string; id?: string }) {
       {open && (
         <div className="border-t border-brand-100 bg-white px-4 pb-5 pt-2 xl:hidden">
           <nav className="grid gap-1" aria-label="Mobile">
-            {NAV.map(([p, k]) => <A key={p} to={href(lang, p)} className={cx('rounded-xl px-3 py-2.5 font-medium', active(p) ? 'bg-brand-50 text-brand-700' : 'text-navy-900')}>{t(k)}</A>)}
+            {[...NAV, ['prices', 'nav.prices'], ['about', 'nav.about']].map(([p, k]) => <A key={p} to={href(lang, p)} className={cx('rounded-xl px-3 py-2.5 font-medium', active(p) ? 'bg-brand-50 text-brand-700' : 'text-navy-900')}>{t(k)}</A>)}
           </nav>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <LangSelect page={page} id={id} />
@@ -92,7 +92,7 @@ export function Footer() {
           <p className="mt-4 max-w-sm text-xs text-navy-600">{t('ft.emergency')}</p>
         </div>
         <nav className="grid content-start gap-2 text-sm" aria-label="Footer">
-          {NAV.slice(1).map(([p, k]) => <A key={p} to={href(lang, p)} className="text-navy-800 hover:text-brand-700">{t(k)}</A>)}
+          {[...NAV, ['prices', 'nav.prices'], ['reviews', 'nav.reviews'], ['about', 'nav.about']].map(([p, k]) => <A key={p} to={href(lang, p)} className="text-navy-800 hover:text-brand-700">{t(k)}</A>)}
         </nav>
         <div className="grid content-start gap-2 text-sm">
           <A to={href(lang, 'online')} className="text-navy-800 hover:text-brand-700">{t('p.online')}</A>

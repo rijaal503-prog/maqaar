@@ -11,6 +11,7 @@ import { Specialties, Compare, Prices, Reviews, About } from './pages/Misc';
 import Account, { AuthPage } from './pages/Account';
 import Admin from './pages/Admin';
 import Legal from './pages/Legal';
+import { ProductsPage, ProductPage, CompanyPage, ConditionsPage, ConditionPage } from './pages/Catalog';
 import NotFound from './pages/NotFound';
 
 export const SITE = 'https://maqaar.com';
@@ -42,6 +43,9 @@ export function seoFor(r: Route): Seo {
     case 'account': return s(t('nav.login'), '', { noindex: true });
     case 'signup': return s(t('nav.signup'), t('home.prosDesc'), { noindex: true });
     case 'admin': return s(t('adm.title'), '', { noindex: true });
+    case 'products': return s(t('nav.products'), 'Skin-care products, brands and pharmacies across East Africa.');
+    case 'conditions': return s(t('nav.conditions'));
+    case 'product': case 'company': case 'condition': return s(t('nav.products'), '', { noindex: true });
     case 'privacy': return s(t('ft.privacy'));
     case 'terms': return s(t('ft.terms'));
     default: return { title: `${t('nf.title')} | ${brand}`, desc: '', noindex: true, status: 404 };
@@ -68,6 +72,11 @@ function Page({ r }: { r: Route }) {
     case 'signup': return <AuthPage mode="signup" as={r.q.get('as') || undefined} />;
     case 'account': return <Account />;
     case 'admin': return <Admin />;
+    case 'products': return <ProductsPage q={r.q} />;
+    case 'product': return <ProductPage q={r.q} />;
+    case 'company': return <CompanyPage q={r.q} />;
+    case 'conditions': return <ConditionsPage />;
+    case 'condition': return <ConditionPage q={r.q} />;
     case 'privacy': return <Legal kind="privacy" />;
     case 'terms': return <Legal kind="terms" />;
     default: return <NotFound />;

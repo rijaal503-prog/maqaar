@@ -7,6 +7,7 @@ import { useAuth, signIn, signUp, signOut, sendReset, setPassword, refreshProfil
 import { rest, insert, patch, del, rpc, upload } from '../lib/supa';
 import { loadLive } from '../lib/data';
 import { A, Section, Field, inputCls, Btn, cx } from '../components/ui';
+import CompanyEditor from './CompanyEditor';
 
 type M = Partial<Record<Lang, string>>;
 const S = {
@@ -69,11 +70,11 @@ function Msg({ ok, children }: { ok?: boolean; children: React.ReactNode }) {
 /* ───────── Login / sign-up / reset ───────── */
 export function AuthPage({ mode, as }: { mode: 'login' | 'signup'; as?: string }) {
   const lang = getLang(); const a = useAuth();
-  const [role, setRole] = useState(as === 'doctor' || as === 'clinic' ? as : 'patient');
+  const [role, setRole] = useState(as === 'doctor' || as === 'clinic' || as === 'company' ? as : 'patient');
   const [f, setF] = useState({ name: '', email: '', pw: '' });
   const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [info, setInfo] = useState('');
   const [forgot, setForgot] = useState(false);
-  useEffect(() => { if (as === 'doctor' || as === 'clinic') setRole(as); }, [as]);
+  useEffect(() => { if (as === 'doctor' || as === 'clinic' || as === 'company') setRole(as); }, [as]);
   useEffect(() => { if (a.ready && a.session && !a.recovery) navigate(href(lang, 'account'), true); }, [a.ready, a.session]);
   const back = `https://maqaar.com${href(lang, "account")}`;
   const submit = async (e: React.FormEvent) => {
@@ -90,7 +91,7 @@ export function AuthPage({ mode, as }: { mode: 'login' | 'signup'; as?: string }
       <form className="mt-6 grid gap-4" onSubmit={submit}>
         {mode === 'signup' && !forgot && <>
           <fieldset><legend className="mb-1 text-sm font-medium">{t('auth.iam')}</legend>
-            <div className="grid grid-cols-3 gap-2">{(['patient', 'doctor', 'clinic'] as const).map(r => (
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{(['patient', 'doctor', 'clinic', 'company'] as const).map(r => (
               <label key={r} className={cx('cursor-pointer rounded-xl border px-3 py-2 text-center text-sm font-semibold', role === r ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-brand-200')}>
                 <input type="radio" name="role" value={r} checked={role === r} onChange={() => setRole(r)} className="sr-only" />{t('auth.' + r)}</label>))}</div></fieldset>
           <Field label={t('auth.name')}><input required className={inputCls} autoComplete="name" value={f.name} onChange={e => setF({ ...f, name: e.target.value })} /></Field>
@@ -144,6 +145,7 @@ export default function Account() {
       <NewPassword key={a.recovery ? 'r' : 'n'} open={a.recovery} />
       {role === 'patient' && <p className="mt-8 rounded-2xl bg-brand-50 p-5 text-navy-800">{s('patientHome')}</p>}
       {(role === 'doctor' || role === 'clinic') && <ProviderEditor kind={role} userId={a.session.user.id} defaultName={a.profile?.full_name || ''} />}
+      {role === 'company' && <CompanyEditor userId={a.session.user.id} defaultName={a.profile?.full_name || ''} />}
     </Section>
   );
 }

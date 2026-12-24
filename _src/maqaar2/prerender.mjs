@@ -10,7 +10,7 @@ const m = await import('/tmp/mq2-ssr.mjs?' + V);
 const SITE = 'https://maqaar.com';
 const tpl = fs.readFileSync('index.html', 'utf8').replaceAll('__BASE__', BASE).replaceAll('__V__', V);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-const pages = [['home'], ['doctors'], ['clinics'], ['specialties'], ['online'], ['hair-transplant'], ['prices'], ['reviews'], ['about'], ['compare'], ['login'], ['signup'], ['admin'], ['privacy'], ['terms'], ['account']];
+const pages = [['home'], ['doctors'], ['clinics'], ['specialties'], ['online'], ['hair-transplant'], ['prices'], ['reviews'], ['about'], ['compare'], ['login'], ['signup'], ['admin'], ['privacy'], ['terms'], ['account'], ['products'], ['product'], ['company'], ['conditions'], ['condition']];
 m.SPECIALTIES.forEach(s => pages.push(['specialty', s.id]));
 m.COUNTRIES.forEach(c => c.cities.forEach(ci => pages.push(['city', ci.id])));
 m.allDoctors().forEach(d => pages.push(['doctor', d.id]));
