@@ -46,11 +46,11 @@ export default function Home() {
       </Section>
 
       {/* Doctors */}
-      <Section title={t('home.featured')} className="pt-2" action={<A to={href(lang, 'doctors')} className="text-sm font-semibold text-brand-700 hover:underline">{t('all')}</A>}>
+      {allDoctors().some(d => d.verified === 'verified') && <Section title={t('home.featured')} className="pt-2" action={<A to={href(lang, 'doctors')} className="text-sm font-semibold text-brand-700 hover:underline">{t('all')}</A>}>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {allDoctors().filter(d => d.verified === 'verified').slice(0, 8).map(d => <DoctorMini key={d.id} d={d} />)}
         </div>
-      </Section>
+      </Section>}
 
       {/* How it works — a real 3-step sequence */}
       <section className="bg-navy-900 text-white">

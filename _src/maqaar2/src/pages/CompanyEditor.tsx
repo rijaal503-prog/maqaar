@@ -112,7 +112,7 @@ export default function CompanyEditor({ userId, defaultName }: { userId: string;
         <aside className="grid content-start gap-4">
           {status && <div className={cx('flex gap-3 rounded-2xl p-4 text-sm', status[0] === 'ok' ? 'bg-ok-50 text-ok-600' : status[0] === 'bad' ? 'bg-rose-50 text-rose-700' : 'bg-warn-50 text-warn-700')}>
             {React.createElement(status[2] as typeof LuClock, { className: 'mt-0.5 size-5 shrink-0' })}<span>{status[1] as string}</span></div>}
-          {co.status === 'published' && co.slug && <A to={href(lang, 'company', undefined, { s: co.slug })} className="text-sm font-semibold text-brand-700 hover:underline">{as_('viewPublic')}</A>}
+          {co.status === 'published' && co.slug && <A to={href(lang, 'company', co.slug)} className="text-sm font-semibold text-brand-700 hover:underline">{as_('viewPublic')}</A>}
           {co.id && (co.verification === 'unverified' || co.verification === 'rejected') && <CompanyVerify id={co.id} userId={userId} onDone={load} />}
         </aside>
       </div>

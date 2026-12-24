@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { t, tx, setLang, isRtl, LANG_CODES, type Lang } from './lib/i18n';
 import { parse, href, BASE, type Route } from './lib/router';
 import { specById, cityById } from './data/geo';
-import { doctorById, clinicById } from './lib/data';
+import { doctorById, clinicById, searchDoctors, snap } from './lib/data';
 import { Header, Footer, CompareBar } from './components/Layout';
 import Home from './pages/Home';
 import Directory from './pages/Directory';
@@ -26,15 +26,15 @@ export function seoFor(r: Route): Seo {
     case 'doctors': return s(t('nav.doctors'));
     case 'clinics': return s(t('nav.clinics'));
     case 'specialties': return s(t('nav.specialties'));
-    case 'specialty': { const sp = specById(r.id || ''); return sp ? s(tx(sp.name), tx(sp.desc), { jsonld: { '@context': 'https://schema.org', '@type': 'MedicalSpecialty', name: tx(sp.name) } }) : { title: t('nf.title'), desc: '', noindex: true, status: 404 }; }
+    case 'specialty': { const sp = specById(r.id || ''); return sp ? s(tx(sp.name), tx(sp.desc), { noindex: searchDoctors({ spec: sp.id }).length === 0, jsonld: { '@context': 'https://schema.org', '@type': 'MedicalSpecialty', name: tx(sp.name) } }) : { title: t('nf.title'), desc: '', noindex: true, status: 404 }; }
     case 'city': { const c = cityById(r.id || ''); return c ? s(`${t('city.title')} ${tx(c.city.name)}`, `${t('city.title')} ${tx(c.city.name)}, ${tx(c.country.name)}. ${t('hero.sub')}`) : { title: t('nf.title'), desc: '', noindex: true, status: 404 }; }
     case 'online': return s(t('online.title'));
     case 'hair-transplant': return s(t('hair.title'), t('hair.sub'));
     case 'doctor': { const d = doctorById(r.id || ''); if (!d) return { title: t('nf.title'), desc: '', noindex: true, status: 404 };
       // Samples are noindex so no fake doctor ever reaches search engines.
-      return s(`${d.name} – ${d.title}`, d.about, { noindex: d.sample, jsonld: d.sample ? undefined : { '@context': 'https://schema.org', '@type': 'Physician', name: d.name, medicalSpecialty: 'Dermatology' } }); }
+      return s(`${d.name} – ${d.title}`, d.about || t('hero.sub'), { jsonld: { '@context': 'https://schema.org', '@type': 'Physician', name: d.name, medicalSpecialty: 'Dermatology', image: d.photo, address: { '@type': 'PostalAddress', addressLocality: cityById(d.city)?.city.name.en, addressCountry: d.country.toUpperCase() } } }); }
     case 'clinic': { const c = clinicById(r.id || ''); if (!c) return { title: t('nf.title'), desc: '', noindex: true, status: 404 };
-      return s(c.name, c.about, { noindex: c.sample }); }
+      return s(c.name, c.about || t('hero.sub'), { jsonld: { '@context': 'https://schema.org', '@type': 'MedicalClinic', name: c.name, logo: c.logo, telephone: c.phone || undefined, address: { '@type': 'PostalAddress', streetAddress: c.address, addressLocality: cityById(c.city)?.city.name.en, addressCountry: c.country.toUpperCase() }, geo: c.lat ? { '@type': 'GeoCoordinates', latitude: c.lat, longitude: c.lng } : undefined } }); }
     case 'prices': return s(t('prices.title'), t('prices.sub'));
     case 'reviews': return s(t('rev.title'), t('rev.sub'));
     case 'about': return s(t('about.title'), t('about.p1'));
@@ -45,7 +45,9 @@ export function seoFor(r: Route): Seo {
     case 'admin': return s(t('adm.title'), '', { noindex: true });
     case 'products': return s(t('nav.products'), 'Skin-care products, brands and pharmacies across East Africa.');
     case 'conditions': return s(t('nav.conditions'));
-    case 'product': case 'company': case 'condition': return s(t('nav.products'), '', { noindex: true });
+    case 'product': { const p = (snap().p || []).find((x: any) => x.slug === r.id); return p ? s(`${p.name}${p.brand ? ' – ' + p.brand : ''}`, (p.description && (p.description[r.lang] || p.description.en || Object.values(p.description)[0])) || t('nav.products'), { jsonld: { '@context': 'https://schema.org', '@type': 'Product', name: p.name, brand: p.brand ? { '@type': 'Brand', name: p.brand } : undefined, image: p.image_url || undefined } }) : s(t('nav.products'), '', { noindex: true }); }
+    case 'company': { const co = (snap().co || []).find((x: any) => x.slug === r.id); return co ? s(co.name, (co.about && (co.about[r.lang] || co.about.en || Object.values(co.about)[0])) || t('nav.products'), { jsonld: { '@context': 'https://schema.org', '@type': 'Organization', name: co.name, logo: co.logo_url || undefined, url: co.website || undefined } }) : s(t('nav.products'), '', { noindex: true }); }
+    case 'condition': { const k = (snap().k || []).find((x: any) => x.slug === r.id); const pk = (m: any) => m && (m[r.lang] || m.en || Object.values(m)[0]); return k ? s(pk(k.name), pk(k.summary) || '', { jsonld: { '@context': 'https://schema.org', '@type': 'MedicalWebPage', name: pk(k.name), lastReviewed: k.reviewed_at, reviewedBy: { '@type': 'Person', name: k.reviewed_by } } }) : s(t('nav.conditions'), '', { noindex: true }); }
     case 'privacy': return s(t('ft.privacy'));
     case 'terms': return s(t('ft.terms'));
     default: return { title: `${t('nf.title')} | ${brand}`, desc: '', noindex: true, status: 404 };
@@ -73,10 +75,10 @@ function Page({ r }: { r: Route }) {
     case 'account': return <Account />;
     case 'admin': return <Admin />;
     case 'products': return <ProductsPage q={r.q} />;
-    case 'product': return <ProductPage q={r.q} />;
-    case 'company': return <CompanyPage q={r.q} />;
+    case 'product': return <ProductPage q={r.q} id={r.id} />;
+    case 'company': return <CompanyPage q={r.q} id={r.id} />;
     case 'conditions': return <ConditionsPage />;
-    case 'condition': return <ConditionPage q={r.q} />;
+    case 'condition': return <ConditionPage q={r.q} id={r.id} />;
     case 'privacy': return <Legal kind="privacy" />;
     case 'terms': return <Legal kind="terms" />;
     default: return <NotFound />;

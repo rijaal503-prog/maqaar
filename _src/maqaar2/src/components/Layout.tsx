@@ -5,7 +5,6 @@ import { href, navigate, BASE } from '../lib/router';
 import { useStore, clearCompare } from '../lib/store';
 import { useAuth } from '../lib/auth';
 import { LuUser } from 'react-icons/lu';
-import { IS_SAMPLE } from '../lib/data';
 import { A, cx } from './ui';
 import { specById } from '../data/geo';
 
@@ -76,7 +75,6 @@ export function Header({ page, id }: { page: string; id?: string }) {
           </div>
         </div>
       )}
-      {IS_SAMPLE && <div className="border-t border-amber-200 bg-warn-50 px-4 py-1.5 text-center text-xs font-medium text-warn-700">{t('sample.banner')}</div>}
     </header>
   );
 }

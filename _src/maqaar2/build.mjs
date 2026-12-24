@@ -1,12 +1,7 @@
 // Maqaar 2.0 build: esbuild (React + TypeScript) + Tailwind v4 (JS API, no CLI needed)
-import * as esbuild from '/opt/npm-tools/node_modules/esbuild/lib/main.js';
-import { compile } from '/opt/npm-tools/node_modules/tailwindcss/dist/lib.mjs';
 import fs from 'fs';
 import path from 'path';
-import { execSync } from 'child_process';
-
-const GLOBAL = execSync('npm root -g').toString().trim();
-const TW = '/opt/npm-tools/node_modules/tailwindcss';
+import { esbuild, nodePaths, alias, TW, twCompile as compile } from './toolchain.mjs';
 const out = process.argv[2] || 'dist';
 const prod = process.argv.includes('--prod');
 fs.mkdirSync(out, { recursive: true });
@@ -21,7 +16,7 @@ await esbuild.build({
   sourcemap: false,
   outfile: path.join(out, 'mq2.js'),
   jsx: 'automatic',
-  nodePaths: ['/opt/npm-tools/node_modules', GLOBAL], alias: { react: '/opt/npm-tools/node_modules/react', 'react-dom': '/opt/npm-tools/node_modules/react-dom' },
+  nodePaths, alias,
   define: { 'process.env.NODE_ENV': JSON.stringify(prod ? 'production' : 'development') },
   logLevel: 'warning',
 });

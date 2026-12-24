@@ -5,8 +5,8 @@ import { href } from '../lib/router';
 import { cityById, specById, fmtMoney } from '../data/geo';
 import { clinicById, weekSlots } from '../lib/data';
 import { useStore, toggleCompare, toggleSaved } from '../lib/store';
-import type { Doctor, Clinic } from '../data/sample';
-import { A, Avatar, SampleTag, VerifyBadge, OnlineChip, Rating, cx } from './ui';
+import type { Doctor, Clinic } from '../data/types';
+import { A, Avatar, VerifyBadge, OnlineChip, Rating, cx } from './ui';
 
 export const langNames = (codes: string[]) => codes.map(c => LANGS.find(l => l.code === c)?.name || c).join(', ');
 export const placeName = (cityId: string) => { const r = cityById(cityId); return r ? `${tx(r.city.name)}, ${tx(r.country.name)}` : ''; };
@@ -61,7 +61,7 @@ export function DoctorCard({ d, showSlots = true }: { d: Doctor; showSlots?: boo
       <div className="flex min-w-0 gap-4">
         <Avatar name={d.name} src={d.photo} />
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">{d.sample && <SampleTag />}<VerifyBadge s={d.verified} /></div>
+          <div className="flex flex-wrap items-center gap-2"><VerifyBadge s={d.verified} /></div>
           <h3 className="mt-1 text-lg font-bold text-navy-900"><A to={href(lang, 'doctor', d.id)} className="hover:text-brand-700">{d.name}</A></h3>
           <p className="text-sm text-navy-600">{d.title} · {d.specialties.slice(0, 2).map(s => tx(specById(s)?.name)).join(', ')}</p>
           <div className="mt-2"><Rating value={d.rating} count={d.reviewCount} /></div>
@@ -90,7 +90,7 @@ export function DoctorMini({ d }: { d: Doctor }) {
   return (
     <A to={href(lang, 'doctor', d.id)} className="flex h-full flex-col gap-3 rounded-3xl border border-brand-100 bg-white p-5 transition-shadow hover:shadow-md">
       <div className="flex items-center gap-3"><Avatar name={d.name} size="sm" src={d.photo} /><div className="min-w-0"><div className="truncate font-bold text-navy-900">{d.name}</div><div className="truncate text-xs text-navy-600">{tx(specById(d.specialties[0])?.name)}</div></div></div>
-      <div className="flex flex-wrap items-center gap-2">{d.sample && <SampleTag />}<VerifyBadge s={d.verified} />{d.online && <OnlineChip />}</div>
+      <div className="flex flex-wrap items-center gap-2"><VerifyBadge s={d.verified} />{d.online && <OnlineChip />}</div>
       <div className="mt-auto flex items-center justify-between text-sm"><span className="text-navy-600">{placeName(d.city).split(',')[0]}</span><b>{fmtMoney(d.price.initial)}</b></div>
     </A>
   );
@@ -102,7 +102,7 @@ export function ClinicCard({ c }: { c: Clinic }) {
     <article className="flex flex-col gap-4 rounded-3xl border border-brand-100 bg-white p-5 shadow-sm sm:flex-row">
       <Avatar name={c.name} square src={c.logo} />
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">{c.sample && <SampleTag />}<VerifyBadge s={c.verified} /></div>
+        <div className="flex flex-wrap items-center gap-2"><VerifyBadge s={c.verified} /></div>
         <h3 className="mt-1 text-lg font-bold"><A to={href(lang, 'clinic', c.id)} className="hover:text-brand-700">{c.name}</A></h3>
         <p className="mt-1 flex items-start gap-2 text-sm text-navy-800"><LuMapPin className="mt-0.5 size-4 shrink-0 text-brand-600" aria-hidden />{c.address} · {placeName(c.city)}</p>
         <div className="mt-2 flex flex-wrap gap-1.5">{c.specialties.slice(0, 4).map(s => <span key={s} className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs text-brand-700">{tx(specById(s)?.name)}</span>)}</div>

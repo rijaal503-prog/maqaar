@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /*/admin/
+Disallow: /*/account/
 Sitemap: https://maqaar.com/sitemap.xml

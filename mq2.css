@@ -700,9 +700,6 @@ border-bottom-width: 1px;
 --tw-border-style: dashed;
 border-style: dashed;
 }
-.border-amber-200 {
-border-color: var(--color-amber-200);
-}
 .border-brand-100 {
 border-color: var(--color-brand-100);
 }

@@ -5,6 +5,7 @@ import { href } from '../lib/router';
 import { COUNTRIES, SPECIALTIES, specById, countryById, cityById, fmtMoney } from '../data/geo';
 import { CATEGORIES, SKIN_TYPES, COMPANY_KINDS, catName, skinName, kindName } from '../data/catalog';
 import { rest } from '../lib/supa';
+import { snap } from '../lib/data';
 import { A, Section, Avatar, VerifyBadge, cx, inputCls } from '../components/ui';
 import { useMounted } from '../components/Cards';
 
@@ -47,14 +48,15 @@ export const c = (k: keyof typeof C) => tx(C[k]);
 
 export interface Product { id: string; slug: string; name: string; brand: string | null; category: string; skin_types: string[]; concerns: string[]; description: Record<string, string> | null; ingredients: string | null; size: string | null; price: number | null; currency: string | null; price_status: string; where_to_buy: string | null; image_url: string | null; prescription_only: boolean; companies?: Company }
 export interface Company { id: string; slug: string; name: string; kind: string; about: Record<string, string> | null; logo_url: string | null; country_id: string; city_id: string | null; address: string | null; phone: string | null; email: string | null; website: string | null; countries_served: string[]; verification: string }
-const P_COLS = 'id,slug,name,brand,category,skin_types,concerns,description,ingredients,size,price,currency,price_status,where_to_buy,image_url,prescription_only,companies(id,slug,name,kind,logo_url,country_id,city_id,phone,email,website,verification,countries_served,about,address)';
-const C_COLS = 'id,slug,name,kind,about,logo_url,country_id,city_id,address,phone,email,website,countries_served,verification';
+export const P_COLS = 'id,slug,name,brand,category,skin_types,concerns,description,ingredients,size,price,currency,price_status,where_to_buy,image_url,prescription_only,companies(id,slug,name,kind,logo_url,country_id,city_id,phone,email,website,verification,countries_served,about,address)';
+export const C_COLS = 'id,slug,name,kind,about,logo_url,country_id,city_id,address,phone,email,website,countries_served,verification';
 const pick = (m: Record<string, string> | null | undefined) => (m ? m[getLang()] || m.en || Object.values(m)[0] || '' : '');
 const usd = (p: Product) => (p.price == null ? null : p.currency && p.currency !== 'USD' ? null : +p.price);
 
-function useFetch<T>(path: string | null, deps: unknown[] = []) {
-  const [data, setData] = useState<T | null>(null); const [err, setErr] = useState('');
-  useEffect(() => { if (!path) return; let ok = true; setData(null); rest<T>(path).then(d => ok && setData(d)).catch(e => ok && setErr(e.message)); return () => { ok = false; }; }, [path, ...deps]);
+/** Starts from the build snapshot (complete HTML), then refreshes from Supabase in the browser. */
+function useFetch<T>(path: string | null, deps: unknown[] = [], initial: T | null = null) {
+  const [data, setData] = useState<T | null>(initial); const [err, setErr] = useState('');
+  useEffect(() => { if (!path) return; let ok = true; rest<T>(path).then(d => ok && setData(d)).catch(e => ok && setErr(e.message)); return () => { ok = false; }; }, [path, ...deps]);
   return { data, err };
 }
 const sel = 'rounded-full border border-brand-200 bg-white px-3 py-2 text-sm';
@@ -69,7 +71,7 @@ const Price = ({ p }: { p: Product }) => p.price == null ? null : <span classNam
 export function ProductCard({ p }: { p: Product }) {
   const lang = getLang();
   return (
-    <A to={href(lang, 'product', undefined, { s: p.slug })} className="flex flex-col gap-3 rounded-3xl border border-brand-100 bg-white p-4 transition-shadow hover:shadow-md">
+    <A to={href(lang, 'product', p.slug)} className="flex flex-col gap-3 rounded-3xl border border-brand-100 bg-white p-4 transition-shadow hover:shadow-md">
       <ProductThumb p={p} />
       <div className="min-w-0"><div className="text-xs text-navy-600">{p.brand || p.companies?.name}</div><div className="font-bold leading-snug text-navy-900">{p.name}</div></div>
       <div className="mt-auto flex flex-wrap items-center justify-between gap-2 text-sm"><span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs text-brand-700">{tx(catName(p.category))}</span><Price p={p} /></div>
@@ -80,7 +82,7 @@ export function ProductCard({ p }: { p: Product }) {
 function CompanyCard({ co }: { co: Company }) {
   const lang = getLang(); const ci = co.city_id ? cityById(co.city_id) : null;
   return (
-    <A to={href(lang, 'company', undefined, { s: co.slug })} className="flex gap-4 rounded-3xl border border-brand-100 bg-white p-5 hover:border-brand-300">
+    <A to={href(lang, 'company', co.slug)} className="flex gap-4 rounded-3xl border border-brand-100 bg-white p-5 hover:border-brand-300">
       {co.logo_url ? <img src={co.logo_url} alt="" className="size-16 shrink-0 rounded-2xl border border-brand-100 object-contain" /> : <Avatar name={co.name} square />}
       <div className="min-w-0"><VerifyBadge s={co.verification as 'verified'} /><div className="font-bold">{co.name}</div><div className="text-sm text-navy-600">{tx(kindName(co.kind))} · {ci ? tx(ci.city.name) + ', ' : ''}{tx(countryById(co.country_id)?.name)}</div></div>
     </A>
@@ -103,8 +105,8 @@ export function ProductsPage({ q }: { q: URLSearchParams }) {
   const [tab, setTab] = useState<'products' | 'companies'>('products');
   const [f, setF] = useState({ q: '', cat: '', skin: '', concern: '', country: '', kind: '' });
   useEffect(() => { if (!m) return; setTab(q.get('tab') === 'companies' ? 'companies' : 'products'); setF(x => ({ ...x, cat: q.get('cat') || '', concern: q.get('concern') || '' })); }, [m, q.toString()]);
-  const prods = useFetch<Product[]>(m ? `products?status=eq.published&select=${P_COLS}&order=created_at.desc&limit=500` : null);
-  const cos = useFetch<Company[]>(m ? `companies?status=eq.published&select=${C_COLS}&order=name.asc&limit=500` : null);
+  const prods = useFetch<Product[]>(`products?status=eq.published&select=${P_COLS}&order=created_at.desc&limit=500`, [], (snap().p as Product[]) || null);
+  const cos = useFetch<Company[]>(`companies?status=eq.published&select=${C_COLS}&order=name.asc&limit=500`, [], (snap().co as Company[]) || null);
   const list = useMemo(() => (prods.data || []).filter(p => p.companies &&
     (!f.cat || p.category === f.cat) && (!f.skin || p.skin_types.includes(f.skin) || p.skin_types.includes('all')) && (!f.concern || p.concerns.includes(f.concern)) &&
     (!f.country || p.companies.country_id === f.country || (p.companies.countries_served || []).includes(f.country)) &&
@@ -142,11 +144,12 @@ export function ProductsPage({ q }: { q: URLSearchParams }) {
 }
 
 /* ───────── /product/?s= ───────── */
-export function ProductPage({ q }: { q: URLSearchParams }) {
-  const lang = getLang(); const m = useMounted(); const slug = m ? q.get('s') : null;
-  const { data, err } = useFetch<Product[]>(slug ? `products?slug=eq.${encodeURIComponent(slug)}&select=${P_COLS}` : null);
+export function ProductPage({ q, id }: { q: URLSearchParams; id?: string }) {
+  const lang = getLang(); const m = useMounted(); const slug = id || (m ? q.get('s') : null);
+  const init = (snap().p as Product[] | undefined)?.filter(x => x.slug === slug);
+  const { data, err } = useFetch<Product[]>(slug ? `products?slug=eq.${encodeURIComponent(slug)}&select=${P_COLS}` : null, [], init?.length ? init : null);
   useEffect(() => { if (data?.[0]) document.title = `${data[0].name} | Maqaar.com`; }, [data]);
-  if (!m || (!data && !err)) return <Section><p className="text-navy-600">…</p></Section>;
+  if (!data && !err) return <Section><p className="text-navy-600">…</p></Section>;
   const p = data?.[0]; if (!p || !p.companies) return <Section><p>{c('notFound')}</p><A to={href(lang, 'products')} className="mt-4 inline-block font-semibold text-brand-700">{c('products')}</A></Section>;
   const co = p.companies;
   return (
@@ -155,7 +158,7 @@ export function ProductPage({ q }: { q: URLSearchParams }) {
       <div className="grid gap-8 md:grid-cols-[minmax(0,420px)_1fr]">
         <ProductThumb p={p} big />
         <div>
-          <A to={href(lang, 'company', undefined, { s: co.slug })} className="text-sm font-semibold text-brand-700 hover:underline">{p.brand || co.name}</A>
+          <A to={href(lang, 'company', co.slug)} className="text-sm font-semibold text-brand-700 hover:underline">{p.brand || co.name}</A>
           <h1 className="mt-1 text-3xl font-extrabold tracking-tight">{p.name}</h1>
           <div className="mt-3 flex flex-wrap gap-2 text-xs">
             <span className="rounded-full bg-brand-50 px-2.5 py-1 text-brand-700">{tx(catName(p.category))}</span>
@@ -183,13 +186,15 @@ export function ProductPage({ q }: { q: URLSearchParams }) {
 }
 
 /* ───────── /company/?s= ───────── */
-export function CompanyPage({ q }: { q: URLSearchParams }) {
-  const lang = getLang(); const m = useMounted(); const slug = m ? q.get('s') : null;
-  const { data, err } = useFetch<Company[]>(slug ? `companies?slug=eq.${encodeURIComponent(slug)}&select=${C_COLS}` : null);
+export function CompanyPage({ q, id }: { q: URLSearchParams; id?: string }) {
+  const lang = getLang(); const m = useMounted(); const slug = id || (m ? q.get('s') : null);
+  const init = (snap().co as Company[] | undefined)?.filter(x => x.slug === slug);
+  const { data, err } = useFetch<Company[]>(slug ? `companies?slug=eq.${encodeURIComponent(slug)}&select=${C_COLS}` : null, [], init?.length ? init : null);
   const co = data?.[0];
-  const prods = useFetch<Product[]>(co ? `products?company_id=eq.${co.id}&status=eq.published&select=${P_COLS}&order=name.asc` : null, [co?.id]);
+  const initP = co ? (snap().p as Product[] | undefined)?.filter(x => x.companies?.id === co.id) : undefined;
+  const prods = useFetch<Product[]>(co ? `products?company_id=eq.${co.id}&status=eq.published&select=${P_COLS}&order=name.asc` : null, [co?.id], initP || null);
   useEffect(() => { if (co) document.title = `${co.name} | Maqaar.com`; }, [co]);
-  if (!m || (!data && !err)) return <Section><p className="text-navy-600">…</p></Section>;
+  if (!data && !err) return <Section><p className="text-navy-600">…</p></Section>;
   if (!co) return <Section><p>{c('notFound')}</p></Section>;
   const ci = co.city_id ? cityById(co.city_id) : null;
   return (
@@ -222,7 +227,7 @@ interface Cond { id: string; slug: string; name: Record<string, string>; summary
 
 export function ConditionsPage() {
   const lang = getLang(); const m = useMounted();
-  const { data } = useFetch<Cond[]>(m ? 'conditions?status=eq.published&select=id,slug,name,summary,specialty_id&order=slug.asc' : null);
+  const { data } = useFetch<Cond[]>('conditions?status=eq.published&select=id,slug,name,summary,specialty_id&order=slug.asc', [], (snap().k as Cond[]) || null);
   const sorted = (data || []).slice().sort((a, b) => pick(a.name).localeCompare(pick(b.name), lang));
   return (
     <Section>
@@ -231,7 +236,7 @@ export function ConditionsPage() {
       {!data && m && <p className="mt-6 text-navy-600">…</p>}
       {data && data.length === 0 && <p className="mt-8 rounded-3xl border border-dashed border-brand-200 p-10 text-center text-navy-800">{c('noConditions')}</p>}
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {sorted.map(x => <A key={x.id} to={href(lang, 'condition', undefined, { s: x.slug })} className="flex gap-3 rounded-3xl border border-brand-100 p-5 hover:border-brand-300">
+        {sorted.map(x => <A key={x.id} to={href(lang, 'condition', x.slug)} className="flex gap-3 rounded-3xl border border-brand-100 p-5 hover:border-brand-300">
           <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600"><LuBookOpen className="size-5" aria-hidden /></span>
           <span><span className="block font-bold">{pick(x.name)}</span><span className="mt-1 line-clamp-2 block text-sm text-navy-600">{pick(x.summary)}</span></span></A>)}
       </div>
@@ -246,12 +251,13 @@ function Body({ text }: { text: string }) {
     : <p key={i} className="whitespace-pre-line leading-relaxed">{b}</p>)}</div>;
 }
 
-export function ConditionPage({ q }: { q: URLSearchParams }) {
-  const lang = getLang(); const m = useMounted(); const slug = m ? q.get('s') : null;
-  const { data, err } = useFetch<Cond[]>(slug ? `conditions?slug=eq.${encodeURIComponent(slug)}&status=eq.published&select=*` : null);
+export function ConditionPage({ q, id }: { q: URLSearchParams; id?: string }) {
+  const lang = getLang(); const m = useMounted(); const slug = id || (m ? q.get('s') : null);
+  const init = (snap().k as Cond[] | undefined)?.filter(x => x.slug === slug && x.body);
+  const { data, err } = useFetch<Cond[]>(slug ? `conditions?slug=eq.${encodeURIComponent(slug)}&status=eq.published&select=*` : null, [], init?.length ? init : null);
   const x = data?.[0];
   useEffect(() => { if (x) document.title = `${pick(x.name)} | Maqaar.com`; }, [x]);
-  if (!m || (!data && !err)) return <Section><p className="text-navy-600">…</p></Section>;
+  if (!data && !err) return <Section><p className="text-navy-600">…</p></Section>;
   if (!x) return <Section><p>{c('notFound')}</p></Section>;
   const hasLang = !!x.body?.[lang];
   return (

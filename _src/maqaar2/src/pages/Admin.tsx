@@ -85,7 +85,7 @@ function AdminInner() {
             <ul className="mt-3 divide-y divide-brand-100 rounded-2xl border border-brand-100 text-sm">
               {rows.length === 0 && <li className="px-4 py-3 text-navy-600">—</li>}
               {rows.map((r: any) => <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
-                <span>{r.status === 'published' ? <A to={kind === 'company' ? href(lang, 'company', undefined, { s: r.slug }) : href(lang, kind, r.slug)} className="font-medium hover:text-brand-700">{r[nk]}</A> : <span className="font-medium">{r[nk]}</span>} <span className="text-xs text-navy-600">· {place(r.city_id)}</span></span>
+                <span>{r.status === 'published' ? <A to={href(lang, kind, r.slug)} className="font-medium hover:text-brand-700">{r[nk]}</A> : <span className="font-medium">{r[nk]}</span>} <span className="text-xs text-navy-600">· {place(r.city_id)}</span></span>
                 <span className="flex gap-1">{badge(r.status)}{badge(r.verification)}</span></li>)}
             </ul></div>
         ))}

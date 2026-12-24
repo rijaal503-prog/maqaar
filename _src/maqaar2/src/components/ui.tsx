@@ -5,7 +5,7 @@ import {
 } from 'react-icons/lu';
 import { onLinkClick } from '../lib/router';
 import { t } from '../lib/i18n';
-import type { VStatus } from '../data/sample';
+import type { VStatus } from '../data/types';
 
 export const ICONS: Record<string, React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>> = {
   LuStethoscope, LuSparkles, LuHand, LuLayers, LuScanSearch, LuFlower2, LuScissors, LuZap, LuBaby, LuWind, LuPalette, LuShieldAlert,

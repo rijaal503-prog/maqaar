@@ -24,7 +24,7 @@ export function ProductsAdmin() {
         {rows?.length === 0 && <li className="px-4 py-3 text-navy-600">—</li>}
         {rows?.map(p => (
           <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
-            <span><A to={href(lang, 'product', undefined, { s: p.slug })} className="font-medium hover:text-brand-700">{p.name}</A> <span className="text-xs text-navy-600">· {p.companies?.name} · {tx(catName(p.category))}{p.prescription_only ? ' · Rx' : ''}</span></span>
+            <span><A to={href(lang, 'product', p.slug)} className="font-medium hover:text-brand-700">{p.name}</A> <span className="text-xs text-navy-600">· {p.companies?.name} · {tx(catName(p.category))}{p.prescription_only ? ' · Rx' : ''}</span></span>
             <span className="flex items-center gap-2">
               <span className={cx('rounded px-1.5 py-0.5 text-[11px] font-semibold', p.status === 'published' ? 'bg-ok-50 text-ok-600' : p.status === 'hidden' ? 'bg-rose-50 text-rose-700' : 'bg-slate-100 text-slate-600')}>{p.status}</span>
               {p.status === 'hidden'

@@ -9,5 +9,7 @@ export function render(url: string) {
   return { html, seo: seoFor(r), lang: r.lang };
 }
 export { SPECIALTIES, COUNTRIES } from './data/geo';
-export { allDoctors, allClinics, countDoctors } from './lib/data';
+export { allDoctors, allClinics, countDoctors, mapDoctor, mapClinic, DOC_COLS, CL_COLS } from './lib/data';
+export { SUPABASE_URL, SUPABASE_KEY } from './lib/supa';
+export { P_COLS, C_COLS } from './pages/Catalog';
 export { LANGS } from './lib/i18n';
