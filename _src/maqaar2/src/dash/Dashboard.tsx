@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { LuLayoutDashboard, LuCalendarDays, LuUsers, LuReceipt, LuPackage, LuStethoscope, LuUserCog, LuSettings, LuBuilding2, LuMessageCircle, LuIdCard, LuChartColumn } from 'react-icons/lu';
+import { LuLayoutDashboard, LuCalendarDays, LuUsers, LuReceipt, LuPackage, LuStethoscope, LuUserCog, LuSettings, LuBuilding2, LuMessageCircle, LuIdCard, LuChartColumn, LuGift } from 'react-icons/lu';
 import { getLang } from '../lib/i18n';
 import { href, navigate } from '../lib/router';
 import { useAuth } from '../lib/auth';
@@ -18,6 +18,7 @@ import Settings from './Settings';
 import CRM from './CRM';
 import HR from './HR';
 import Analytics from './Analytics';
+import PackagesDash from './Packages';
 
 export default function Dashboard({ section, q }: { section?: string; q: URLSearchParams }) {
   const lang = getLang(); const a = useAuth();
@@ -29,7 +30,7 @@ export default function Dashboard({ section, q }: { section?: string; q: URLSear
 
 function CreateWorkspace({ onDone }: { onDone: () => void }) {
   const [f, setF] = useState({ name: '', kind: 'clinic', country: 'so', currency: 'USD' }); const [e, setE] = useState(''); const [busy, setBusy] = useState(false);
-  const kinds: [string, string][] = [['practice', L('My own practice (doctor)', 'Rugtayda (dhakhtar)')], ['clinic', L('Skin clinic', 'Xarun caafimaad oo maqaar')], ['hospital', L('Hospital', 'Isbitaal')], ['beauty_center', L('Beauty / skin-care center', 'Xarun quruxeed / daryeel maqaar')], ['laser_center', L('Laser center', 'Xarun laysar')], ['pharmacy', L('Pharmacy', 'Farmashiye')]];
+  const kinds: [string, string][] = [['practice', L('My own practice (doctor)', 'Rugtayda (dhakhtar)')], ['clinic', L('Skin clinic', 'Xarun caafimaad oo maqaar')], ['hospital', L('Hospital', 'Isbitaal')], ['beauty_center', L('Beauty / skin-care center', 'Xarun quruxeed / daryeel maqaar')], ['laser_center', L('Laser center', 'Xarun laysar')], ['pharmacy', L('Pharmacy', 'Farmashiye')], ['spa', L('Spa / massage', 'Spa / duugis')], ['wellness', L('Wellness centre', 'Xarun caafimaad guud')], ['nutrition', L('Nutrition provider', 'Bixiye nafaqo')], ['company', L('Skin-care company', 'Shirkad daryeel maqaar')]];
   return (
     <div className="mx-auto max-w-lg px-4 py-12">
       <Card title={L('Create your workspace', 'Samee goobta shaqadaada')}>
@@ -56,6 +57,7 @@ function Shell({ section, q }: { section: string; q: URLSearchParams }) {
     ['calendar', L('Appointments', 'Ballamaha'), LuCalendarDays, perms.front],
     ['patients', L('Patients', 'Bukaannada'), LuUsers, perms.front],
     ['crm', L('Patient relations', 'Xiriirka bukaannada'), LuMessageCircle, perms.front],
+    ['packages', L('My packages', 'Xirmooyinkayga'), LuGift, perms.front || perms.mgmt || perms.fin],
     ['billing', L('Billing', 'Lacagaha'), LuReceipt, perms.fin || perms.expenses],
     ['inventory', L('Inventory', 'Bakhaarka'), LuPackage, perms.inv],
     ['services', L('Services', 'Adeegyada'), LuStethoscope, true],
@@ -65,7 +67,7 @@ function Shell({ section, q }: { section: string; q: URLSearchParams }) {
   ];
   const nav = NAV.filter(n => n[3]);
   const cur = nav.find(n => n[0] === section) ? section : 'overview';
-  const Page = { overview: Overview, calendar: Calendar, patients: Patients, billing: Billing, inventory: Inventory, services: Services, staff: Staff, settings: Settings, crm: CRM, hr: HR, analytics: Analytics }[cur]!;
+  const Page = { overview: Overview, calendar: Calendar, patients: Patients, billing: Billing, inventory: Inventory, services: Services, staff: Staff, settings: Settings, crm: CRM, hr: HR, analytics: Analytics, packages: PackagesDash }[cur]!;
   return (
     <div className="mx-auto grid max-w-[1400px] gap-6 px-3 py-5 sm:px-6 lg:grid-cols-[220px_1fr]">
       <aside className="lg:sticky lg:top-20 lg:self-start">

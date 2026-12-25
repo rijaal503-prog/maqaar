@@ -22,6 +22,17 @@ export const KINDS: [string, string, string][] = [
   ['commission_recorded', 'Commission recorded', 'Komishan la diiwaangeliyay'],
   ['verification_approved', 'Verification approved', 'Xaqiijinta waa la ansixiyay'],
   ['verification_rejected', 'Verification not approved', 'Xaqiijinta lama ansixin'],
+  ['package_booking', 'New package booking', 'Ballan xirmo oo cusub'],
+  ['package_booking_cancelled', 'Package booking cancelled', 'Ballan xirmo la joojiyay'],
+  ['package_booking_confirmed', 'Your package booking is confirmed', 'Ballantaada xirmada waa la xaqiijiyay'],
+  ['package_booking_completed', 'Package completed', 'Xirmada waa la dhammeeyay'],
+  ['voucher_ordered', 'New gift voucher order', 'Dalab kaar hadiyad oo cusub'],
+  ['voucher_active', 'Your gift voucher is active', 'Kaarkaaga hadiyadda waa firfircoon yahay'],
+  ['refund_recorded', 'Refund recorded', 'Lacag-celin la diiwaangeliyay'],
+  ['package_pending', 'Package waiting for approval', 'Xirmo sugaysa ansixin'],
+  ['package_published', 'Your package is live', 'Xirmadaadu waa muuqataa'],
+  ['package_rejected', 'Package not approved', 'Xirmada lama ansixin'],
+  ['package_suspended', 'Package suspended', 'Xirmada waa la hakiyay'],
   ['announcement', 'Maqaar announcements', 'Ogeysiisyada Maqaar'],
 ];
 
@@ -38,12 +49,20 @@ export function text(n: N): [string, string] {
     case 'verification_approved': return [title, T('Your profile is now public with a verified badge.', 'Boggaagu hadda waa dadweyne, calaamadda xaqiijinta ayuu leeyahay.')];
     case 'verification_rejected': return [title, p.note || ''];
     case 'announcement': return [p.title || title, p.body || ''];
+    case 'package_booking': case 'package_pending': case 'package_published': return [title, [p.name, p.starts_at ? when(p.starts_at) : ''].filter(Boolean).join(' · ')];
+    case 'package_rejected': case 'package_suspended': return [title, [p.name, p.note].filter(Boolean).join(' · ')];
+    case 'package_booking_cancelled': case 'package_booking_confirmed': case 'package_booking_completed': return [title, when(p.starts_at)];
+    case 'voucher_ordered': return [title, `${p.code} · ${p.name}`];
+    case 'voucher_active': return [title, p.code];
+    case 'refund_recorded': return [title, money(p)];
     default: return [title, ''];
   }
 }
 export function target(n: N) {
   const lang = getLang();
   if (['new_booking', 'appointment_cancelled'].includes(n.kind)) return href(lang, 'dashboard', 'calendar');
+  if (['package_booking', 'package_booking_cancelled', 'voucher_ordered', 'package_published', 'package_rejected', 'package_suspended', 'refund_recorded'].includes(n.kind)) return href(lang, 'dashboard', 'packages');
+  if (n.kind === 'package_pending') return href(lang, 'admin');
   if (['payment_received', 'commission_recorded'].includes(n.kind)) return href(lang, 'dashboard', 'analytics');
   if (['inquiry', 'views_milestone'].includes(n.kind)) return href(lang, 'dashboard', 'analytics');
   return href(lang, 'account');

@@ -14,6 +14,7 @@ import Legal from './pages/Legal';
 const Dashboard = React.lazy(() => import('./dash/Dashboard'));
 import { ProductsPage, ProductPage, CompanyPage, ConditionsPage, ConditionPage } from './pages/Catalog';
 import NotFound from './pages/NotFound';
+import { PackagesPage, PackagePage, VoucherPage } from './pages/Packages';
 
 export const SITE = 'https://maqaar.com';
 
@@ -46,6 +47,9 @@ export function seoFor(r: Route): Seo {
     case 'signup': return s(t('nav.signup'), t('home.prosDesc'), { noindex: true });
     case 'admin': return s(t('adm.title'), '', { noindex: true });
     case 'products': return s(t('nav.products'), 'Skin-care products, brands and pharmacies across East Africa.');
+    case 'packages': return s(tx({ en: 'Packages & Experiences', so: 'Xirmooyin & Khibrado' }), tx({ en: 'Discover exclusive care packages, beauty experiences and wellness services from trusted providers near you.', so: 'Hel xirmooyin daryeel, khibrado qurxin iyo adeegyo caafimaad oo ka yimid bixiyeyaal la isku halleyn karo.' }));
+    case 'voucher': return s(tx({ en: 'Gift voucher', so: 'Kaarka hadiyadda' }), '', { noindex: true });
+    case 'package': { const p = ((snap() as any).pk || []).find((x: any) => x.slug === r.id); return p ? s(`${p.name} – ${p.business_name}`, p.short_desc || tx({ en: 'Package on Maqaar.com', so: 'Xirmo Maqaar.com' }), { noindex: !!p.is_sample, jsonld: { '@context': 'https://schema.org', '@type': 'Service', name: p.name, provider: { '@type': 'Organization', name: p.business_name }, image: p.cover_url || undefined, offers: { '@type': 'Offer', price: p.promo_price ?? p.price, priceCurrency: p.currency } } }) : s(tx({ en: 'Packages & Experiences', so: 'Xirmooyin & Khibrado' }), '', { noindex: true }); }
     case 'conditions': return s(t('nav.conditions'));
     case 'product': { const p = (snap().p || []).find((x: any) => x.slug === r.id); if (p?.is_sample) return s(`${p.name} | ${t('sample.badge')}`, t('sample.product'), { noindex: true }); return p ? s(`${p.name}${p.brand ? ' – ' + p.brand : ''}`, (p.description && (p.description[r.lang] || p.description.en || Object.values(p.description)[0])) || t('nav.products'), { jsonld: { '@context': 'https://schema.org', '@type': 'Product', name: p.name, brand: p.brand ? { '@type': 'Brand', name: p.brand } : undefined, image: p.image_url || undefined } }) : s(t('nav.products'), '', { noindex: true }); }
     case 'company': { const co = (snap().co || []).find((x: any) => x.slug === r.id); if (co?.is_sample) return s(`${co.name} | ${t('sample.badge')}`, t('sample.company'), { noindex: true }); return co ? s(co.name, (co.about && (co.about[r.lang] || co.about.en || Object.values(co.about)[0])) || t('nav.products'), { jsonld: { '@context': 'https://schema.org', '@type': 'Organization', name: co.name, logo: co.logo_url || undefined, url: co.website || undefined } }) : s(t('nav.products'), '', { noindex: true }); }
@@ -78,6 +82,9 @@ function Page({ r }: { r: Route }) {
     case 'dashboard': return <React.Suspense fallback={<p className="p-8 text-navy-600">…</p>}><Dashboard section={r.id} q={r.q} /></React.Suspense>;
     case 'admin': return <React.Suspense fallback={<p className="p-8 text-navy-600">…</p>}><Admin /></React.Suspense>;
     case 'products': return <ProductsPage q={r.q} />;
+    case 'packages': return <PackagesPage q={r.q} />;
+    case 'package': return <PackagePage id={r.id} q={r.q} />;
+    case 'voucher': return <VoucherPage q={r.q} />;
     case 'product': return <ProductPage q={r.q} id={r.id} />;
     case 'company': return <CompanyPage q={r.q} id={r.id} />;
     case 'conditions': return <ConditionsPage />;

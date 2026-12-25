@@ -8,6 +8,7 @@ import { SearchBar } from '../components/Search';
 import { DoctorMini } from '../components/Cards';
 import { A, ICONS, Section } from '../components/ui';
 import AdSlot from '../components/AdSlot';
+import { HomePackages } from './Packages';
 
 const SEO_CITIES = ['mogadishu', 'nairobi', 'addis-ababa', 'dar-es-salaam', 'kampala', 'hargeisa', 'kigali', 'djibouti-city'];
 
@@ -45,6 +46,8 @@ export default function Home() {
           ); })}
         </div>
       </Section>
+
+      <HomePackages />
 
       {/* Doctors */}
       {allDoctors().some(d => d.verified === 'verified') && <Section title={t('home.featured')} className="pt-2" action={<A to={href(lang, 'doctors')} className="text-sm font-semibold text-brand-700 hover:underline">{t('all')}</A>}>

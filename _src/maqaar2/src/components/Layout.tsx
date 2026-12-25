@@ -9,7 +9,7 @@ import Bell from './Bell';
 import { A, cx } from './ui';
 import { specById } from '../data/geo';
 
-const NAV: [string, string][] = [['doctors', 'nav.doctors'], ['clinics', 'nav.clinics'], ['specialties', 'nav.specialties'], ['products', 'nav.products'], ['conditions', 'nav.conditions']];
+const NAV: [string, string][] = [['doctors', 'nav.doctors'], ['clinics', 'nav.clinics'], ['specialties', 'nav.specialties'], ['packages', 'nav.packages'], ['products', 'nav.products'], ['conditions', 'nav.conditions']];
 
 function Logo() {
   return (
@@ -45,12 +45,12 @@ export function Header({ page, id }: { page: string; id?: string }) {
   const active = (p: string) => page === p || (p === 'doctors' && page === 'doctor') || (p === 'clinics' && page === 'clinic') || (p === 'specialties' && page === 'specialty') || (p === 'products' && (page === 'product' || page === 'company')) || (p === 'conditions' && page === 'condition');
   return (
     <header className="sticky top-0 z-40 border-b border-brand-100 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
         <A to={href(lang)} aria-label="Maqaar.com"><Logo /></A>
         <nav className="ms-2 hidden items-center gap-0.5 xl:flex" aria-label="Main">
           {NAV.map(([p, k]) => (
             <A key={p} to={href(lang, p)} aria-current={active(p) ? 'page' : undefined}
-              className={cx('whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-colors', active(p) ? 'bg-brand-50 text-brand-700' : 'text-navy-800 hover:text-brand-700')}>{t(k)}</A>
+              className={cx('whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium transition-colors', active(p) ? 'bg-brand-50 text-brand-700' : 'text-navy-800 hover:text-brand-700')}>{t(k)}</A>
           ))}
         </nav>
         <div className="ms-auto flex items-center gap-2">

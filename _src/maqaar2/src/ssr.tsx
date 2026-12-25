@@ -12,4 +12,5 @@ export { SPECIALTIES, COUNTRIES } from './data/geo';
 export { allDoctors, allClinics, countDoctors, mapDoctor, mapClinic, withRatings, DOC_COLS, CL_COLS } from './lib/data';
 export { SUPABASE_URL, SUPABASE_KEY } from './lib/supa';
 export { P_COLS, C_COLS } from './pages/Catalog';
+export { FULL_COLS as PKG_FULL } from './pages/Packages';
 export { LANGS } from './lib/i18n';

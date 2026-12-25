@@ -54,9 +54,9 @@ const D: Record<string, Row> = {
   'home.prosCta': ['List your practice', 'Ku dar xaruntaada', 'أضف عيادتك', 'Orodhesha huduma yako', 'ተቋምዎን ያስመዝግቡ', 'Inscrire mon cabinet', 'Muayenehanenizi ekleyin'],
 
   'sample.banner': ['Development preview: every profile shown is a clearly marked sample, not a real doctor or clinic.', 'Nuqul tijaabo ah: bog kasta oo halkan ku jira waa tusaale, ma aha dhakhtar ama xarun caafimaad dhab ah.', 'نسخة تجريبية: كل الملفات المعروضة أمثلة موضحة، وليست أطباء أو عيادات حقيقية.', 'Toleo la majaribio: kila wasifu unaoonyeshwa ni mfano, si daktari au kliniki halisi.', 'የሙከራ ቅጂ፡ የሚታዩት መገለጫዎች ሁሉ ናሙናዎች ናቸው፣ እውነተኛ ሐኪም ወይም ክሊኒክ አይደሉም።', "Aperçu de développement : chaque profil affiché est un exemple, pas un vrai médecin ni une vraie clinique.", 'Geliştirme önizlemesi: gösterilen her profil örnektir, gerçek bir doktor veya klinik değildir.'],
+  'nav.packages': ['Packages', 'Xirmooyin', 'الباقات', 'Vifurushi', 'ጥቅሎች', 'Forfaits', 'Paketler'],
   'sample.badge': ['Sample', 'Tusaale', 'مثال', 'Mfano', 'ናሙና', 'Exemple', 'Örnek'],
 
-  'sample.badge': ['Sample', 'Tusaale', 'نموذج', 'Mfano', 'ናሙና', 'Exemple', 'Örnek'],
   'sample.doctor': ['This is a sample profile that shows how a doctor’s page looks on Maqaar.com. It is not a real doctor and cannot be booked or contacted.', 'Kani waa bog tusaale ah oo muujinaya sida bogga dhakhtarku uga muuqdo Maqaar.com. Maaha dhakhtar dhab ah, lagamana qabsan karo ballan, lalamana xiriiri karo.'],
   'sample.clinic': ['This is a sample listing that shows how a centre’s page looks on Maqaar.com. It is not a real centre and cannot be contacted.', 'Kani waa bog tusaale ah oo muujinaya sida bogga xaruntu uga muuqdo Maqaar.com. Maaha xarun dhab ah, lalamana xiriiri karo.'],
   'sample.company': ['This is a sample listing that shows how a company’s page looks on Maqaar.com. It is not a real company.', 'Kani waa bog tusaale ah oo muujinaya sida bogga shirkaddu uga muuqdo Maqaar.com. Maaha shirkad dhab ah.'],

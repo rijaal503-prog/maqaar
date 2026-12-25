@@ -4,6 +4,7 @@ import { t, tx, getLang, LANGS, type Lang } from '../lib/i18n';
 import { href, navigate } from '../lib/router';
 import { COUNTRIES, SPECIALTIES, countryById } from '../data/geo';
 import ProviderHome from './ProviderHome';
+import { MyPackages } from './Packages';
 import { NotifyPrefs } from '../components/Bell';
 import { useAuth, signIn, signUp, signOut, sendReset, setPassword, refreshProfile } from '../lib/auth';
 import { rest, insert, patch, del, rpc, upload } from '../lib/supa';
@@ -153,6 +154,7 @@ export default function Account() {
       {(role === 'doctor' || role === 'clinic') && <div id="editor" className="scroll-mt-24"><ProviderEditor kind={role} userId={a.session.user.id} defaultName={a.profile?.full_name || ''} /></div>}
       {role === 'company' && <CompanyEditor userId={a.session.user.id} defaultName={a.profile?.full_name || ''} />}
       {role === 'doctor' || role === 'clinic' ? <details className="mt-10 rounded-2xl border border-brand-100 bg-white p-5"><summary className="cursor-pointer font-semibold">{tx({ en: 'My own appointments as a patient', so: 'Ballamahayga anigoo bukaan ah' })}</summary><Portal /></details> : <Portal />}
+      <MyPackages />
       <NotifyPrefs userId={a.session.user.id} />
     </Section>
   );

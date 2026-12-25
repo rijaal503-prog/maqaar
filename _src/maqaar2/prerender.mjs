@@ -19,7 +19,7 @@ async function get(q) {
   if (!r.ok) throw new Error(`${r.status} ${q.split('?')[0]}: ${await r.text()}`);
   return r.json();
 }
-let D = { d: [], c: [], p: [], co: [], k: [] };
+let D = { d: [], c: [], p: [], co: [], k: [], pk: [], pkc: [], pkd: [] };
 if (process.env.MQ_FIXTURE) { D = JSON.parse(fs.readFileSync(process.env.MQ_FIXTURE, 'utf8')); console.log('fixture data (local test only)'); }
 else if (!OFFLINE) {
   try {
@@ -32,7 +32,8 @@ else if (!OFFLINE) {
     ]);
     const [dr, cr] = await Promise.all([get('doctor_ratings?select=*').catch(() => []), get('clinic_ratings?select=*').catch(() => [])]);
     const L2 = m.withRatings(d, c, dr, cr);
-    D = { d: L2.d, c: L2.c, p: p.filter(x => x.companies), co, k };
+    const [pk, pkc, pkd] = await Promise.all([get('package_cards?select=*&order=published_at.desc&limit=1000'), get('package_categories?select=*&order=sort.asc'), get(`packages?status=eq.published&select=${m.PKG_FULL}`)]);
+    D = { d: L2.d, c: L2.c, p: p.filter(x => x.companies), co, k, pk, pkc, pkd };
     console.log(`data: ${D.d.length} doctors, ${D.c.length} clinics, ${D.p.length} products, ${D.co.length} companies, ${D.k.length} conditions`);
   } catch (e) {
     // Never publish an empty site because Supabase was briefly unreachable.
@@ -45,6 +46,9 @@ const kList = D.k.map(({ body, ...rest }) => rest); // list pages don't need art
 // What each page needs in its snapshot (must match on server and browser for hydration).
 function snapFor(page, id) {
   const base = { d: D.d, c: D.c };
+  if (page === 'home') return { ...base, pk: D.pk.slice(0, 120), pkc: D.pkc };
+  if (page === 'packages') return { ...base, pk: D.pk, pkc: D.pkc };
+  if (page === 'package') return { ...base, pk: D.pk.filter(x => x.slug === id), pkc: D.pkc, pkd: D.pkd.filter(x => x.slug === id) };
   if (page === 'products') return { ...base, p: D.p, co: D.co };
   if (page === 'product') return { ...base, p: D.p.filter(x => x.slug === id) };
   if (page === 'company') { const co = D.co.filter(x => x.slug === id); return { ...base, co, p: D.p.filter(x => co[0] && x.companies?.id === co[0].id) }; }
@@ -57,7 +61,7 @@ function snapFor(page, id) {
 const tpl = fs.readFileSync('index.html', 'utf8').replaceAll('__BASE__', BASE).replaceAll('__V__', V);
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const json = o => JSON.stringify(o).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '');
-const pages = [['home'], ['doctors'], ['clinics'], ['specialties'], ['online'], ['hair-transplant'], ['prices'], ['reviews'], ['about'], ['compare'], ['login'], ['signup'], ['admin'], ['privacy'], ['terms'], ['account'], ['dashboard'], ['products'], ['conditions'],
+const pages = [['home'], ['doctors'], ['clinics'], ['specialties'], ['online'], ['hair-transplant'], ['prices'], ['reviews'], ['about'], ['compare'], ['login'], ['signup'], ['admin'], ['privacy'], ['terms'], ['account'], ['dashboard'], ['products'], ['packages'], ['voucher'], ['conditions'],
   ['product'], ['company'], ['condition']]; // the last three: shells for old ?s= links
 m.SPECIALTIES.forEach(s => pages.push(['specialty', s.id]));
 m.COUNTRIES.forEach(c => c.cities.forEach(ci => pages.push(['city', ci.id])));
@@ -65,8 +69,9 @@ D.d.forEach(x => pages.push(['doctor', x.id]));
 D.c.forEach(x => pages.push(['clinic', x.id]));
 D.p.forEach(x => pages.push(['product', x.slug]));
 D.co.forEach(x => pages.push(['company', x.slug]));
+D.pk.forEach(x => pages.push(['package', x.slug]));
 D.k.forEach(x => pages.push(['condition', x.slug]));
-const thin = new Set(['product', 'company', 'condition', 'compare', 'login', 'signup', 'admin', 'account', 'dashboard']);
+const thin = new Set(['product', 'company', 'condition', 'package', 'voucher', 'compare', 'login', 'signup', 'admin', 'account', 'dashboard']);
 
 const sitemap = []; let n = 0;
 for (const L of m.LANGS) for (const [p, id] of pages) {
