@@ -11,6 +11,7 @@ import type { Doctor, Clinic } from '../data/types';
 import { A, Avatar, VerifyBadge, OnlineChip, Rating, cx } from '../components/ui';
 import { CardActions, DoctorCard, langNames, placeName, useMounted } from '../components/Cards';
 import NotFound from './NotFound';
+import Contact from '../components/Contact';
 
 function MapEmbed({ lat, lng, label }: { lat: number; lng: number; label: string }) {
   const d = 0.008; const bbox = [lng - d, lat - d, lng + d, lat + d].join(',');
@@ -155,7 +156,7 @@ export function DoctorProfile({ id }: { id?: string }) {
             <Block icon={LuInfo} title={t('rev.title')}><Reviews field="doctor_id" id={d.uid} /></Block>
           </div>
         </div>
-        <aside className="lg:sticky lg:top-28 lg:self-start"><BookingWidget d={d} /></aside>
+        <aside className="grid content-start gap-3 lg:sticky lg:top-28 lg:self-start"><Contact phone={d.phone} whatsapp={d.whatsapp} doctor={d.uid} name={d.name} /><BookingWidget d={d} /></aside>
       </div>
     </div>
   );
@@ -195,6 +196,7 @@ export function ClinicProfile({ id }: { id?: string }) {
           </Block></div>
         </div>
         <aside className="grid content-start gap-4 lg:sticky lg:top-28 lg:self-start">
+          <Contact phone={c.phone} whatsapp={c.whatsapp} clinic={c.uid} name={c.name} />
           <MapEmbed lat={c.lat} lng={c.lng} label={c.name} />
           <div className="rounded-2xl border border-brand-100 p-4 text-sm">
             <p className="flex items-center gap-2"><LuClock className="size-4 text-brand-600" aria-hidden /><b>{t('p.openHours')}</b></p><p className="ms-6 text-navy-800">{t('p.days')} {c.hours}</p>

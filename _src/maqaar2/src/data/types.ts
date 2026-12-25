@@ -9,12 +9,13 @@ export interface Doctor {
   years: number; qualifications: string[]; experience: string[]; about: string;
   price: Price; online: boolean; inClinic: boolean; kids: boolean; verified: VStatus; premium: boolean;
   rating?: number; reviewCount: number; hours: string; days: number[]; slots: string[]; photo?: string;
+  phone?: string; whatsapp?: string;
   uid?: string; avail?: { weekday: number; start_time: string; end_time: string }[];
 }
 export interface Clinic {
   id: string; sample: boolean; name: string; country: string; city: string; address: string; lat: number; lng: number;
   phone: string; services: { name: string; usd: number; status: 'estimated' | 'confirmed' }[];
   hours: string; specialties: string[]; verified: VStatus; premium: boolean; hairTransplant: boolean;
-  rating?: number; reviewCount: number; about: string; logo?: string; photos?: string[]; uid?: string;
+  rating?: number; reviewCount: number; about: string; logo?: string; photos?: string[]; whatsapp?: string; uid?: string;
 }
 

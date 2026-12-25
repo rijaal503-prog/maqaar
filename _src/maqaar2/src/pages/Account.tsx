@@ -3,6 +3,7 @@ import { LuCheck, LuUpload, LuLogOut, LuClock, LuBadgeCheck, LuCircleAlert } fro
 import { t, tx, getLang, LANGS, type Lang } from '../lib/i18n';
 import { href, navigate } from '../lib/router';
 import { COUNTRIES, SPECIALTIES, countryById } from '../data/geo';
+import ProviderHome from './ProviderHome';
 import { useAuth, signIn, signUp, signOut, sendReset, setPassword, refreshProfile } from '../lib/auth';
 import { rest, insert, patch, del, rpc, upload } from '../lib/supa';
 import { loadLive } from '../lib/data';
@@ -145,6 +146,7 @@ export default function Account() {
         </div>
       </div>
       <NewPassword key={a.recovery ? 'r' : 'n'} open={a.recovery} />
+      {(role === 'doctor' || role === 'clinic') && <ProviderHome kind={role} userId={a.session.user.id} />}
       <DashLink />
 
       {(role === 'doctor' || role === 'clinic') && <ProviderEditor kind={role} userId={a.session.user.id} defaultName={a.profile?.full_name || ''} />}
@@ -171,10 +173,10 @@ interface Form {
   specs: string[]; langs: string[]; online: boolean; kids: boolean; inClinic: boolean;
   pInit: string; pFollow: string; pOnline: string; confirmed: boolean;
   days: number[]; from: string; to: string;
-  address: string; phone: string; hours: string; hair: boolean;
+  address: string; phone: string; whatsapp: string; hours: string; hair: boolean;
   photo: string; photos: string[];
 }
-const empty = (name: string): Form => ({ name, title: '', country: '', city: '', years: '', about: '', qual: '', specs: [], langs: [], online: false, kids: false, inClinic: true, pInit: '', pFollow: '', pOnline: '', confirmed: false, days: [1, 2, 3, 4, 5], from: '09:00', to: '17:00', address: '', phone: '', hours: '', hair: false, photo: '', photos: [] });
+const empty = (name: string): Form => ({ name, title: '', country: '', city: '', years: '', about: '', qual: '', specs: [], langs: [], online: false, kids: false, inClinic: true, pInit: '', pFollow: '', pOnline: '', confirmed: false, days: [1, 2, 3, 4, 5], from: '09:00', to: '17:00', address: '', phone: '', whatsapp: '', hours: '', hair: false, photo: '', photos: [] });
 
 function ProviderEditor({ kind, userId, defaultName }: { kind: 'doctor' | 'clinic'; userId: string; defaultName: string }) {
   const lang = getLang();
@@ -183,18 +185,18 @@ function ProviderEditor({ kind, userId, defaultName }: { kind: 'doctor' | 'clini
   const load = async () => {
     try {
       if (kind === 'doctor') {
-        const r = await rest<any[]>(`doctors?user_id=eq.${userId}&select=id,slug,status,verification,full_name,photo_url,title,country_id,city_id,years_experience,about,qualifications,online,in_clinic,sees_children,doctor_specialties(specialty_id),doctor_languages(lang),services(kind,price,price_status),availability(weekday,start_time,end_time)`);
+        const r = await rest<any[]>(`doctors?user_id=eq.${userId}&select=id,slug,status,verification,full_name,photo_url,phone,whatsapp,title,country_id,city_id,years_experience,about,qualifications,online,in_clinic,sees_children,doctor_specialties(specialty_id),doctor_languages(lang),services(kind,price,price_status),availability(weekday,start_time,end_time)`);
         const d = r[0]; if (!d) return setF(empty(defaultName));
         const sv = (k: string) => d.services.find((x: any) => x.kind === k)?.price ?? '';
-        setF({ ...empty(''), photo: d.photo_url || '', id: d.id, slug: d.slug, status: d.status, verification: d.verification, name: d.full_name, title: d.title || '', country: d.country_id, city: d.city_id, years: String(d.years_experience ?? ''), about: (d.about?.[lang] || Object.values(d.about || {})[0] || '') as string, qual: (d.qualifications || []).join('\n'),
+        setF({ ...empty(''), photo: d.photo_url || '', id: d.id, slug: d.slug, status: d.status, verification: d.verification, name: d.full_name, title: d.title || '', phone: d.phone || '', whatsapp: d.whatsapp || '', country: d.country_id, city: d.city_id, years: String(d.years_experience ?? ''), about: (d.about?.[lang] || Object.values(d.about || {})[0] || '') as string, qual: (d.qualifications || []).join('\n'),
           specs: d.doctor_specialties.map((x: any) => x.specialty_id), langs: d.doctor_languages.map((x: any) => x.lang), online: d.online, inClinic: d.in_clinic, kids: d.sees_children,
           pInit: String(sv('initial')), pFollow: String(sv('followup')), pOnline: String(sv('online')), confirmed: d.services.some((x: any) => x.price_status === 'confirmed'),
           days: d.availability.length ? [...new Set<number>(d.availability.map((x: any) => x.weekday))] : [1, 2, 3, 4, 5],
           from: d.availability[0]?.start_time?.slice(0, 5) || '09:00', to: d.availability[0]?.end_time?.slice(0, 5) || '17:00' });
       } else {
-        const r = await rest<any[]>(`clinics?owner_id=eq.${userId}&select=id,slug,status,verification,name,logo_url,photos,about,country_id,city_id,address,phone,hours,hair_transplant,clinic_specialties(specialty_id),services(kind,price,price_status)`);
+        const r = await rest<any[]>(`clinics?owner_id=eq.${userId}&select=id,slug,status,verification,name,logo_url,photos,about,country_id,city_id,address,phone,whatsapp,hours,hair_transplant,clinic_specialties(specialty_id),services(kind,price,price_status)`);
         const c = r[0]; if (!c) return setF(empty(defaultName));
-        setF({ ...empty(''), photo: c.logo_url || '', photos: c.photos || [], id: c.id, slug: c.slug, status: c.status, verification: c.verification, name: c.name, about: (c.about?.[lang] || Object.values(c.about || {})[0] || '') as string, country: c.country_id, city: c.city_id, address: c.address || '', phone: c.phone || '', hours: typeof c.hours === 'string' ? c.hours : '', hair: c.hair_transplant,
+        setF({ ...empty(''), photo: c.logo_url || '', photos: c.photos || [], id: c.id, slug: c.slug, status: c.status, verification: c.verification, name: c.name, about: (c.about?.[lang] || Object.values(c.about || {})[0] || '') as string, country: c.country_id, city: c.city_id, address: c.address || '', phone: c.phone || '', whatsapp: c.whatsapp || '', hours: typeof c.hours === 'string' ? c.hours : '', hair: c.hair_transplant,
           specs: c.clinic_specialties.map((x: any) => x.specialty_id), pInit: String(c.services.find((x: any) => x.kind === 'initial')?.price ?? ''), confirmed: c.services.some((x: any) => x.price_status === 'confirmed') });
       }
     } catch (x) { setMsg([false, (x as Error).message]); setF(empty(defaultName)); }
@@ -212,7 +214,7 @@ function ProviderEditor({ kind, userId, defaultName }: { kind: 'doctor' | 'clini
     try {
       const ps = f.confirmed ? 'confirmed' : 'estimated';
       if (kind === 'doctor') {
-        const row = { full_name: f.name.trim(), title: f.title.trim() || null, country_id: f.country, city_id: f.city, years_experience: f.years ? +f.years : null, about: { [lang]: f.about.trim() }, qualifications: f.qual.split('\n').map(x => x.trim()).filter(Boolean), online: f.online, in_clinic: f.inClinic, sees_children: f.kids, photo_url: f.photo || null };
+        const row = { full_name: f.name.trim(), title: f.title.trim() || null, country_id: f.country, city_id: f.city, years_experience: f.years ? +f.years : null, about: { [lang]: f.about.trim() }, qualifications: f.qual.split('\n').map(x => x.trim()).filter(Boolean), online: f.online, in_clinic: f.inClinic, sees_children: f.kids, photo_url: f.photo || null, phone: f.phone.trim() || null, whatsapp: f.whatsapp.trim() || null };
         let id = f.id;
         if (!id) id = (await insert('doctors', { ...row, user_id: userId, slug: slugify(f.name) }))[0].id;
         else await patch('doctors', `id=eq.${id}`, row);
@@ -224,7 +226,7 @@ function ProviderEditor({ kind, userId, defaultName }: { kind: 'doctor' | 'clini
         await del('availability', `doctor_id=eq.${id}`);
         if (f.days.length) await insert('availability', f.days.map(d => ({ doctor_id: id, weekday: d, start_time: f.from, end_time: f.to, mode: 'clinic' })));
       } else {
-        const row = { name: f.name.trim(), about: { [lang]: f.about.trim() }, country_id: f.country, city_id: f.city, address: f.address.trim() || null, phone: f.phone.trim() || null, hours: f.hours.trim() || null, hair_transplant: f.hair, logo_url: f.photo || null, photos: f.photos };
+        const row = { name: f.name.trim(), about: { [lang]: f.about.trim() }, country_id: f.country, city_id: f.city, address: f.address.trim() || null, phone: f.phone.trim() || null, whatsapp: f.whatsapp.trim() || null, hours: f.hours.trim() || null, hair_transplant: f.hair, logo_url: f.photo || null, photos: f.photos };
         let id = f.id;
         if (!id) id = (await insert('clinics', { ...row, owner_id: userId, slug: slugify(f.name) }))[0].id;
         else await patch('clinics', `id=eq.${id}`, row);
@@ -255,8 +257,9 @@ function ProviderEditor({ kind, userId, defaultName }: { kind: 'doctor' | 'clini
           </div></fieldset>}
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={kind === 'doctor' ? s('fName') : s('fClinicName')}><input required className={inputCls} value={f.name} onChange={e => up({ name: e.target.value })} /></Field>
-          {kind === 'doctor' ? <Field label={s('fTitle')}><input className={inputCls} value={f.title} onChange={e => up({ title: e.target.value })} /></Field>
-            : <Field label={s('fPhone')}><input className={inputCls} type="tel" dir="ltr" value={f.phone} onChange={e => up({ phone: e.target.value })} /></Field>}
+          {kind === 'doctor' && <Field label={s('fTitle')}><input className={inputCls} value={f.title} onChange={e => up({ title: e.target.value })} /></Field>}
+          <Field label={tx({ en: 'Phone patients can call (shown publicly)', so: 'Lambarka bukaanku wici karaan (dadweyne ayaa arka)' })}><input className={inputCls} type="tel" dir="ltr" placeholder="+252 61 ..." value={f.phone} onChange={e => up({ phone: e.target.value })} /></Field>
+          <Field label={tx({ en: 'WhatsApp number (if different)', so: 'Lambarka WhatsApp (haddii uu ka duwan yahay)' })}><input className={inputCls} type="tel" dir="ltr" placeholder="+252 61 ..." value={f.whatsapp} onChange={e => up({ whatsapp: e.target.value })} /></Field>
           <Field label={t('search.country')}><select required className={inputCls} value={f.country} onChange={e => up({ country: e.target.value, city: '' })}><option value="">—</option>{COUNTRIES.map(c => <option key={c.id} value={c.id}>{tx(c.name)}</option>)}</select></Field>
           <Field label={t('search.city')}><select required className={inputCls} value={f.city} onChange={e => up({ city: e.target.value })}><option value="">—</option>{cities.map(c => <option key={c.id} value={c.id}>{tx(c.name)}</option>)}</select></Field>
           {kind === 'doctor' ? <Field label={s('fYears')}><input type="number" min={0} max={60} className={inputCls} value={f.years} onChange={e => up({ years: e.target.value })} /></Field>
