@@ -14,7 +14,7 @@ function Logo() {
   return (
     <span className="flex items-center gap-2">
       <svg viewBox="0 0 32 32" className="size-8" aria-hidden>
-        <rect width="32" height="32" rx="9" fill="#1F63E0" />
+        <rect width="32" height="32" rx="9" fill="#1F6B45" />
         <path d="M8 22V11l8 7 8-7v11" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       <span className="text-lg font-extrabold tracking-tight text-navy-900">Maqaar<span className="text-brand-600">.com</span></span>

@@ -33,7 +33,7 @@ export function mapDoctor(r: Row, clinicSlug: Record<string, string>): Doctor {
     years: r.years_experience || 0, qualifications: r.qualifications || [], experience: r.experience || [], about: txt(r.about),
     price: { initial: +(sv('initial')?.price || 0), followup: sv('followup') ? +sv('followup').price : undefined, online: sv('online') ? +sv('online').price : undefined, status: sv('initial')?.price_status === 'confirmed' ? 'confirmed' : 'estimated' },
     online: !!r.online, inClinic: r.in_clinic !== false, kids: !!r.sees_children, verified: vs(r.verification), premium: !!r.premium,
-    reviewCount: 0, hours: `${h0}–${h1}`, days: [...new Set(av.map(a => +a.weekday))], slots, photo: r.photo_url || undefined,
+    reviewCount: 0, hours: `${h0}–${h1}`, days: [...new Set(av.map(a => +a.weekday))], slots, photo: r.photo_url || undefined, uid: r.id, avail: av.map(a => ({ weekday: +a.weekday, start_time: String(a.start_time).slice(0, 5), end_time: String(a.end_time).slice(0, 5) })),
   };
 }
 export function mapClinic(r: Row): Clinic {
@@ -101,11 +101,19 @@ export const countDoctors = (f: DoctorFilter) => searchDoctors(f).length;
 /** Next 6 days of availability from a doctor's weekly schedule (preview only; real slots come from the availability table). */
 export function weekSlots(d: Doctor, from = new Date()) {
   const out: { date: Date; slots: string[] }[] = [];
+  const m = (t: string) => +t.slice(0, 2) * 60 + +t.slice(3, 5);
   for (let i = 0; i < 6; i++) {
     const dt = new Date(from); dt.setHours(0, 0, 0, 0); dt.setDate(dt.getDate() + i);
-    const open = d.days.includes(dt.getDay());
-    const [h0, h1] = d.hours.split('–').map(x => parseInt(x));
-    out.push({ date: dt, slots: open ? d.slots.filter(s => { const h = parseInt(s); return h >= h0 && h < h1; }) : [] });
+    let slots: string[] = [];
+    if (d.avail?.length) {
+      for (const a of d.avail.filter(x => x.weekday === dt.getDay()))
+        for (let t = m(a.start_time); t + 30 <= m(a.end_time); t += 30) slots.push(`${String(t / 60 | 0).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`);
+      slots = [...new Set(slots)].sort();
+    } else if (d.days.includes(dt.getDay())) {
+      const [h0, h1] = d.hours.split('–').map(x => parseInt(x));
+      slots = d.slots.filter(s => { const h = parseInt(s); return h >= h0 && h < h1; });
+    }
+    out.push({ date: dt, slots });
   }
   return out;
 }

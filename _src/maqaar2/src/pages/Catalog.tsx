@@ -200,7 +200,7 @@ export function CompanyPage({ q, id }: { q: URLSearchParams; id?: string }) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <nav className="mb-4 text-sm text-navy-600" aria-label="Breadcrumb"><A to={href(lang, 'products', undefined, { tab: 'companies' })} className="hover:underline">{c('tabCompanies')}</A> / <span className="text-navy-900">{co.name}</span></nav>
-      <div className="flex flex-col gap-5 rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50 to-white p-6 sm:flex-row">
+      <div className="flex flex-col gap-5 rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50 to-warm p-6 sm:flex-row">
         {co.logo_url ? <img src={co.logo_url} alt="" className="size-24 shrink-0 rounded-2xl border border-brand-100 bg-white object-contain" /> : <Avatar name={co.name} size="lg" square />}
         <div className="min-w-0 flex-1">
           <VerifyBadge s={co.verification as 'verified'} />

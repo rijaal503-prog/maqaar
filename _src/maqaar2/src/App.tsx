@@ -11,6 +11,7 @@ import { Specialties, Compare, Prices, Reviews, About } from './pages/Misc';
 import Account, { AuthPage } from './pages/Account';
 import Admin from './pages/Admin';
 import Legal from './pages/Legal';
+import Dashboard from './dash/Dashboard';
 import { ProductsPage, ProductPage, CompanyPage, ConditionsPage, ConditionPage } from './pages/Catalog';
 import NotFound from './pages/NotFound';
 
@@ -41,6 +42,7 @@ export function seoFor(r: Route): Seo {
     case 'compare': return s(t('cmp.title'), t('cmp.empty'), { noindex: true });
     case 'login': return s(t('nav.login'), t('auth.login'), { noindex: true });
     case 'account': return s(t('nav.login'), '', { noindex: true });
+    case 'dashboard': return s('Dashboard', '', { noindex: true });
     case 'signup': return s(t('nav.signup'), t('home.prosDesc'), { noindex: true });
     case 'admin': return s(t('adm.title'), '', { noindex: true });
     case 'products': return s(t('nav.products'), 'Skin-care products, brands and pharmacies across East Africa.');
@@ -73,6 +75,7 @@ function Page({ r }: { r: Route }) {
     case 'login': return <AuthPage mode="login" />;
     case 'signup': return <AuthPage mode="signup" as={r.q.get('as') || undefined} />;
     case 'account': return <Account />;
+    case 'dashboard': return <Dashboard section={r.id} q={r.q} />;
     case 'admin': return <Admin />;
     case 'products': return <ProductsPage q={r.q} />;
     case 'product': return <ProductPage q={r.q} id={r.id} />;

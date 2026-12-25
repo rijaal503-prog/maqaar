@@ -32,8 +32,8 @@ export default function MapView({ pins, className = 'h-[560px]' }: { pins: Pin[]
         el.current.addEventListener('click', (e: MouseEvent) => { const a = (e.target as HTMLElement).closest('a'); if (a) onLinkClick({ ...e, currentTarget: a, preventDefault: () => e.preventDefault(), defaultPrevented: false } as any); });
       }
       layer.current?.remove();
-      const icon = L.divIcon({ className: '', html: '<div style="width:22px;height:22px;border-radius:50% 50% 50% 0;background:#1F63E0;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transform:rotate(-45deg)"></div>', iconSize: [22, 22], iconAnchor: [11, 22], popupAnchor: [0, -20] });
-      layer.current = L.featureGroup(pins.map(p => L.marker([p.lat, p.lng], { icon }).bindPopup(`<a href="${p.href}" style="font-weight:700;color:#0B2545">${esc(p.title)}</a>${p.sub ? `<br><span style="color:#3B5578">${esc(p.sub)}</span>` : ''}`))).addTo(map.current);
+      const icon = L.divIcon({ className: '', html: '<div style="width:22px;height:22px;border-radius:50% 50% 50% 0;background:#1F6B45;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transform:rotate(-45deg)"></div>', iconSize: [22, 22], iconAnchor: [11, 22], popupAnchor: [0, -20] });
+      layer.current = L.featureGroup(pins.map(p => L.marker([p.lat, p.lng], { icon }).bindPopup(`<a href="${p.href}" style="font-weight:700;color:#1F2428">${esc(p.title)}</a>${p.sub ? `<br><span style="color:#545E66">${esc(p.sub)}</span>` : ''}`))).addTo(map.current);
       if (pins.length) map.current.fitBounds(layer.current.getBounds().pad(0.2), { maxZoom: 13 });
     }).catch(() => setErr(true));
     return () => { off = true; };

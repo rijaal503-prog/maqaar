@@ -18,7 +18,7 @@ export function SearchBar({ initial = {}, compact, target = 'doctors' }: { initi
   const cell = 'flex min-w-0 items-center gap-2 px-4';
   return (
     <form role="search" onSubmit={submit}
-      className={cx('grid w-full gap-px overflow-hidden border border-brand-200 bg-brand-100 shadow-[0_8px_30px_-12px_rgba(31,99,224,0.35)]',
+      className={cx('grid w-full gap-px overflow-hidden border border-brand-200 bg-brand-100 shadow-[0_8px_30px_-12px_rgba(31,107,69,0.35)]',
         compact ? 'rounded-2xl md:grid-cols-[1.6fr_1fr_1fr_1fr_auto]' : 'rounded-3xl md:grid-cols-[1.6fr_1fr_1fr_1.1fr_auto] md:rounded-full')}>
       <label className={cx(cell, 'bg-white')}>
         <LuSearch className="size-5 shrink-0 text-brand-600" aria-hidden />

@@ -15,7 +15,7 @@ export default function Home() {
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-brand-50 to-white">
+      <section className="relative overflow-hidden bg-gradient-to-b from-brand-50 to-warm">
         <svg aria-hidden className="pointer-events-none absolute -end-24 -top-24 size-[520px] text-brand-100" viewBox="0 0 200 200">
           {Array.from({ length: 7 }).map((_, i) => <circle key={i} cx="100" cy="100" r={20 + i * 12} fill="none" stroke="currentColor" strokeWidth="1.2" />)}
         </svg>

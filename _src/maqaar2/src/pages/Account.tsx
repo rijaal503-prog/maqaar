@@ -8,6 +8,7 @@ import { rest, insert, patch, del, rpc, upload } from '../lib/supa';
 import { loadLive } from '../lib/data';
 import { A, Section, Field, inputCls, Btn, cx } from '../components/ui';
 import CompanyEditor, { uploadImage } from './CompanyEditor';
+import Portal from './Portal';
 import { LuImagePlus, LuX } from 'react-icons/lu';
 
 type M = Partial<Record<Lang, string>>;
@@ -144,11 +145,22 @@ export default function Account() {
         </div>
       </div>
       <NewPassword key={a.recovery ? 'r' : 'n'} open={a.recovery} />
-      {role === 'patient' && <p className="mt-8 rounded-2xl bg-brand-50 p-5 text-navy-800">{s('patientHome')}</p>}
+      <DashLink />
+      {role === 'patient' && <Portal />}
       {(role === 'doctor' || role === 'clinic') && <ProviderEditor kind={role} userId={a.session.user.id} defaultName={a.profile?.full_name || ''} />}
       {role === 'company' && <CompanyEditor userId={a.session.user.id} defaultName={a.profile?.full_name || ''} />}
     </Section>
   );
+}
+
+function DashLink() {
+  const lang = getLang(); const [n, setN] = useState(0);
+  useEffect(() => { rest<any[]>('org_members?active=eq.true&select=id').then(r => setN(r.length)).catch(() => setN(0)); }, []);
+  const a = useAuth(); const role = a.profile?.role;
+  if (!n && role !== 'doctor' && role !== 'clinic') return null;
+  return <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-navy-900 p-5 text-white">
+    <div><b className="text-lg">{tx({ en: 'Clinic dashboard', so: 'Dashboard-ka xarunta' })}</b><p className="text-sm text-white/75">{tx({ en: 'Appointments, patient records, billing, inventory and staff.', so: 'Ballamo, diiwaanka bukaannada, lacagaha, bakhaarka iyo shaqaalaha.' })}</p></div>
+    <A to={href(lang, 'dashboard', 'overview')} className="rounded-full bg-white px-5 py-2.5 font-semibold text-brand-700">{tx({ en: 'Open dashboard', so: 'Fur dashboard-ka' })}</A></div>;
 }
 
 /* ───────── Provider profile editor + verification ───────── */

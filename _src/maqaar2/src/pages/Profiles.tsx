@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { LuMapPin, LuBuilding2, LuGraduationCap, LuBriefcase, LuGlobe, LuClock, LuPhone, LuInfo, LuVideo, LuChevronLeft, LuChevronRight, LuUser } from 'react-icons/lu';
 import { t, tx, getLang } from '../lib/i18n';
+import { useAuth } from '../lib/auth';
+import { rpc } from '../lib/supa';
 import { href } from '../lib/router';
 import { specById, fmtMoney } from '../data/geo';
 import { clinicById, doctorById, doctorsAtClinic, weekSlots } from '../lib/data';
@@ -38,13 +40,25 @@ function PriceRows({ d, cur }: { d: Doctor; cur: string }) {
 
 /** Booking widget in the style of the reference: mode switch, address, day columns with slots. */
 function BookingWidget({ d }: { d: Doctor }) {
-  const m = useMounted(); const lang = getLang(); const cl = d.clinicId ? clinicById(d.clinicId) : undefined;
+  const m = useMounted(); const lang = getLang(); const cl = d.clinicId ? clinicById(d.clinicId) : undefined; const auth = useAuth();
   const [mode, setMode] = useState<'clinic' | 'online'>(d.inClinic ? 'clinic' : 'online');
-  const [off, setOff] = useState(0); const [pick, setPick] = useState<string | null>(null);
+  const [off, setOff] = useState(0); const [pick, setPick] = useState<{ iso: string; label: string } | null>(null);
+  const [busy, setBusy] = useState<Set<string>>(new Set()); const [f, setF] = useState({ phone: '', note: '' });
+  const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle'); const [err, setErr] = useState('');
   const loc = lang;
   const wk = m ? weekSlots(d, new Date(Date.now() + off * 86400000 * 3)).slice(0, 3) : [];
+  const ymdLocal = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+  const isoOf = (day: Date, slot: string) => new Date(`${ymdLocal(day)}T${slot}:00+03:00`).toISOString();
+  useEffect(() => { if (!m || !d.uid) return; const from = new Date(); rpc<string[]>('busy_slots', { p_doctor: d.uid, p_from: from.toISOString(), p_to: new Date(from.getTime() + 14 * 86400000).toISOString() }).then(r => setBusy(new Set(r.map(x => new Date(x).toISOString())))).catch(() => {}); }, [m, d.uid, state]);
+  const tooSoon = (iso: string) => new Date(iso).getTime() < Date.now() + 30 * 60000;
+  const book = async () => {
+    if (!pick || !d.uid) return; setState('sending'); setErr('');
+    try { await rpc('book_appointment', { p_doctor: d.uid, p_starts: pick.iso, p_mode: mode, p_note: f.note || null, p_phone: f.phone || null }); setState('done'); }
+    catch (x) { setErr((x as Error).message); setState('idle'); }
+  };
+  const T = (en: string, so: string) => tx({ en, so });
   return (
-    <div id="book" className="scroll-mt-28 rounded-3xl border border-brand-100 bg-white p-5 shadow-[0_10px_40px_-20px_rgba(11,37,69,0.35)]">
+    <div id="book" className="scroll-mt-28 rounded-3xl border border-brand-100 bg-white p-5 shadow-[0_10px_40px_-20px_rgba(31,36,40,0.35)]">
       <h2 className="text-lg font-bold">{t('p.book')}</h2>
       {d.online && d.inClinic && (
         <div className="mt-3 grid grid-cols-2 rounded-full bg-brand-50 p-1 text-sm font-semibold" role="tablist">
@@ -55,7 +69,10 @@ function BookingWidget({ d }: { d: Doctor }) {
         {mode === 'clinic' ? <><LuMapPin className="mt-0.5 size-4 shrink-0 text-brand-600" aria-hidden /><span>{cl ? <>{cl.name}<br /><span className="text-navy-600">{cl.address}</span></> : placeName(d.city)}</span></>
           : <><LuVideo className="mt-0.5 size-4 shrink-0 text-brand-600" aria-hidden /><span>{t('p.online')}</span></>}
       </div>
-      <div className="mt-2 text-sm"><span className="text-navy-600">{t('p.initial')}: </span><b>{fmtMoney(mode === 'online' && d.price.online ? d.price.online : d.price.initial)}</b></div>
+      {d.price.initial > 0 && <div className="mt-2 text-sm"><span className="text-navy-600">{t('p.initial')}: </span><b>{fmtMoney(mode === 'online' && d.price.online ? d.price.online : d.price.initial)}</b></div>}
+      {state === 'done' ? <div role="status" className="mt-4 rounded-xl bg-ok-50 p-4 text-sm text-ok-600">
+          <b>{T('Request sent', 'Codsiga waa la diray')}</b><br />{pick?.label}. {T('The clinic will confirm your appointment. You pay at the clinic.', 'Xaruntu way xaqiijin doontaa ballantaada. Lacagta xarunta ayaad ku bixinaysaa.')}
+          <br /><A to={href(lang, 'account')} className="font-semibold underline">{T('My appointments', 'Ballamahayga')}</A></div> : <>
       <div className="mt-4 flex items-start gap-1">
         <button disabled={off === 0} onClick={() => setOff(o => o - 1)} className="mt-3 rounded-full p-1 text-brand-700 disabled:opacity-30" aria-label="Previous days"><LuChevronLeft className="size-5 rtl:rotate-180" /></button>
         <div className="grid flex-1 grid-cols-3 gap-2">
@@ -66,8 +83,9 @@ function BookingWidget({ d }: { d: Doctor }) {
               <div className="mb-2 text-[11px] text-navy-600">{w.date.toLocaleDateString(loc, { day: 'numeric', month: 'short' })}</div>
               <div className="grid gap-1.5">
                 {w.slots.length === 0 && <div className="rounded-lg bg-slate-50 py-2 text-xs text-slate-400">—</div>}
-                {w.slots.map(s => { const k = w.date.toDateString() + s; return (
-                  <button key={s} onClick={() => setPick(k)} aria-pressed={pick === k} className={cx('rounded-lg py-2 text-xs font-semibold', pick === k ? 'bg-brand-600 text-white' : 'bg-brand-50 text-brand-700 hover:bg-brand-100')}>{s}</button>
+                {w.slots.map(s => { const iso = isoOf(w.date, s); const taken = busy.has(iso) || tooSoon(iso); const on = pick?.iso === iso; return (
+                  <button key={s} disabled={taken} onClick={() => setPick({ iso, label: `${w.date.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'short' })} ${s}` })} aria-pressed={on}
+                    className={cx('rounded-lg py-2 text-xs font-semibold', taken ? 'cursor-not-allowed bg-slate-50 text-slate-300 line-through' : on ? 'bg-brand-600 text-white' : 'bg-brand-50 text-brand-700 hover:bg-brand-100')}>{s}</button>
                 ); })}
               </div>
             </div>
@@ -75,7 +93,18 @@ function BookingWidget({ d }: { d: Doctor }) {
         </div>
         <button disabled={off >= 3} onClick={() => setOff(o => o + 1)} className="mt-3 rounded-full p-1 text-brand-700 disabled:opacity-30" aria-label="Next days"><LuChevronRight className="size-5 rtl:rotate-180" /></button>
       </div>
-      {pick && <p role="status" className="mt-4 rounded-xl bg-warn-50 p-3 text-xs text-warn-700">{t('p.bookSoon')}</p>}
+      {pick && <div className="mt-4 grid gap-2 rounded-xl border border-brand-100 p-3 text-sm">
+        <b>{pick.label}</b>
+        {!auth.session ? <><p className="text-navy-600">{T('Log in or create a free account to send your booking request.', 'Gal ama samee akoon bilaash ah si aad codsiga ballanta u dirto.')}</p>
+          <div className="flex gap-2"><A to={href(lang, 'login')} className="rounded-full border border-brand-200 px-4 py-2 font-semibold">{t('nav.login')}</A><A to={href(lang, 'signup')} className="rounded-full bg-brand-600 px-4 py-2 font-semibold text-white">{t('nav.signup')}</A></div></>
+          : <>
+          <input type="tel" dir="ltr" placeholder={T('Phone number', 'Lambarka telefoonka')} className="rounded-xl border border-brand-200 px-3 py-2" value={f.phone} onChange={e => setF({ ...f, phone: e.target.value })} />
+          <textarea rows={2} placeholder={T('Reason for visit (optional)', 'Sababta booqashada (ikhtiyaari)')} className="rounded-xl border border-brand-200 px-3 py-2" value={f.note} onChange={e => setF({ ...f, note: e.target.value })} />
+          {err && <p className="rounded-lg bg-rose-50 p-2 text-rose-700">{err}</p>}
+          <button onClick={book} disabled={state === 'sending'} className="rounded-full bg-brand-600 px-4 py-2.5 font-semibold text-white disabled:opacity-50">{state === 'sending' ? '…' : T('Send booking request', 'Dir codsiga ballanta')}</button>
+          <p className="text-xs text-navy-600">{T('The clinic confirms the time. Payment is made at the clinic.', 'Xaruntu waqtiga way xaqiijinaysaa. Lacagta xarunta ayaa lagu bixiyaa.')}</p></>}
+      </div>}
+      </>}
     </div>
   );
 }
@@ -89,7 +118,7 @@ export function DoctorProfile({ id }: { id?: string }) {
       <nav className="mb-4 text-sm text-navy-600" aria-label="Breadcrumb"><A to={href(lang, 'doctors')} className="hover:underline">{t('nav.doctors')}</A> / <A to={href(lang, 'city', d.city)} className="hover:underline">{placeName(d.city).split(',')[0]}</A> / <span className="text-navy-900">{d.name}</span></nav>
       <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
         <div>
-          <div className="flex flex-col gap-5 rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50 to-white p-6 sm:flex-row">
+          <div className="flex flex-col gap-5 rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50 to-warm p-6 sm:flex-row">
             <Avatar name={d.name} size="lg" src={d.photo} />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2"><VerifyBadge s={d.verified} />{d.online && <OnlineChip />}</div>
@@ -139,7 +168,7 @@ export function ClinicProfile({ id }: { id?: string }) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <nav className="mb-4 text-sm text-navy-600" aria-label="Breadcrumb"><A to={href(lang, 'clinics')} className="hover:underline">{t('nav.clinics')}</A> / <span className="text-navy-900">{c.name}</span></nav>
-      <div className="flex flex-col gap-5 rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50 to-white p-6 sm:flex-row">
+      <div className="flex flex-col gap-5 rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50 to-warm p-6 sm:flex-row">
         <Avatar name={c.name} size="lg" square src={c.logo} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2"><VerifyBadge s={c.verified} /></div>
