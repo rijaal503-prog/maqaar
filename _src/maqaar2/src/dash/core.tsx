@@ -21,7 +21,8 @@ export const can = (role: Role | undefined, kind: string | undefined) => {
   };
 };
 
-interface Ctx { org: Org; role: Role; perms: ReturnType<typeof can>; memberships: Membership[]; switchOrg: (id: string) => void; reload: () => void }
+export interface Branch { id: string; name: string }
+interface Ctx { org: Org; role: Role; perms: ReturnType<typeof can>; memberships: Membership[]; switchOrg: (id: string) => void; reload: () => void; branches: Branch[]; branch: string; setBranch: (id: string) => void }
 const DashCtx = createContext<Ctx | null>(null);
 export const useDash = () => useContext(DashCtx)!;
 
@@ -31,12 +32,17 @@ export function DashProvider({ children, empty }: { children: React.ReactNode; e
   const load = () => rest<Membership[]>('org_members?active=eq.true&select=org_id,role,organizations(id,name,kind,currency,country_id,phone,email,owner_id)&order=created_at.asc')
     .then(r => setMs(r.filter(x => x.organizations))).catch(e => setErr(e.message));
   useEffect(() => { load(); }, []);
+  const [branches, setBranches] = useState<Branch[]>([]);
+  const [branch, setBr] = useState<string>(() => { try { return localStorage.getItem('mq2_branch') || ''; } catch { return ''; } });
+  const orgId = ms && ms.length ? (ms.find(x => x.org_id === cur) || ms[0]).org_id : '';
+  useEffect(() => { if (!orgId) return; rest<Branch[]>(`clinics?org_id=eq.${orgId}&select=id,name&order=created_at.asc`).then(r => { setBranches(r); if (branch && !r.some(b => b.id === branch)) setBr(''); }).catch(() => setBranches([])); }, [orgId]);
+  const setBranch = (id: string) => { setBr(id); try { localStorage.setItem('mq2_branch', id); } catch { /* */ } };
   if (err) return <p className="p-6 text-rose-700">{err}</p>;
   if (!ms) return <p className="p-6 text-navy-600">…</p>;
   if (ms.length === 0) return <>{empty(load)}</>;
   const m = ms.find(x => x.org_id === cur) || ms[0];
   const switchOrg = (id: string) => { setCur(id); try { localStorage.setItem('mq2_org', id); } catch { /* */ } };
-  return <DashCtx.Provider value={{ org: m.organizations, role: m.role, perms: can(m.role, m.organizations.kind), memberships: ms, switchOrg, reload: load }}>{children}</DashCtx.Provider>;
+  return <DashCtx.Provider value={{ org: m.organizations, role: m.role, perms: can(m.role, m.organizations.kind), memberships: ms, switchOrg, reload: load, branches, branch: branches.some(b => b.id === branch) ? branch : '', setBranch }}>{children}</DashCtx.Provider>;
 }
 
 /* ───────── strings (EN / SO; other languages fall back to English) ───────── */
@@ -118,4 +124,6 @@ export function useRows<T>(path: string | null, deps: unknown[] = []) {
   useEffect(load, [path, ...deps]);
   return { rows, err, reload: load, setRows };
 }
+/** PostgREST filter: the chosen branch plus records not yet assigned to any branch */
+export const branchQ = (col: string, branch: string) => branch ? `(${col}.eq.${branch},${col}.is.null)` : '';
 export { rest, rpc };

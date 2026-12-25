@@ -3,7 +3,7 @@ import { LuChevronLeft, LuChevronRight, LuPlus } from 'react-icons/lu';
 import { getLang } from '../lib/i18n';
 import { href, navigate } from '../lib/router';
 import { A, cx } from '../components/ui';
-import { useDash, L, Card, Badge, Btn, F, inp, Err, Modal, Empty, tOnly, ymd, toIso, rest, rpc, dt } from './core';
+import { useDash, L, Card, Badge, Btn, F, inp, Err, Modal, Empty, tOnly, ymd, toIso, rest, rpc, dt , branchQ } from './core';
 import { PatientPicker } from './Patients';
 import Chat from '../components/Chat';
 import { waLink, logMessage } from './CRM';
@@ -27,7 +27,7 @@ const NEXT: Record<string, [string, string][]> = {
 };
 
 export default function Calendar() {
-  const lang = getLang(); const { org, perms } = useDash();
+  const lang = getLang(); const { org, perms, branch } = useDash();
   const [day, setDay] = useState(() => ymd(new Date()));
   const [view, setView] = useState<'day' | 'week'>('day');
   const [rows, setRows] = useState<Appt[] | null>(null); const [e, setE] = useState('');
@@ -41,7 +41,7 @@ export default function Calendar() {
     const end = new Date(start.getTime() + (view === 'week' ? 7 : 1) * 86400000);
     return { start, end };
   }, [day, view]);
-  const load = () => rest<Appt[]>(`appointments?org_id=eq.${org.id}&starts_at=gte.${range.start.toISOString()}&starts_at=lt.${range.end.toISOString()}&select=${SEL}&order=starts_at.asc`).then(setRows).catch(x => setE(x.message));
+  const load = () => rest<Appt[]>(`appointments?org_id=eq.${org.id}&starts_at=gte.${range.start.toISOString()}&starts_at=lt.${range.end.toISOString()}${branch ? `&or=${branchQ('clinic_id', branch)}` : ''}&select=${SEL}&order=starts_at.asc`).then(setRows).catch(x => setE(x.message));
   useEffect(() => { load(); }, [range.start.getTime(), range.end.getTime(), org.id]);
   const shown = (rows || []).filter(r => !doc || r.doctor_user_id === doc);
   const setStatus = async (a: Appt, s: string) => {
@@ -105,7 +105,7 @@ export default function Calendar() {
 }
 
 export function NewAppointment({ day, clinicians, onClose, onSaved, patientId }: { day: string; clinicians: { user_id: string; full_name: string }[]; onClose: () => void; onSaved: () => void; patientId?: string }) {
-  const { org } = useDash();
+  const { org, branch } = useDash();
   const [p, setP] = useState<string>(patientId || '');
   const [f, setF] = useState({ date: day, time: '09:00', dur: '30', doctor: clinicians[0]?.user_id || '', source: 'walk_in', status: 'confirmed', note: '' });
   const [e, setE] = useState(''); const [busy, setBusy] = useState(false);
@@ -113,7 +113,7 @@ export function NewAppointment({ day, clinicians, onClose, onSaved, patientId }:
     ev.preventDefault(); if (!p) return setE(L('Choose a patient', 'Dooro bukaan')); setBusy(true); setE('');
     try {
       const s = toIso(f.date, f.time);
-      await rest('appointments', { method: 'POST', body: JSON.stringify({ org_id: org.id, patient_record_id: p, doctor_user_id: f.doctor || null, starts_at: s, ends_at: new Date(new Date(s).getTime() + +f.dur * 60000).toISOString(), mode: 'clinic', status: f.source === 'walk_in' ? 'checked_in' : f.status, source: f.source, staff_note: f.note || null }) });
+      await rest('appointments', { method: 'POST', body: JSON.stringify({ org_id: org.id, clinic_id: branch || null, patient_record_id: p, doctor_user_id: f.doctor || null, starts_at: s, ends_at: new Date(new Date(s).getTime() + +f.dur * 60000).toISOString(), mode: 'clinic', status: f.source === 'walk_in' ? 'checked_in' : f.status, source: f.source, staff_note: f.note || null }) });
       onSaved();
     } catch (x) { setE(/appt_no_double_booking|duplicate/.test((x as Error).message) ? L('This doctor already has an appointment at that time.', 'Dhakhtarkani waqtigaas ballan kale ayuu leeyahay.') : (x as Error).message); } finally { setBusy(false); }
   };

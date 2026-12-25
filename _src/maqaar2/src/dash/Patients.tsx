@@ -5,7 +5,7 @@ import { href, navigate } from '../lib/router';
 import { SPECIALTIES } from '../data/geo';
 import { upload, signedUrl } from '../lib/supa';
 import { A, cx } from '../components/ui';
-import { useDash, L, Card, Badge, Btn, F, inp, Err, Modal, Empty, Table, dt, dOnly, ymd, rest, money, useRows } from './core';
+import { useDash, L, Card, Badge, Btn, F, inp, Err, Modal, Empty, Table, dt, dOnly, ymd, rest, money, useRows , branchQ } from './core';
 import { NewAppointment, useClinicians } from './Calendar';
 
 export interface Patient { id: string; full_name: string; date_of_birth: string | null; gender: string | null; phone: string | null; email: string | null; address: string | null; emergency_contact: string | null; file_number: string | null; contact_consent: boolean; user_id: string | null; created_at: string }
@@ -16,7 +16,7 @@ const conditions = () => [...SPECIALTIES.filter(s => !['general-dermatology', 'c
 
 /* ───────── picker used by appointments and invoices ───────── */
 export function PatientPicker({ value, onChange }: { value: string; onChange: (id: string) => void }) {
-  const { org } = useDash();
+  const { org, branch } = useDash();
   const [q, setQ] = useState(''); const [list, setList] = useState<Patient[]>([]); const [sel, setSel] = useState<Patient | null>(null); const [adding, setAdding] = useState(false);
   useEffect(() => { if (value && !sel) rest<Patient[]>(`patients?id=eq.${value}&select=*`).then(r => setSel(r[0] || null)).catch(() => {}); }, [value]);
   useEffect(() => { const t = setTimeout(() => { const s = q.trim().replace(/[,()*]/g, ''); rest<Patient[]>(`patients?org_id=eq.${org.id}&select=*&order=full_name.asc&limit=8${s ? `&or=(full_name.ilike.*${encodeURIComponent(s)}*,phone.ilike.*${encodeURIComponent(s)}*,file_number.ilike.*${encodeURIComponent(s)}*)` : ''}`).then(setList).catch(() => setList([])); }, 250); return () => clearTimeout(t); }, [q, org.id]);
@@ -33,7 +33,7 @@ export function PatientPicker({ value, onChange }: { value: string; onChange: (i
 }
 
 function PatientForm({ patient, initialName = '', onClose, onSaved }: { patient?: Patient; initialName?: string; onClose: () => void; onSaved: (p: Patient) => void }) {
-  const { org } = useDash();
+  const { org, branch } = useDash();
   const [f, setF] = useState({ full_name: patient?.full_name || initialName, date_of_birth: patient?.date_of_birth || '', gender: patient?.gender || '', phone: patient?.phone || '', email: patient?.email || '', address: patient?.address || '', emergency_contact: patient?.emergency_contact || '', file_number: patient?.file_number || '', contact_consent: patient?.contact_consent ?? false });
   const [e, setE] = useState(''); const [busy, setBusy] = useState(false);
   const save = async (ev: React.FormEvent) => {
@@ -41,7 +41,7 @@ function PatientForm({ patient, initialName = '', onClose, onSaved }: { patient?
     const row = { ...f, full_name: f.full_name.trim(), date_of_birth: f.date_of_birth || null, gender: f.gender || null, phone: f.phone || null, email: f.email || null, address: f.address || null, emergency_contact: f.emergency_contact || null, file_number: f.file_number || null };
     try {
       const r = patient ? await rest<Patient[]>(`patients?id=eq.${patient.id}`, { method: 'PATCH', body: JSON.stringify(row), headers: { Prefer: 'return=representation' } })
-        : await rest<Patient[]>('patients', { method: 'POST', body: JSON.stringify({ ...row, org_id: org.id }), headers: { Prefer: 'return=representation' } });
+        : await rest<Patient[]>('patients', { method: 'POST', body: JSON.stringify({ ...row, org_id: org.id, branch_id: branch || null }), headers: { Prefer: 'return=representation' } });
       onSaved(r[0]);
     } catch (x) { setE((x as Error).message); } finally { setBusy(false); }
   };
@@ -71,10 +71,10 @@ export default function Patients({ q }: { q: URLSearchParams }) {
 }
 
 function PatientList() {
-  const lang = getLang(); const { org } = useDash();
+  const lang = getLang(); const { org, branch } = useDash();
   const [s, setS] = useState(''); const [adding, setAdding] = useState(false); const [page, setPage] = useState(0);
   const term = s.trim().replace(/[,()*]/g, '');
-  const { rows, err, reload } = useRows<Patient>(`patients?org_id=eq.${org.id}&select=*&order=created_at.desc&limit=50&offset=${page * 50}${term ? `&or=(full_name.ilike.*${encodeURIComponent(term)}*,phone.ilike.*${encodeURIComponent(term)}*,file_number.ilike.*${encodeURIComponent(term)}*)` : ''}`, []);
+  const { rows, err, reload } = useRows<Patient>(`patients?org_id=eq.${org.id}&select=*&order=created_at.desc&limit=50&offset=${page * 50}${(() => { const t = term ? `or(full_name.ilike.*${encodeURIComponent(term)}*,phone.ilike.*${encodeURIComponent(term)}*,file_number.ilike.*${encodeURIComponent(term)}*)` : ''; const b = branch ? `or${branchQ('branch_id', branch)}` : ''; const all = [t, b].filter(Boolean); return all.length ? `&and=(${all.join(',')})` : ''; })()}`, []);
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-2xl font-extrabold tracking-tight">{L('Patients', 'Bukaannada')}</h1><Btn onClick={() => setAdding(true)}><LuPlus className="size-4" />{L('New patient', 'Bukaan cusub')}</Btn></div>
@@ -97,7 +97,7 @@ interface Rx { id: string; issued_at: string; items: { drug: string; strength?: 
 interface FileRow { id: string; kind: string; storage_path: string; body_area: string | null; caption: string | null; taken_at: string; shared_with_patient: boolean; encounter_id: string | null }
 
 function PatientDetail({ id, openEnc }: { id: string; openEnc: string | null }) {
-  const lang = getLang(); const { org, perms } = useDash();
+  const lang = getLang(); const { org, perms, branch } = useDash();
   const [p, setP] = useState<Patient | null>(null); const [e, setE] = useState('');
   const [tab, setTab] = useState<'timeline' | 'medical' | 'appointments' | 'billing' | 'photos'>(perms.clinical ? 'timeline' : 'appointments');
   const [edit, setEdit] = useState(false); const [encOpen, setEncOpen] = useState<Enc | 'new' | null>(openEnc ? 'new' : null);
@@ -183,7 +183,7 @@ function EncCard({ e, onOpen, onRx }: { e: Enc; onOpen: () => void; onRx: () => 
 }
 
 function RxCard({ r, patient }: { r: Rx; patient: Patient }) {
-  const { org } = useDash();
+  const { org, branch } = useDash();
   const print = () => {
     const w = window.open('', '_blank', 'width=720,height=900'); if (!w) return;
     const esc = (s: string) => String(s || '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]!));
@@ -220,7 +220,7 @@ function PhotoCompare({ files, onUpload }: { files: FileRow[]; onUpload: () => v
 function Photo({ f }: { f: FileRow }) { const u = useSigned(f.storage_path); return u ? <img src={u} alt="" className="mt-2 aspect-square w-full rounded-xl bg-brand-50 object-contain" /> : <div className="mt-2 aspect-square w-full rounded-xl bg-brand-50" />; }
 
 function MedicalHistory({ patientId }: { patientId: string }) {
-  const { org } = useDash();
+  const { org, branch } = useDash();
   const [f, setF] = useState({ allergies: '', current_medications: '', medical_history: '', skin_history: '', skin_type: '' }); const [exists, setExists] = useState(false);
   const [msg, setMsg] = useState<[boolean, string] | null>(null); const [busy, setBusy] = useState(false);
   useEffect(() => { rest<any[]>(`patient_medical?patient_id=eq.${patientId}&select=*`).then(r => { if (r[0]) { setExists(true); setF({ allergies: r[0].allergies || '', current_medications: r[0].current_medications || '', medical_history: r[0].medical_history || '', skin_history: r[0].skin_history || '', skin_type: r[0].skin_type || '' }); } }).catch(x => setMsg([false, x.message])); }, [patientId]);
@@ -240,7 +240,7 @@ function MedicalHistory({ patientId }: { patientId: string }) {
 }
 
 function EncounterForm({ patient, enc, appointmentId, onClose, onSaved }: { patient: Patient; enc: Enc | null; appointmentId: string | null; onClose: () => void; onSaved: () => void }) {
-  const { org } = useDash();
+  const { org, branch } = useDash();
   const locked = enc?.status === 'signed';
   const [f, setF] = useState({ chief_complaint: enc?.chief_complaint || '', symptoms: enc?.symptoms || '', affected_areas: enc?.affected_areas || [], severity: enc?.severity || '', examination: enc?.examination || '', diagnosis: enc?.diagnosis || '', conditions: enc?.conditions || [], treatment_plan: enc?.treatment_plan || '', follow_up_date: enc?.follow_up_date || '', shared_with_patient: enc?.shared_with_patient ?? true });
   const [note, setNote] = useState(''); const [notes, setNotes] = useState<any[]>([]);
@@ -293,7 +293,7 @@ function EncounterForm({ patient, enc, appointmentId, onClose, onSaved }: { pati
 }
 
 function RxForm({ patient, encounterId, onClose, onSaved }: { patient: Patient; encounterId: string | null; onClose: () => void; onSaved: () => void }) {
-  const { org } = useDash();
+  const { org, branch } = useDash();
   const blank = { drug: '', strength: '', dose: '', frequency: '', duration: '', instructions: '' };
   const [items, setItems] = useState([{ ...blank }]); const [notes, setNotes] = useState(''); const [e, setE] = useState(''); const [busy, setBusy] = useState(false);
   const up = (i: number, k: keyof typeof blank, v: string) => setItems(items.map((x, j) => j === i ? { ...x, [k]: v } : x));
@@ -317,7 +317,7 @@ function RxForm({ patient, encounterId, onClose, onSaved }: { patient: Patient; 
 }
 
 function UploadFile({ patient, encounters, onClose, onSaved }: { patient: Patient; encounters: Enc[]; onClose: () => void; onSaved: () => void }) {
-  const { org } = useDash();
+  const { org, branch } = useDash();
   const [file, setFile] = useState<File | null>(null); const [f, setF] = useState({ kind: 'photo', body_area: '', caption: '', taken: ymd(new Date()), encounter_id: encounters[0]?.status === 'open' ? encounters[0].id : '', shared: false });
   const [e, setE] = useState(''); const [busy, setBusy] = useState(false);
   const save = async (ev: React.FormEvent) => {
@@ -345,7 +345,7 @@ function UploadFile({ patient, encounters, onClose, onSaved }: { patient: Patien
 }
 
 function Packages({ patientId, rows, reload }: { patientId: string; rows: any[] | null; reload: () => void }) {
-  const { org } = useDash();
+  const { org, branch } = useDash();
   const services = useRows<any>(`services?org_id=eq.${org.id}&active=eq.true&sessions=gt.1&select=id,name,sessions,price`);
   const [svc, setSvc] = useState(''); const [e, setE] = useState('');
   const add = async () => { const s = services.rows?.find(x => x.id === svc); if (!s) return; try { await rest('patient_packages', { method: 'POST', body: JSON.stringify({ org_id: org.id, patient_id: patientId, service_id: s.id, name: s.name, total_sessions: s.sessions, price: s.price }) }); setSvc(''); reload(); } catch (x) { setE((x as Error).message); } };

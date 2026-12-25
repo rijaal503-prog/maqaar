@@ -48,7 +48,7 @@ function CreateWorkspace({ onDone }: { onDone: () => void }) {
 }
 
 function Shell({ section, q }: { section: string; q: URLSearchParams }) {
-  const lang = getLang(); const { org, role, perms, memberships, switchOrg } = useDash();
+  const lang = getLang(); const { org, role, perms, memberships, switchOrg, branches, branch, setBranch } = useDash();
   const NAV: [string, string, typeof LuUsers, boolean][] = [
     ['overview', L('Overview', 'Guudmar'), LuLayoutDashboard, true],
     ['calendar', L('Appointments', 'Ballamaha'), LuCalendarDays, perms.front],
@@ -72,13 +72,14 @@ function Shell({ section, q }: { section: string; q: URLSearchParams }) {
             ? <select aria-label="Workspace" className="min-w-0 flex-1 bg-transparent font-bold" value={org.id} onChange={e => switchOrg(e.target.value)}>{memberships.map(x => <option key={x.org_id} value={x.org_id}>{x.organizations.name}</option>)}</select>
             : <span className="truncate">{org.name}</span>}</div>
           <div className="mt-1 text-xs text-navy-600">{tx(ROLE_NAMES[role])}</div>
+          {branches.length > 0 && <select aria-label={L('Branch', 'Laanta')} className="mt-2 w-full rounded-lg border border-brand-200 bg-white px-2 py-1 text-xs" value={branch} onChange={e => setBranch(e.target.value)}><option value="">{L('All branches', 'Laamaha oo dhan')}</option>{branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select>}
         </div>
         <nav className="flex gap-1 overflow-x-auto lg:flex-col" aria-label="Dashboard">
           {nav.map(([k, label, I]) => <A key={k} to={href(lang, 'dashboard', k)} aria-current={cur === k ? 'page' : undefined}
             className={cx('flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium', cur === k ? 'bg-brand-600 text-white' : 'text-navy-800 hover:bg-brand-50')}><I className="size-4" />{label}</A>)}
         </nav>
       </aside>
-      <main className="min-w-0"><Page q={q} key={org.id} /></main>
+      <main className="min-w-0"><Page q={q} key={org.id + branch} /></main>
     </div>
   );
 }

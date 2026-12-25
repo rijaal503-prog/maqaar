@@ -4,14 +4,14 @@ import { getLang } from '../lib/i18n';
 import { href, navigate } from '../lib/router';
 import { useAuth } from '../lib/auth';
 import { A, cx } from '../components/ui';
-import { useDash, L, Card, Badge, Btn, F, inp, Err, Modal, Empty, Table, Stat, dt, dOnly, ymd, rest, rpc, money, useRows } from './core';
+import { useDash, L, Card, Badge, Btn, F, inp, Err, Modal, Empty, Table, Stat, dt, dOnly, ymd, rest, rpc, money, useRows , branchQ } from './core';
 import { PatientPicker } from './Patients';
 
 interface Item { description: string; qty: number; unit_price: number; service_id?: string | null }
 interface Invoice { id: string; number: string; patient_id: string | null; appointment_id: string | null; items: Item[]; subtotal: number; discount: number; total: number; paid: number; currency: string; status: string; issued_at: string; note: string | null; patients?: { full_name: string; phone: string | null } | null }
 
 export default function Billing({ q }: { q: URLSearchParams }) {
-  const { perms } = useDash();
+  const { perms, branch } = useDash();
   const [tab, setTab] = useState<'invoices' | 'expenses' | 'reports'>(perms.fin ? 'invoices' : 'expenses');
   const invId = q.get('inv'); const isNew = q.get('new') === '1';
   if (invId) return <InvoiceView id={invId} />;
@@ -29,9 +29,9 @@ export default function Billing({ q }: { q: URLSearchParams }) {
 }
 
 function Invoices() {
-  const lang = getLang(); const { org } = useDash();
+  const lang = getLang(); const { org, branch } = useDash();
   const [st, setSt] = useState('');
-  const { rows, err } = useRows<Invoice>(`invoices?org_id=eq.${org.id}&select=id,number,total,paid,status,issued_at,currency,patients:patient_id(full_name)&order=issued_at.desc&limit=100${st ? `&status=eq.${st}` : ''}`, []);
+  const { rows, err } = useRows<Invoice>(`invoices?org_id=eq.${org.id}&select=id,number,total,paid,status,issued_at,currency,patients:patient_id(full_name)&order=issued_at.desc&limit=100${st ? `&status=eq.${st}` : ''}${branch ? `&or=${branchQ('branch_id', branch)}` : ''}`, []);
   return <Card title={L('Invoices', 'Biilasha')} action={<div className="flex gap-2"><select aria-label="Status" className={cx(inp, 'w-auto!')} value={st} onChange={e => setSt(e.target.value)}><option value="">{L('All', 'Dhammaan')}</option>{['unpaid', 'partial', 'paid', 'void', 'refunded'].map(s => <option key={s} value={s}>{s}</option>)}</select><Btn onClick={() => navigate(href(lang, 'dashboard', 'billing', { new: '1' }))}><LuPlus className="size-4" />{L('New invoice', 'Biil cusub')}</Btn></div>}>
     <Err e={err} />
     {rows?.length === 0 && <Empty>{L('No invoices yet.', 'Weli biil ma jiro.')}</Empty>}
@@ -42,7 +42,7 @@ function Invoices() {
 }
 
 function InvoiceForm({ patientId, appointmentId }: { patientId: string; appointmentId: string }) {
-  const lang = getLang(); const { org } = useDash();
+  const lang = getLang(); const { org, branch } = useDash();
   const services = useRows<any>(`services?org_id=eq.${org.id}&active=eq.true&select=id,name,price&order=name.asc`);
   const [p, setP] = useState(patientId); const [items, setItems] = useState<Item[]>([{ description: '', qty: 1, unit_price: 0 }]);
   const [discount, setDiscount] = useState(0); const [note, setNote] = useState(''); const [e, setE] = useState(''); const [busy, setBusy] = useState(false);
@@ -52,7 +52,7 @@ function InvoiceForm({ patientId, appointmentId }: { patientId: string; appointm
   const save = async (ev: React.FormEvent) => {
     ev.preventDefault(); const it = items.filter(i => i.description.trim() && i.qty > 0); if (!it.length) return setE(L('Add at least one line', 'Ku dar ugu yaraan hal sadar'));
     setBusy(true); setE('');
-    try { const r = await rest<Invoice[]>('invoices', { method: 'POST', body: JSON.stringify({ org_id: org.id, patient_id: p || null, appointment_id: appointmentId || null, items: it.map(i => ({ ...i, qty: +i.qty, unit_price: +i.unit_price })), subtotal, discount: +discount || 0, total, currency: org.currency, note: note || null }), headers: { Prefer: 'return=representation' } });
+    try { const r = await rest<Invoice[]>('invoices', { method: 'POST', body: JSON.stringify({ org_id: org.id, branch_id: branch || null, patient_id: p || null, appointment_id: appointmentId || null, items: it.map(i => ({ ...i, qty: +i.qty, unit_price: +i.unit_price })), subtotal, discount: +discount || 0, total, currency: org.currency, note: note || null }), headers: { Prefer: 'return=representation' } });
       navigate(href(lang, 'dashboard', 'billing', { inv: r[0].id }), true); } catch (x) { setE((x as Error).message); } finally { setBusy(false); }
   };
   return <Card title={L('New invoice', 'Biil cusub')}><form className="grid gap-3" onSubmit={save}>
@@ -75,7 +75,7 @@ function InvoiceForm({ patientId, appointmentId }: { patientId: string; appointm
 }
 
 function InvoiceView({ id }: { id: string }) {
-  const lang = getLang(); const { org } = useDash(); const auth = useAuth();
+  const lang = getLang(); const { org, branch } = useDash(); const auth = useAuth();
   const [inv, setInv] = useState<Invoice | null>(null); const [e, setE] = useState('');
   const pays = useRows<any>(`payments?invoice_id=eq.${id}&select=id,amount,currency,method,kind,note,created_at&order=created_at.asc`);
   const methods = useRows<any>(`payment_methods?org_id=eq.${org.id}&active=eq.true&select=code,label`);
@@ -122,7 +122,7 @@ function InvoiceView({ id }: { id: string }) {
 }
 
 function Expenses() {
-  const { org } = useDash();
+  const { org, branch } = useDash();
   const { rows, err, reload } = useRows<any>(`expenses?org_id=eq.${org.id}&select=*&order=spent_on.desc&limit=200`);
   const [f, setF] = useState({ category: 'supplies', amount: '', spent_on: ymd(new Date()), vendor: '', note: '' }); const [e, setE] = useState('');
   const cats: [string, string][] = [['rent', L('Rent', 'Kiro')], ['salaries', L('Salaries', 'Mushaar')], ['supplies', L('Supplies', 'Agab')], ['equipment', L('Equipment', 'Qalab')], ['utilities', L('Utilities', 'Koronto / biyo / internet')], ['marketing', L('Marketing', 'Xayeysiis')], ['other', L('Other', 'Kale')]];
@@ -143,7 +143,7 @@ function Expenses() {
 }
 
 function Reports() {
-  const { org, perms } = useDash();
+  const { org, perms, branch } = useDash();
   const today = ymd(new Date());
   const [from, setFrom] = useState(today.slice(0, 8) + '01'); const [to, setTo] = useState(today);
   const [r, setR] = useState<any>(null); const [e, setE] = useState('');
