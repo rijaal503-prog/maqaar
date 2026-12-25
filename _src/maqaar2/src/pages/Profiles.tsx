@@ -12,6 +12,7 @@ import { A, Avatar, VerifyBadge, OnlineChip, Rating, cx } from '../components/ui
 import { CardActions, DoctorCard, langNames, placeName, useMounted } from '../components/Cards';
 import NotFound from './NotFound';
 import Contact from '../components/Contact';
+import { useViewLog } from '../lib/views';
 
 function MapEmbed({ lat, lng, label }: { lat: number; lng: number; label: string }) {
   const d = 0.008; const bbox = [lng - d, lat - d, lng + d, lat + d].join(',');
@@ -112,6 +113,7 @@ function BookingWidget({ d }: { d: Doctor }) {
 
 export function DoctorProfile({ id }: { id?: string }) {
   const d = id ? doctorById(id) : undefined; const lang = getLang(); const { currency } = useStore(); const m = useMounted();
+  useViewLog(d?.uid);
   if (!d) return <NotFound />;
   const cl = d.clinicId ? clinicById(d.clinicId) : undefined;
   return (
@@ -164,6 +166,7 @@ export function DoctorProfile({ id }: { id?: string }) {
 
 export function ClinicProfile({ id }: { id?: string }) {
   const c = id ? clinicById(id) : undefined; const lang = getLang(); const { currency } = useStore(); const m = useMounted();
+  useViewLog(undefined, c?.uid);
   if (!c) return <NotFound />;
   const team = doctorsAtClinic(c.id); const cur = m ? currency : 'USD';
   return (

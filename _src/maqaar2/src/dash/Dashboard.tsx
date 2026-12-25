@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { LuLayoutDashboard, LuCalendarDays, LuUsers, LuReceipt, LuPackage, LuStethoscope, LuUserCog, LuSettings, LuBuilding2, LuMessageCircle, LuIdCard } from 'react-icons/lu';
+import { LuLayoutDashboard, LuCalendarDays, LuUsers, LuReceipt, LuPackage, LuStethoscope, LuUserCog, LuSettings, LuBuilding2, LuMessageCircle, LuIdCard, LuChartColumn } from 'react-icons/lu';
 import { getLang } from '../lib/i18n';
 import { href, navigate } from '../lib/router';
 import { useAuth } from '../lib/auth';
@@ -17,6 +17,7 @@ import Staff from './Staff';
 import Settings from './Settings';
 import CRM from './CRM';
 import HR from './HR';
+import Analytics from './Analytics';
 
 export default function Dashboard({ section, q }: { section?: string; q: URLSearchParams }) {
   const lang = getLang(); const a = useAuth();
@@ -51,6 +52,7 @@ function Shell({ section, q }: { section: string; q: URLSearchParams }) {
   const lang = getLang(); const { org, role, perms, memberships, switchOrg, branches, branch, setBranch } = useDash();
   const NAV: [string, string, typeof LuUsers, boolean][] = [
     ['overview', L('Overview', 'Guudmar'), LuLayoutDashboard, true],
+    ['analytics', L('Analytics & earnings', 'Falanqayn & dakhli'), LuChartColumn, role === 'owner'],
     ['calendar', L('Appointments', 'Ballamaha'), LuCalendarDays, perms.front],
     ['patients', L('Patients', 'Bukaannada'), LuUsers, perms.front],
     ['crm', L('Patient relations', 'Xiriirka bukaannada'), LuMessageCircle, perms.front],
@@ -63,7 +65,7 @@ function Shell({ section, q }: { section: string; q: URLSearchParams }) {
   ];
   const nav = NAV.filter(n => n[3]);
   const cur = nav.find(n => n[0] === section) ? section : 'overview';
-  const Page = { overview: Overview, calendar: Calendar, patients: Patients, billing: Billing, inventory: Inventory, services: Services, staff: Staff, settings: Settings, crm: CRM, hr: HR }[cur]!;
+  const Page = { overview: Overview, calendar: Calendar, patients: Patients, billing: Billing, inventory: Inventory, services: Services, staff: Staff, settings: Settings, crm: CRM, hr: HR, analytics: Analytics }[cur]!;
   return (
     <div className="mx-auto grid max-w-[1400px] gap-6 px-3 py-5 sm:px-6 lg:grid-cols-[220px_1fr]">
       <aside className="lg:sticky lg:top-20 lg:self-start">

@@ -4,6 +4,7 @@ import { t, tx, getLang, LANGS, type Lang } from '../lib/i18n';
 import { href, navigate } from '../lib/router';
 import { COUNTRIES, SPECIALTIES, countryById } from '../data/geo';
 import ProviderHome from './ProviderHome';
+import { NotifyPrefs } from '../components/Bell';
 import { useAuth, signIn, signUp, signOut, sendReset, setPassword, refreshProfile } from '../lib/auth';
 import { rest, insert, patch, del, rpc, upload } from '../lib/supa';
 import { loadLive } from '../lib/data';
@@ -152,6 +153,7 @@ export default function Account() {
       {(role === 'doctor' || role === 'clinic') && <ProviderEditor kind={role} userId={a.session.user.id} defaultName={a.profile?.full_name || ''} />}
       {role === 'company' && <CompanyEditor userId={a.session.user.id} defaultName={a.profile?.full_name || ''} />}
       <Portal />
+      <NotifyPrefs userId={a.session.user.id} />
     </Section>
   );
 }

@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { tx } from '../lib/i18n';
 import { COUNTRIES } from '../data/geo';
-import { rest } from '../lib/supa';
+import { rest, rpc } from '../lib/supa';
 import { cx } from '../components/ui';
 import { L, Badge, Btn, inp, money, dt, dOnly, Empty } from '../dash/core';
 
@@ -10,11 +10,11 @@ function useQ<T>(path: string) { const [r, setR] = useState<T[] | null>(null); c
 const Sec = ({ title, children }: { title: string; children: React.ReactNode }) => <section className="mt-10"><h2 className="text-xl font-bold">{title}</h2><div className="mt-3">{children}</div></section>;
 
 export default function AdminMore() {
-  const [tab, setTab] = useState<'reviews' | 'commissions' | 'sponsored' | 'ads' | 'tickets' | 'orgs'>('reviews');
-  const tabs: [typeof tab, string][] = [['reviews', L('Reviews', 'Faallooyin')], ['commissions', L('Commissions', 'Komishan')], ['sponsored', L('Featured listings', 'Liisas la soo bandhigay')], ['ads', L('Ads', 'Xayeysiis')], ['tickets', L('Support', 'Taageero')], ['orgs', L('Workspaces', 'Goobaha shaqada')]];
+  const [tab, setTab] = useState<'reviews' | 'commissions' | 'sponsored' | 'ads' | 'tickets' | 'orgs' | 'announce'>('reviews');
+  const tabs: [typeof tab, string][] = [['reviews', L('Reviews', 'Faallooyin')], ['commissions', L('Commissions', 'Komishan')], ['sponsored', L('Featured listings', 'Liisas la soo bandhigay')], ['ads', L('Ads', 'Xayeysiis')], ['tickets', L('Support', 'Taageero')], ['orgs', L('Workspaces', 'Goobaha shaqada')], ['announce', L('Announcements', 'Ogeysiisyo')]];
   return <div className="mt-10">
     <div className="flex flex-wrap gap-1" role="tablist">{tabs.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={cx('rounded-full px-3 py-1.5 text-sm font-medium', tab === k ? 'bg-navy-900 text-white' : 'border border-brand-200 bg-white')}>{l}</button>)}</div>
-    {tab === 'reviews' && <Reviews />}{tab === 'commissions' && <Commissions />}{tab === 'sponsored' && <Sponsored />}{tab === 'ads' && <Ads />}{tab === 'tickets' && <Tickets />}{tab === 'orgs' && <Orgs />}
+    {tab === 'reviews' && <Reviews />}{tab === 'commissions' && <Commissions />}{tab === 'sponsored' && <Sponsored />}{tab === 'ads' && <Ads />}{tab === 'tickets' && <Tickets />}{tab === 'orgs' && <Orgs />}{tab === 'announce' && <Announce />}
   </div>;
 }
 
@@ -116,5 +116,21 @@ function Orgs() {
   return <Sec title={L('Workspaces (clinics, practices, centres)', 'Goobaha shaqada (xarumo, rugo)')}>
     <p className="mb-2 text-xs text-navy-600">{L('Maqaar admins manage workspaces but cannot see their patients or medical records.', 'Admin-ka Maqaar wuxuu maamulaa goobaha laakiin ma arki karo bukaannadooda iyo diiwaankooda caafimaad.')}</p>
     <ul className="divide-y divide-brand-100 rounded-2xl border border-brand-100 bg-white text-sm">{rows?.map(o => <li key={o.id} className="flex flex-wrap items-center gap-3 p-3"><b>{o.name}</b><span className="text-navy-600">{o.kind} · {o.country_id} · {dOnly(o.created_at)}</span><span className="ms-auto"><Badge s={o.status === 'active' ? 'active' : 'cancelled'} /></span><Btn kind={o.status === 'active' ? 'danger' : 'soft'} onClick={() => toggle(o)}>{o.status === 'active' ? L('Suspend', 'Jooji') : L('Reactivate', 'Dib u fur')}</Btn></li>)}{rows?.length === 0 && <li className="p-3 text-navy-600">—</li>}</ul>
+  </Sec>;
+}
+
+function Announce() {
+  const [f, setF] = useState({ title: '', body: '', role: '' }); const [msg, setMsg] = useState('');
+  const send = async (ev: React.FormEvent) => { ev.preventDefault();
+    if (!window.confirm(L('Send this to every selected user now? It cannot be unsent.', 'Ma u diraysaa dhammaan isticmaalayaasha la doortay hadda? Dib looma soo celin karo.'))) return;
+    try { const n = await rpc<number>('announce', { p_title: f.title, p_body: f.body, p_role: f.role || null }); setMsg(`✓ ${n}`); setF({ title: '', body: '', role: f.role }); } catch (x) { setMsg((x as Error).message); } };
+  return <Sec title={L('Platform announcement', 'Ogeysiis guud')}>
+    <form className="grid gap-2 rounded-2xl border border-brand-100 bg-white p-3" onSubmit={send}>
+      <div className="grid gap-2 sm:grid-cols-3"><input required maxLength={140} placeholder={L('Title', 'Cinwaan')} className={cx(inp, 'sm:col-span-2')} value={f.title} onChange={e => setF({ ...f, title: e.target.value })} />
+        <select aria-label="Audience" className={inp} value={f.role} onChange={e => setF({ ...f, role: e.target.value })}><option value="">{L('Everyone', 'Dhammaan')}</option><option value="doctor">{L('Doctors', 'Dhakhaatiirta')}</option><option value="clinic">{L('Clinics', 'Xarumaha')}</option><option value="patient">{L('Patients', 'Bukaannada')}</option></select></div>
+      <textarea maxLength={1000} rows={3} placeholder={L('Message', 'Fariin')} className={inp} value={f.body} onChange={e => setF({ ...f, body: e.target.value })} />
+      <div className="flex items-center gap-3"><Btn>{L('Send', 'Dir')}</Btn><span className="text-sm text-navy-600">{msg}</span></div>
+    </form>
+    <p className="mt-2 text-xs text-navy-600">{L('Shows under the bell for each user (unless they turned announcements off).', 'Waxay ka soo muuqataa gambaleelka qof kasta (haddii uusan damin ogeysiisyada).')}</p>
   </Sec>;
 }

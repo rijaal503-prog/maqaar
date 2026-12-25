@@ -5,6 +5,7 @@ import { href, navigate, BASE } from '../lib/router';
 import { useStore, clearCompare } from '../lib/store';
 import { useAuth } from '../lib/auth';
 import { LuUser } from 'react-icons/lu';
+import Bell from './Bell';
 import { A, cx } from './ui';
 import { specById } from '../data/geo';
 
@@ -54,6 +55,7 @@ export function Header({ page, id }: { page: string; id?: string }) {
         </nav>
         <div className="ms-auto flex items-center gap-2">
           <LangSelect page={page} id={id} className="hidden sm:inline-flex" />
+          {signed && <Bell />}
           {signed ? <A to={href(lang, 'account')} className="hidden items-center gap-1.5 whitespace-nowrap rounded-full bg-brand-50 px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-100 md:inline-flex"><LuUser className="size-4" aria-hidden />{auth.profile?.full_name?.split(' ')[0] || 'Account'}</A> : <>
           <A to={href(lang, 'login')} className="hidden whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-semibold text-navy-900 hover:text-brand-700 md:inline-block">{t('nav.login')}</A>
           <A to={href(lang, 'signup')} className="hidden whitespace-nowrap rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 md:inline-block">{t('nav.signup')}</A></>}
