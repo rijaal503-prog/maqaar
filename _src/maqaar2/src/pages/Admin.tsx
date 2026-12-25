@@ -50,6 +50,10 @@ function AdminInner() {
     setBusy(id);
     try { await rpc('decide_verification', { p_request: id, p_approve: ok, p_note: note }); await load(); loadLive(); } catch (x) { setErr((x as Error).message); } finally { setBusy(''); }
   };
+  const setStatus = async (kind: string, id: string, status: string) => {
+    if (status === 'published' && !window.confirm(tx({ en: 'Publish this profile? It becomes public (shown as not verified until documents are approved).', so: 'Ma daabacaa boggan? Dadweynaha ayuu u muuqanayaa (wuxuu muujinayaa "lama xaqiijin" ilaa dukumentiyada la ansixiyo).' }))) return;
+    try { await rest(`${kind === 'doctor' ? 'doctors' : kind === 'clinic' ? 'clinics' : 'companies'}?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ status }) }); await load(); loadLive(); } catch (x) { setErr((x as Error).message); }
+  };
   const openDoc = async (path: string) => { try { window.open(await signedUrl('verification', path), '_blank', 'noopener'); } catch (x) { setErr((x as Error).message); } };
   const place = (id: string) => { const r = cityById(id); return r ? `${tx(r.city.name)}, ${tx(r.country.name)}` : id; };
   const cards: [string, string][] = [[t('adm.patients'), 'patients'], [tx({ en: 'Doctor accounts', so: 'Akoonnada dhakhaatiirta' }), 'doctorsAcc'], [tx({ en: 'Clinic accounts', so: 'Akoonnada xarumaha caafimaadka' }), 'clinicsAcc'], [tx({ en: 'Company accounts', so: 'Akoonnada shirkadaha' }), 'companiesAcc'], [tx({ en: 'Listed products', so: 'Alaabta la soo bandhigay' }), 'products'], [tx({ en: 'Published doctors', so: 'Dhakhaatiirta la daabacay' }), 'doctors'], [tx({ en: 'Published clinics', so: 'Xarumaha caafimaadka la daabacay' }), 'clinics'], [t('adm.appointments'), 'appointments'], [tx({ en: 'Paid payments', so: 'Lacag-bixinnada la bixiyay' }), 'paid'], [t('adm.subs'), 'subs']];
@@ -86,7 +90,8 @@ function AdminInner() {
               {rows.length === 0 && <li className="px-4 py-3 text-navy-600">—</li>}
               {rows.map((r: any) => <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
                 <span>{r.status === 'published' ? <A to={href(lang, kind, r.slug)} className="font-medium hover:text-brand-700">{r[nk]}</A> : <span className="font-medium">{r[nk]}</span>} <span className="text-xs text-navy-600">· {place(r.city_id)}</span></span>
-                <span className="flex gap-1">{badge(r.status)}{badge(r.verification)}</span></li>)}
+                <span className="flex items-center gap-1">{badge(r.status)}{badge(r.verification)}
+                  {r.status !== 'suspended' && <button onClick={() => setStatus(kind, r.id, r.status === 'published' ? 'draft' : 'published')} className="ms-1 rounded-full border border-brand-200 px-2 py-0.5 text-[11px] font-semibold hover:bg-brand-50">{r.status === 'published' ? tx({ en: 'Unpublish', so: 'Qari' }) : tx({ en: 'Publish', so: 'Daabac' })}</button>}</span></li>)}
             </ul></div>
         ))}
       </div>
