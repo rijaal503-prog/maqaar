@@ -339,6 +339,9 @@ grid-column: span 12 / span 12;
 .mx-auto {
 margin-inline: auto;
 }
+.ms-1 {
+margin-inline-start: var(--spacing);
+}
 .ms-1\.5 {
 margin-inline-start: calc(var(--spacing) * 1.5);
 }
