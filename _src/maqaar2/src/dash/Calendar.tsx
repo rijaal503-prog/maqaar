@@ -60,11 +60,11 @@ export default function Calendar() {
       <Card>
         <div className="flex flex-wrap items-center gap-2">
           <button onClick={() => shift(-1)} className="rounded-full p-2 hover:bg-brand-50" aria-label="Previous"><LuChevronLeft className="size-5 rtl:rotate-180" /></button>
-          <input type="date" className={cx(inp, 'w-auto')} value={day} onChange={e => e.target.value && setDay(e.target.value)} />
+          <input type="date" className={cx(inp, 'w-auto!')} value={day} onChange={e => e.target.value && setDay(e.target.value)} />
           <button onClick={() => shift(1)} className="rounded-full p-2 hover:bg-brand-50" aria-label="Next"><LuChevronRight className="size-5 rtl:rotate-180" /></button>
           <Btn kind="ghost" onClick={() => setDay(ymd(new Date()))}>{L('Today', 'Maanta')}</Btn>
           <div className="inline-flex rounded-full border border-brand-200 p-0.5 text-sm">{(['day', 'week'] as const).map(v => <button key={v} onClick={() => setView(v)} className={cx('rounded-full px-3 py-1', view === v ? 'bg-brand-600 text-white' : '')}>{v === 'day' ? L('Day', 'Maalin') : L('Week', 'Toddobaad')}</button>)}</div>
-          <select aria-label={L('Doctor', 'Dhakhtar')} className={cx(inp, 'ms-auto w-auto')} value={doc} onChange={e => setDoc(e.target.value)}><option value="">{L('All staff', 'Shaqaalaha oo dhan')}</option>{clinicians.map(c => <option key={c.user_id} value={c.user_id}>{c.full_name}</option>)}</select>
+          <select aria-label={L('Doctor', 'Dhakhtar')} className={cx(inp, 'ms-auto w-auto!')} value={doc} onChange={e => setDoc(e.target.value)}><option value="">{L('All staff', 'Shaqaalaha oo dhan')}</option>{clinicians.map(c => <option key={c.user_id} value={c.user_id}>{c.full_name}</option>)}</select>
         </div>
         <div className="mt-3 flex flex-wrap gap-2 text-xs">{Object.entries(counts).map(([s, n]) => <span key={s} className="flex items-center gap-1"><Badge s={s} /> {n}</span>)}</div>
       </Card>

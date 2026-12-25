@@ -32,7 +32,7 @@ function Invoices() {
   const lang = getLang(); const { org } = useDash();
   const [st, setSt] = useState('');
   const { rows, err } = useRows<Invoice>(`invoices?org_id=eq.${org.id}&select=id,number,total,paid,status,issued_at,currency,patients:patient_id(full_name)&order=issued_at.desc&limit=100${st ? `&status=eq.${st}` : ''}`, []);
-  return <Card title={L('Invoices', 'Biilasha')} action={<div className="flex gap-2"><select aria-label="Status" className={cx(inp, 'w-auto')} value={st} onChange={e => setSt(e.target.value)}><option value="">{L('All', 'Dhammaan')}</option>{['unpaid', 'partial', 'paid', 'void', 'refunded'].map(s => <option key={s} value={s}>{s}</option>)}</select><Btn onClick={() => navigate(href(lang, 'dashboard', 'billing', { new: '1' }))}><LuPlus className="size-4" />{L('New invoice', 'Biil cusub')}</Btn></div>}>
+  return <Card title={L('Invoices', 'Biilasha')} action={<div className="flex gap-2"><select aria-label="Status" className={cx(inp, 'w-auto!')} value={st} onChange={e => setSt(e.target.value)}><option value="">{L('All', 'Dhammaan')}</option>{['unpaid', 'partial', 'paid', 'void', 'refunded'].map(s => <option key={s} value={s}>{s}</option>)}</select><Btn onClick={() => navigate(href(lang, 'dashboard', 'billing', { new: '1' }))}><LuPlus className="size-4" />{L('New invoice', 'Biil cusub')}</Btn></div>}>
     <Err e={err} />
     {rows?.length === 0 && <Empty>{L('No invoices yet.', 'Weli biil ma jiro.')}</Empty>}
     {!!rows?.length && <Table head={[L('Number', 'Lambar'), L('Patient', 'Bukaan'), L('Date', 'Taariikh'), L('Total', 'Wadarta'), L('Paid', 'La bixiyay'), '']}>
@@ -89,7 +89,7 @@ function InvoiceView({ id }: { id: string }) {
     if (f.kind === 'refund' && amt > inv.paid) return setE(L('Refund is larger than what was paid.', 'Lacagta la celinayo way ka badan tahay tii la bixiyay.'));
     setBusy(true); setE('');
     try { await rest('payments', { method: 'POST', body: JSON.stringify({ org_id: org.id, invoice_id: inv.id, appointment_id: inv.appointment_id, patient_record_id: inv.patient_id, amount: amt, currency: inv.currency, method: f.method, kind: f.kind, status: 'paid', received_by: auth.session!.user.id, note: f.note || null }) });
-      await load(); pays.reload(); setF({ ...f, note: '' }); } catch (x) { setE((x as Error).message); } finally { setBusy(false); }
+      await load(); pays.reload(); setF(x => ({ ...x, note: '' })); } catch (x) { setE((x as Error).message); } finally { setBusy(false); }
   };
   const voidIt = async () => { if (!window.confirm(L('Void this invoice?', 'Ma burinaysaa biilkan?'))) return; try { await rest(`invoices?id=eq.${inv.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'void' }) }); load(); } catch (x) { setE((x as Error).message); } };
   const print = () => {

@@ -529,8 +529,8 @@ width: calc(var(--spacing) * 12);
 .w-14 {
 width: calc(var(--spacing) * 14);
 }
-.w-20 {
-width: calc(var(--spacing) * 20);
+.w-20\! {
+width: calc(var(--spacing) * 20) !important;
 }
 .w-28 {
 width: calc(var(--spacing) * 28);
@@ -541,8 +541,8 @@ width: calc(var(--spacing) * 40);
 .w-44 {
 width: calc(var(--spacing) * 44);
 }
-.w-auto {
-width: auto;
+.w-auto\! {
+width: auto !important;
 }
 .w-full {
 width: 100%;
