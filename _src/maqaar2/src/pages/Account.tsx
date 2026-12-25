@@ -148,11 +148,11 @@ export default function Account() {
       </div>
       <NewPassword key={a.recovery ? 'r' : 'n'} open={a.recovery} />
       {(role === 'doctor' || role === 'clinic') && <ProviderHome kind={role} userId={a.session.user.id} />}
-      <DashLink />
+      {role !== 'doctor' && role !== 'clinic' && <DashLink />}
 
-      {(role === 'doctor' || role === 'clinic') && <ProviderEditor kind={role} userId={a.session.user.id} defaultName={a.profile?.full_name || ''} />}
+      {(role === 'doctor' || role === 'clinic') && <div id="editor" className="scroll-mt-24"><ProviderEditor kind={role} userId={a.session.user.id} defaultName={a.profile?.full_name || ''} /></div>}
       {role === 'company' && <CompanyEditor userId={a.session.user.id} defaultName={a.profile?.full_name || ''} />}
-      <Portal />
+      {role === 'doctor' || role === 'clinic' ? <details className="mt-10 rounded-2xl border border-brand-100 bg-white p-5"><summary className="cursor-pointer font-semibold">{tx({ en: 'My own appointments as a patient', so: 'Ballamahayga anigoo bukaan ah' })}</summary><Portal /></details> : <Portal />}
       <NotifyPrefs userId={a.session.user.id} />
     </Section>
   );

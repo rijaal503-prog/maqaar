@@ -5,7 +5,7 @@ import { tx, getLang } from '../lib/i18n';
 import { rest } from '../lib/supa';
 import { href, navigate } from '../lib/router';
 
-interface N { id: string; kind: string; payload: any; read: boolean; created_at: string }
+export interface N { id: string; kind: string; payload: any; read: boolean; created_at: string }
 const T = (en: string, so: string) => tx({ en, so });
 const when = (s?: string) => s ? new Date(s).toLocaleString('en-GB', { timeZone: 'Africa/Nairobi', dateStyle: 'medium', timeStyle: 'short' }) : '';
 const money = (p: any) => `${p?.currency || ''} ${(+p?.amount || 0).toFixed(2)}`;
@@ -25,7 +25,7 @@ export const KINDS: [string, string, string][] = [
   ['announcement', 'Maqaar announcements', 'Ogeysiisyada Maqaar'],
 ];
 
-function text(n: N): [string, string] {
+export function text(n: N): [string, string] {
   const p = n.payload || {}; const k = KINDS.find(x => x[0] === n.kind); const title = k ? T(k[1], k[2]) : n.kind;
   switch (n.kind) {
     case 'new_booking': case 'appointment_cancelled': case 'appointment_confirmed': return [title, when(p.starts_at)];
@@ -41,7 +41,7 @@ function text(n: N): [string, string] {
     default: return [title, ''];
   }
 }
-function target(n: N) {
+export function target(n: N) {
   const lang = getLang();
   if (['new_booking', 'appointment_cancelled'].includes(n.kind)) return href(lang, 'dashboard', 'calendar');
   if (['payment_received', 'commission_recorded'].includes(n.kind)) return href(lang, 'dashboard', 'analytics');
