@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { rest } from '../lib/supa';
 import { LuSlidersHorizontal, LuList, LuMap } from 'react-icons/lu';
 import MapView, { type Pin } from '../components/MapView';
 import { clinicById, allDoctors, allClinics } from '../lib/data';
@@ -25,8 +26,10 @@ export default function Directory({ route, kind, fixed = {}, title, intro, empty
   const [f, setF] = useState<DoctorFilter>({ sort: 'rel' });
   const [showF, setShowF] = useState(false);
   const [view, setView] = useState<'list' | 'map'>('list');
+  const [spons, setSpons] = useState<string[]>([]);
+  useEffect(() => { rest<any[]>('sponsored_listings?active=eq.true&select=doctor_id,clinic_id,ends_at').then(r => setSpons(r.filter(x => !x.ends_at || x.ends_at >= new Date().toISOString().slice(0, 10)).map(x => x.doctor_id || x.clinic_id))).catch(() => {}); }, []);
   const all = { ...base, ...f };
-  const docs = useMemo(() => kind === 'doctors' ? searchDoctors(all) : [], [JSON.stringify(all), kind]);
+  const docs = useMemo(() => { const r = kind === 'doctors' ? searchDoctors(all) : []; return spons.length ? [...r.filter(d => d.uid && spons.includes(d.uid)), ...r.filter(d => !d.uid || !spons.includes(d.uid))] : r; }, [JSON.stringify(all), kind, spons.join()]);
   const clinics = useMemo(() => kind === 'clinics' ? searchClinics(all) : [], [JSON.stringify(all), kind]);
   const n = kind === 'doctors' ? docs.length : clinics.length;
   const jit = (id: string) => { let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) | 0; return ((h % 100) / 100) * 0.02; };
@@ -92,7 +95,7 @@ export default function Directory({ route, kind, fixed = {}, title, intro, empty
             </div>
             {view === 'map' && n > 0 && <div className="mb-6"><MapView pins={pins} /></div>}
             <div className={cx('grid gap-4', view === 'map' && 'hidden')}>
-              {docs.map(d => <DoctorCard key={d.id} d={d} />)}
+              {docs.map(d => d.uid && spons.includes(d.uid) ? <div key={d.id}><span className="mb-1 inline-block rounded bg-warn-50 px-2 py-0.5 text-[11px] font-semibold text-warn-700">{tx({ en: 'Sponsored', so: 'Xayeysiis', ar: 'إعلان', fr: 'Sponsorisé', sw: 'Imefadhiliwa', tr: 'Sponsorlu', am: 'ስፖንሰር' })}</span><DoctorCard d={d} /></div> : <DoctorCard key={d.id} d={d} />)}
               {clinics.map(c => <ClinicCard key={c.id} c={c} />)}
               {n === 0 && (() => { const none = kind === 'doctors' ? allDoctors().length === 0 : allClinics().length === 0; const cta = emptyCta || none; return (
                 <div className="rounded-3xl border border-dashed border-brand-200 p-10 text-center">

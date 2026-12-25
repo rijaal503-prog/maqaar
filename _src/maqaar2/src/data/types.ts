@@ -15,6 +15,6 @@ export interface Clinic {
   id: string; sample: boolean; name: string; country: string; city: string; address: string; lat: number; lng: number;
   phone: string; services: { name: string; usd: number; status: 'estimated' | 'confirmed' }[];
   hours: string; specialties: string[]; verified: VStatus; premium: boolean; hairTransplant: boolean;
-  rating?: number; reviewCount: number; about: string; logo?: string; photos?: string[];
+  rating?: number; reviewCount: number; about: string; logo?: string; photos?: string[]; uid?: string;
 }
 

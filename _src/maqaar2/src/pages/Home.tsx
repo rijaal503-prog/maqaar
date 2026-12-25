@@ -7,6 +7,7 @@ import { allDoctors, countDoctors } from '../lib/data';
 import { SearchBar } from '../components/Search';
 import { DoctorMini } from '../components/Cards';
 import { A, ICONS, Section } from '../components/ui';
+import AdSlot from '../components/AdSlot';
 
 const SEO_CITIES = ['mogadishu', 'nairobi', 'addis-ababa', 'dar-es-salaam', 'kampala', 'hargeisa', 'kigali', 'djibouti-city'];
 
@@ -51,6 +52,8 @@ export default function Home() {
           {allDoctors().filter(d => d.verified === 'verified').slice(0, 8).map(d => <DoctorMini key={d.id} d={d} />)}
         </div>
       </Section>}
+
+      <div className="mx-auto max-w-6xl px-4 sm:px-6"><AdSlot placement="home" /></div>
 
       {/* How it works — a real 3-step sequence */}
       <section className="bg-navy-900 text-white">

@@ -6,6 +6,8 @@ import { COUNTRIES, SPECIALTIES, specById, countryById, cityById, fmtMoney } fro
 import { CATEGORIES, SKIN_TYPES, COMPANY_KINDS, catName, skinName, kindName } from '../data/catalog';
 import { rest } from '../lib/supa';
 import { snap } from '../lib/data';
+import { useAuth } from '../lib/auth';
+import AdSlot from '../components/AdSlot';
 import { A, Section, Avatar, VerifyBadge, cx, inputCls } from '../components/ui';
 import { useMounted } from '../components/Cards';
 
@@ -137,6 +139,7 @@ export function ProductsPage({ q }: { q: URLSearchParams }) {
         {tab === 'products' && prods.data && (list.length ? <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">{list.map(p => <ProductCard key={p.id} p={p} />)}</div> : <p className="rounded-3xl border border-dashed border-brand-200 p-10 text-center text-navy-800">{prods.data.length ? t('f.none') : c('emptyProducts')}</p>)}
         {tab === 'companies' && cos.data && (clist.length ? <div className="grid gap-4 md:grid-cols-2">{clist.map(co => <CompanyCard key={co.id} co={co} />)}</div> : <p className="rounded-3xl border border-dashed border-brand-200 p-10 text-center text-navy-800">{cos.data.length ? t('f.none') : c('emptyCompanies')}</p>)}
         <p className="mt-6 flex items-start gap-2 text-xs text-navy-600"><LuShieldCheck className="mt-0.5 size-4 shrink-0 text-ok-600" aria-hidden />{c('safety')}</p>
+        <div className="mt-6"><AdSlot placement="products" /></div>
         <div className="mt-8"><ForCompanies /></div>
       </Section>
     </>
@@ -176,13 +179,34 @@ export function ProductPage({ q, id }: { q: URLSearchParams; id?: string }) {
               {co.phone && <a href={`tel:${co.phone}`} dir="ltr" className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 font-semibold text-brand-700"><LuPhone className="size-4" />{co.phone}</a>}
               {co.website && <a href={co.website} target="_blank" rel="noopener nofollow" className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 font-semibold text-brand-700"><LuGlobe className="size-4" />{c('website')}</a>}
             </div>
-            <p className="mt-3 text-xs text-navy-600">{c('shopSoon')}</p>
+            {!p.prescription_only && <OrderForm p={p} />}
+            <p className="mt-3 text-xs text-navy-600">{tx({ en: 'You pay the company directly on delivery or as they confirm. Maqaar does not take payment for products yet.', so: 'Lacagta shirkadda ayaad si toos ah u siinaysaa marka alaabta lagu keeno ama sida ay xaqiijiso. Maqaar weli lacagta alaabta ma qaado.' })}</p>
           </div>
           <p className="mt-4 flex items-start gap-2 text-xs text-navy-600"><LuShieldCheck className="mt-0.5 size-4 shrink-0 text-ok-600" aria-hidden />{c('safety')}</p>
         </div>
       </div>
     </div>
   );
+}
+
+function OrderForm({ p }: { p: Product }) {
+  const lang = getLang(); const auth = useAuth();
+  const [open, setOpen] = useState(false); const [f, setF] = useState({ qty: 1, phone: '', city: p.companies?.city_id || '', address: '', note: '' });
+  const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle'); const [e, setE] = useState('');
+  if (state === 'done') return <p role="status" className="mt-3 rounded-xl bg-ok-50 p-3 text-ok-600">{tx({ en: 'Order sent. The company will call you to confirm.', so: 'Dalabka waa la diray. Shirkaddu way kuu soo wici doontaa si ay u xaqiijiso.' })}</p>;
+  if (!open) return <button onClick={() => setOpen(true)} className="mt-3 inline-flex items-center gap-2 rounded-full bg-brand-600 px-5 py-2.5 font-semibold text-white"><LuShoppingBag className="size-4" />{tx({ en: 'Order this product', so: 'Dalbo alaabtan' })}</button>;
+  if (!auth.session) return <p className="mt-3">{tx({ en: 'Log in to order.', so: 'Gal si aad u dalbato.' })} <A to={href(lang, 'login')} className="font-semibold text-brand-700 underline">{t('nav.login')}</A></p>;
+  const send = async (ev: React.FormEvent) => { ev.preventDefault(); setState('busy'); setE('');
+    try { await rest('product_orders', { method: 'POST', body: JSON.stringify({ company_id: p.companies!.id, product_id: p.id, qty: f.qty, phone: f.phone, city_id: f.city || null, address: f.address || null, note: f.note || null }) }); setState('done'); } catch (x) { setE((x as Error).message); setState('idle'); } };
+  return <form onSubmit={send} className="mt-3 grid gap-2 rounded-xl bg-white p-3 sm:grid-cols-2">
+    <input type="number" min={1} max={100} aria-label="Qty" className={inputCls} value={f.qty} onChange={ev => setF({ ...f, qty: +ev.target.value })} />
+    <input required type="tel" dir="ltr" placeholder={tx({ en: 'Phone', so: 'Telefoon' })} className={inputCls} value={f.phone} onChange={ev => setF({ ...f, phone: ev.target.value })} />
+    <select aria-label="City" className={inputCls} value={f.city} onChange={ev => setF({ ...f, city: ev.target.value })}><option value="">{t('search.city')}</option>{COUNTRIES.flatMap(co => co.cities).map(ci => <option key={ci.id} value={ci.id}>{tx(ci.name)}</option>)}</select>
+    <input placeholder={tx({ en: 'Delivery address', so: 'Cinwaanka keenista' })} className={inputCls} value={f.address} onChange={ev => setF({ ...f, address: ev.target.value })} />
+    <input placeholder={tx({ en: 'Note', so: 'Qoraal' })} className={cx(inputCls, 'sm:col-span-2')} value={f.note} onChange={ev => setF({ ...f, note: ev.target.value })} />
+    {e && <p className="text-sm text-rose-700 sm:col-span-2">{e}</p>}
+    <button disabled={state === 'busy'} className="rounded-full bg-brand-600 py-2.5 font-semibold text-white sm:col-span-2">{tx({ en: 'Send order', so: 'Dir dalabka' })}</button>
+  </form>;
 }
 
 /* ───────── /company/?s= ───────── */

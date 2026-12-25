@@ -30,8 +30,9 @@ else if (!OFFLINE) {
       get(`companies?status=eq.published&select=${m.C_COLS}&order=name.asc`),
       get('conditions?status=eq.published&select=*&order=slug.asc'),
     ]);
-    const cs = {}; c.forEach(x => { cs[x.id] = x.slug; });
-    D = { d: d.map(x => m.mapDoctor(x, cs)), c: c.map(m.mapClinic), p: p.filter(x => x.companies), co, k };
+    const [dr, cr] = await Promise.all([get('doctor_ratings?select=*').catch(() => []), get('clinic_ratings?select=*').catch(() => [])]);
+    const L2 = m.withRatings(d, c, dr, cr);
+    D = { d: L2.d, c: L2.c, p: p.filter(x => x.companies), co, k };
     console.log(`data: ${D.d.length} doctors, ${D.c.length} clinics, ${D.p.length} products, ${D.co.length} companies, ${D.k.length} conditions`);
   } catch (e) {
     // Never publish an empty site because Supabase was briefly unreachable.
@@ -73,7 +74,8 @@ for (const L of m.LANGS) for (const [p, id] of pages) {
   const url = BASE + L.code + '/' + rel;
   const sn = snapFor(p, id);
   globalThis.__MQ__ = sn;
-  const { html, seo } = m.render(url);
+  // dashboard/admin are client-only (lazy-loaded, private): ship an empty root so the browser renders them
+  const r0 = m.render(url); const seo = r0.seo; const html = (p === 'dashboard' || p === 'admin') ? '' : r0.html;
   const empty = (p === 'city' && m.countDoctors({ city: id }) === 0) || (thin.has(p) && !id);
   const noindex = PREVIEW || seo.noindex || empty;
   const alt = m.LANGS.map(l => `<link rel="alternate" hreflang="${l.code}" href="${SITE}${BASE}${l.code}/${rel}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${SITE}${BASE}en/${rel}">`;

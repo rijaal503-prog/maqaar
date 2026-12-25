@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { LuMapPin, LuBuilding2, LuGraduationCap, LuBriefcase, LuGlobe, LuClock, LuPhone, LuInfo, LuVideo, LuChevronLeft, LuChevronRight, LuUser } from 'react-icons/lu';
 import { t, tx, getLang } from '../lib/i18n';
 import { useAuth } from '../lib/auth';
-import { rpc } from '../lib/supa';
+import { rpc, rest } from '../lib/supa';
 import { href } from '../lib/router';
 import { specById, fmtMoney } from '../data/geo';
 import { clinicById, doctorById, doctorsAtClinic, weekSlots } from '../lib/data';
@@ -152,7 +152,7 @@ export function DoctorProfile({ id }: { id?: string }) {
               <p className="mb-3 text-sm text-navy-600">{cl.address}</p>
               <MapEmbed lat={cl.lat} lng={cl.lng} label={cl.name} />
             </Block>}
-            <Block icon={LuInfo} title={t('rev.title')}><p className="text-sm text-navy-600">{t('p.noReviews')}. {t('rev.sub')}</p></Block>
+            <Block icon={LuInfo} title={t('rev.title')}><Reviews field="doctor_id" id={d.uid} /></Block>
           </div>
         </div>
         <aside className="lg:sticky lg:top-28 lg:self-start"><BookingWidget d={d} /></aside>
@@ -189,6 +189,7 @@ export function ClinicProfile({ id }: { id?: string }) {
             </dl>
           </Block>
           {c.hairTransplant && <Block icon={LuInfo} title={tx(specById('hair-transplant')?.name)}><p className="rounded-xl bg-brand-50 p-4 text-sm text-navy-800">{t('p.consent')}</p></Block>}
+          <Block icon={LuInfo} title={t('rev.title')}><Reviews field="clinic_id" id={c.uid} /></Block>
           <div id="team" className="scroll-mt-28"><Block icon={LuUser} title={t('p.team')}>
             <div className="grid gap-4">{team.map(d => <DoctorCard key={d.id} d={d} />)}{team.length === 0 && <p className="text-sm text-navy-600">—</p>}</div>
           </Block></div>
@@ -203,6 +204,21 @@ export function ClinicProfile({ id }: { id?: string }) {
       </div>
     </div>
   );
+}
+
+function Reviews({ field, id }: { field: 'doctor_id' | 'clinic_id'; id?: string }) {
+  const m = useMounted(); const lang = getLang(); const [rows, setRows] = useState<any[] | null>(null);
+  useEffect(() => { if (!m || !id) return; rest<any[]>(`reviews?${field}=eq.${id}&status=eq.published&select=id,rating,body,reply,created_at&order=created_at.desc&limit=30`).then(setRows).catch(() => setRows([])); }, [m, id]);
+  if (!rows || rows.length === 0) return <p className="text-sm text-navy-600">{t('p.noReviews')}. {t('rev.sub')}</p>;
+  const avg = rows.reduce((s, r) => s + r.rating, 0) / rows.length;
+  return <div className="grid gap-3">
+    <p className="text-sm"><span className="text-2xl font-extrabold">{avg.toFixed(1)}</span> <span className="text-amber-400">{'★'.repeat(Math.round(avg))}</span> <span className="text-navy-600">· {rows.length} {t('p.reviews')}</span></p>
+    {rows.map(r => <div key={r.id} className="rounded-xl border border-brand-100 p-3 text-sm">
+      <div className="flex items-center gap-2"><span className="text-amber-400">{'★'.repeat(r.rating)}<span className="text-slate-300">{'★'.repeat(5 - r.rating)}</span></span><span className="text-xs text-ok-600">✓ {tx({ en: 'Verified appointment', so: 'Ballan la xaqiijiyay', ar: 'موعد موثّق', fr: 'Rendez-vous vérifié', sw: 'Miadi iliyothibitishwa', tr: 'Doğrulanmış randevu', am: 'የተረጋገጠ ቀጠሮ' })}</span><span className="ms-auto text-xs text-navy-600">{new Date(r.created_at).toLocaleDateString(lang)}</span></div>
+      {r.body && <p className="mt-1 whitespace-pre-line">{r.body}</p>}
+      {r.reply && <p className="mt-2 rounded-lg bg-brand-50 p-2 text-xs"><b>{tx({ en: 'Reply', so: 'Jawaab' })}:</b> {r.reply}</p>}
+    </div>)}
+  </div>;
 }
 
 export type { Doctor, Clinic };

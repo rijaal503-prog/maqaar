@@ -40,21 +40,29 @@ export function mapClinic(r: Row): Clinic {
   return {
     id: r.slug, sample: false, name: r.name, country: r.country_id, city: r.city_id, address: r.address || '', lat: r.lat || 0, lng: r.lng || 0,
     phone: r.phone || '', hours: typeof r.hours === 'string' ? r.hours : '', specialties: (r.clinic_specialties || []).map((x: Row) => x.specialty_id),
-    verified: vs(r.verification), premium: !!r.premium, hairTransplant: !!r.hair_transplant, reviewCount: 0, about: txt(r.about), logo: r.logo_url || undefined, photos: r.photos || [],
+    verified: vs(r.verification), premium: !!r.premium, hairTransplant: !!r.hair_transplant, reviewCount: 0, about: txt(r.about), logo: r.logo_url || undefined, photos: r.photos || [], uid: r.id,
     services: (r.services || []).map((s: Row) => ({ name: s.name, usd: +s.price, status: s.price_status === 'confirmed' ? 'confirmed' : 'estimated' })),
   };
 }
 
+/** Map raw rows + rating views into listing objects (used by the browser and the build). */
+export function withRatings(d: Row[], c: Row[], dr: Row[], cr: Row[]) {
+  const slug: Record<string, string> = {}; c.forEach(x => { slug[x.id] = x.slug; });
+  const docs = d.map(x => { const m = mapDoctor(x, slug); const r = dr.find(y => y.doctor_id === x.id); if (r) { m.rating = +r.rating; m.reviewCount = +r.reviews; } return m; });
+  const cls = c.map(x => { const m = mapClinic(x); const r = cr.find(y => y.clinic_id === x.id); if (r) { m.rating = +r.rating; m.reviewCount = +r.reviews; } return m; });
+  return { d: docs, c: cls };
+}
 /** Refresh published listings from Supabase. */
 export async function loadLive() {
   try {
-    const [d, c] = await Promise.all([
+    const [d, c, dr, cr] = await Promise.all([
       rest<Row[]>(`doctors?select=${DOC_COLS}&status=eq.published`),
       rest<Row[]>(`clinics?select=${CL_COLS}&status=eq.published`),
+      rest<Row[]>('doctor_ratings?select=*').catch(() => []),
+      rest<Row[]>('clinic_ratings?select=*').catch(() => []),
     ]);
     SOURCE = 'supabase';
-    const slug: Record<string, string> = {}; c.forEach(x => { slug[x.id] = x.slug; });
-    live = { d: d.map(x => mapDoctor(x, slug)), c: c.map(mapClinic) };
+    live = withRatings(d, c, dr, cr);
   } catch { SOURCE = 'offline'; }
   subs.forEach(f => f());
 }

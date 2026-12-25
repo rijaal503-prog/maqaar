@@ -14,7 +14,7 @@ await esbuild.build({
   target: 'es2020',
   minify: prod,
   sourcemap: false,
-  outfile: path.join(out, 'mq2.js'),
+  outdir: out, splitting: true, entryNames: 'mq2', chunkNames: 'chunks/[name]-[hash]',
   jsx: 'automatic',
   nodePaths, alias,
   define: { 'process.env.NODE_ENV': JSON.stringify(prod ? 'production' : 'development') },

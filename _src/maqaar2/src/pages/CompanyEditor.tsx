@@ -117,6 +117,7 @@ export default function CompanyEditor({ userId, defaultName }: { userId: string;
         </aside>
       </div>
       {co.id && <ProductsManager companyId={co.id} userId={userId} companyName={co.name} />}
+      {co.id && <Orders companyId={co.id} />}
     </div>
   );
 }
@@ -218,4 +219,20 @@ function ProductsManager({ companyId, userId, companyName }: { companyId: string
       </ul>
     </section>
   );
+}
+
+function Orders({ companyId }: { companyId: string }) {
+  const [rows, setRows] = useState<any[] | null>(null);
+  const load = () => rest<any[]>(`product_orders?company_id=eq.${companyId}&select=*,products:product_id(name)&order=created_at.desc&limit=200`).then(setRows).catch(() => setRows([]));
+  useEffect(() => { load(); }, [companyId]);
+  const set = async (id: string, status: string) => { await patch('product_orders', `id=eq.${id}`, { status, updated_at: new Date().toISOString() }).catch(() => {}); load(); };
+  return <section className="rounded-3xl border border-brand-100 p-5 sm:p-6">
+    <h2 className="text-xl font-bold">{tx({ en: 'Orders', so: 'Dalabyada' })} {rows && <span className="text-navy-600">({rows.length})</span>}</h2>
+    {rows?.length === 0 && <p className="mt-2 text-sm text-navy-600">—</p>}
+    <ul className="mt-3 divide-y divide-brand-100 text-sm">{rows?.map(o => <li key={o.id} className="flex flex-wrap items-center gap-3 py-3">
+      <span className="w-32 text-navy-600">{new Date(o.created_at).toLocaleString()}</span>
+      <span className="min-w-0 flex-1"><b>{o.products?.name}</b> ×{o.qty}<br /><a href={`tel:${o.phone}`} dir="ltr" className="text-brand-700">{o.phone}</a> {o.address} {o.note && <i className="text-navy-600">“{o.note}”</i>}</span>
+      <select aria-label="Status" className="rounded-full border border-brand-200 px-3 py-1" value={o.status} onChange={e => set(o.id, e.target.value)}>{['new', 'confirmed', 'delivered', 'cancelled'].map(s => <option key={s} value={s}>{s}</option>)}</select>
+    </li>)}</ul>
+  </section>;
 }

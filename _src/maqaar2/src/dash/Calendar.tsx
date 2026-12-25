@@ -5,9 +5,12 @@ import { href, navigate } from '../lib/router';
 import { A, cx } from '../components/ui';
 import { useDash, L, Card, Badge, Btn, F, inp, Err, Modal, Empty, tOnly, ymd, toIso, rest, rpc, dt } from './core';
 import { PatientPicker } from './Patients';
+import Chat from '../components/Chat';
+import { waLink, logMessage } from './CRM';
+import { LuMessageSquare, LuVideo, LuMessageCircle } from 'react-icons/lu';
 
-export interface Appt { id: string; starts_at: string; ends_at: string | null; status: string; source: string; mode: string; patient_note: string | null; staff_note: string | null; doctor_user_id: string | null; service_id: string | null; patients: { id: string; full_name: string; phone: string | null } | null; doctor: { full_name: string | null } | null }
-const SEL = 'id,starts_at,ends_at,status,source,mode,patient_note,staff_note,doctor_user_id,service_id,patients:patient_record_id(id,full_name,phone),doctor:doctor_user_id(full_name)';
+export interface Appt { id: string; org_id: string; patient_record_id: string | null; video_url: string | null; starts_at: string; ends_at: string | null; status: string; source: string; mode: string; patient_note: string | null; staff_note: string | null; doctor_user_id: string | null; service_id: string | null; patients: { id: string; full_name: string; phone: string | null } | null; doctor: { full_name: string | null } | null }
+const SEL = 'id,org_id,patient_record_id,video_url,starts_at,ends_at,status,source,mode,patient_note,staff_note,doctor_user_id,service_id,patients:patient_record_id(id,full_name,phone),doctor:doctor_user_id(full_name)';
 
 export function useClinicians(orgId: string) {
   const [list, setList] = useState<{ user_id: string; full_name: string; role: string }[]>([]);
@@ -30,6 +33,7 @@ export default function Calendar() {
   const [rows, setRows] = useState<Appt[] | null>(null); const [e, setE] = useState('');
   const [doc, setDoc] = useState('');
   const [newOpen, setNewOpen] = useState(false);
+  const [chat, setChat] = useState<Appt | null>(null);
   const clinicians = useClinicians(org.id);
   const range = useMemo(() => {
     const d0 = new Date(`${day}T00:00:00+03:00`);
@@ -85,12 +89,16 @@ export default function Calendar() {
                 {a.patient_note && <p className="mt-1 text-xs text-navy-800">“{a.patient_note}”</p>}
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {(NEXT[a.status] || []).map(([s, lbl]) => { const [en, so] = lbl.split('|'); return <button key={s} onClick={() => setStatus(a, s)} className={cx('rounded-full px-2.5 py-1 text-xs font-semibold', s === 'cancelled' || s === 'no_show' ? 'border border-rose-200 text-rose-700' : 'bg-brand-50 text-brand-700 hover:bg-brand-100')}>{L(en, so)}</button>; })}
+                  <button onClick={() => setChat(a)} className="inline-flex items-center gap-1 rounded-full border border-brand-200 px-2.5 py-1 text-xs font-semibold"><LuMessageSquare className="size-3.5" />{L('Messages', 'Fariimo')}</button>
+                  {a.mode === 'online' && a.video_url && <a href={a.video_url} target="_blank" rel="noopener" className="inline-flex items-center gap-1 rounded-full bg-brand-600 px-2.5 py-1 text-xs font-semibold text-white"><LuVideo className="size-3.5" />{L('Video', 'Muuqaal')}</a>}
+                  {a.patients?.phone && ['pending', 'confirmed'].includes(a.status) && <button onClick={() => { const t = L(`Hello ${a.patients!.full_name}, reminder of your appointment at ${org.name} on ${dt(a.starts_at)}.${a.video_url ? ' Video: ' + a.video_url : ''}`, `Salaan ${a.patients!.full_name}, xasuusin ballantaada ${org.name} ${dt(a.starts_at)}.${a.video_url ? ' Muuqaal: ' + a.video_url : ''}`); window.open(waLink(a.patients!.phone!, t), '_blank', 'noopener'); logMessage(org.id, a.patients!.id, 'reminder', t); }} className="inline-flex items-center gap-1 rounded-full border border-brand-200 px-2.5 py-1 text-xs font-semibold"><LuMessageCircle className="size-3.5" />WhatsApp</button>}
                   {perms.fin && ['checked_in', 'in_consultation', 'completed'].includes(a.status) && <A to={href(lang, 'dashboard', 'billing', { new: '1', appt: a.id, p: a.patients?.id })} className="rounded-full border border-brand-200 px-2.5 py-1 text-xs font-semibold">{L('Invoice', 'Biil')}</A>}
                 </div>
               </li>))}</ul>
           </Card>
         ); })}
       </div>}
+      {chat && <Chat appt={{ ...chat, title: `${chat.patients?.full_name || ''} · ${dt(chat.starts_at)}` }} onClose={() => setChat(null)} />}
       {newOpen && <NewAppointment day={day} clinicians={clinicians} onClose={() => setNewOpen(false)} onSaved={() => { setNewOpen(false); load(); }} />}
     </div>
   );

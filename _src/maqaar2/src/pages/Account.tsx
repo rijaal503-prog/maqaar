@@ -146,9 +146,10 @@ export default function Account() {
       </div>
       <NewPassword key={a.recovery ? 'r' : 'n'} open={a.recovery} />
       <DashLink />
-      {role === 'patient' && <Portal />}
+
       {(role === 'doctor' || role === 'clinic') && <ProviderEditor kind={role} userId={a.session.user.id} defaultName={a.profile?.full_name || ''} />}
       {role === 'company' && <CompanyEditor userId={a.session.user.id} defaultName={a.profile?.full_name || ''} />}
+      <Portal />
     </Section>
   );
 }
@@ -294,9 +295,22 @@ function ProviderEditor({ kind, userId, defaultName }: { kind: 'doctor' | 'clini
           {React.createElement(status[2] as typeof LuClock, { className: 'mt-0.5 size-5 shrink-0' })}<span>{status[1] as string}</span></div>}
         {f.status === 'published' && f.slug && <A to={href(lang, kind, f.slug)} className="text-sm font-semibold text-brand-700 hover:underline">{s('viewPublic')}</A>}
         {f.id && (f.verification === 'unverified' || f.verification === 'rejected') && <VerifyUpload kind={kind} id={f.id} userId={userId} onDone={load} />}
+        {f.id && <ProviderReviews field={kind === 'doctor' ? 'doctor_id' : 'clinic_id'} id={f.id} />}
       </aside>
     </div>
   );
+}
+
+function ProviderReviews({ field, id }: { field: string; id: string }) {
+  const [rows, setRows] = useState<any[] | null>(null); const [rep, setRep] = useState<Record<string, string>>({});
+  const load = () => rest<any[]>(`reviews?${field}=eq.${id}&select=id,rating,body,reply,status,created_at&order=created_at.desc`).then(setRows).catch(() => setRows([]));
+  useEffect(() => { load(); }, [id]);
+  if (!rows?.length) return null;
+  return <div className="grid gap-2 rounded-2xl border border-brand-100 p-4 text-sm">
+    <h3 className="font-bold">{tx({ en: 'Patient reviews', so: 'Faallooyinka bukaannada' })}</h3>
+    {rows.map(r => <div key={r.id} className="border-t border-brand-50 pt-2"><span className="text-amber-400">{'★'.repeat(r.rating)}</span> <span className="text-xs text-navy-600">{r.status}</span>{r.body && <p>{r.body}</p>}
+      {r.reply ? <p className="mt-1 rounded bg-brand-50 p-1.5 text-xs">{r.reply}</p> : <div className="mt-1 flex gap-1"><input className="min-w-0 flex-1 rounded-lg border border-brand-200 px-2 py-1 text-xs" placeholder={tx({ en: 'Public reply', so: 'Jawaab dadweyne' })} value={rep[r.id] || ''} onChange={e => setRep({ ...rep, [r.id]: e.target.value })} /><button className="rounded-full bg-brand-600 px-3 text-xs font-semibold text-white" onClick={async () => { await rpc('reply_review', { p_review: r.id, p_reply: rep[r.id] || '' }).catch(() => {}); load(); }}>{tx({ en: 'Reply', so: 'Jawaab' })}</button></div>}</div>)}
+  </div>;
 }
 
 function VerifyUpload({ kind, id, userId, onDone }: { kind: 'doctor' | 'clinic'; id: string; userId: string; onDone: () => void }) {

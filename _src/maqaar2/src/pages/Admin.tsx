@@ -8,6 +8,7 @@ import { rest, rpc, count, signedUrl } from '../lib/supa';
 import { loadLive } from '../lib/data';
 import { A, Section, Btn, cx } from '../components/ui';
 import { ConditionsAdmin, ProductsAdmin } from './AdminCatalog';
+import AdminMore from './AdminMore';
 
 /** Admin dashboard: real numbers from Supabase only. Access is enforced by the database (is_admin()), not just this screen. */
 export default function Admin() {
@@ -96,6 +97,7 @@ function AdminInner() {
         ))}
       </div>
 
+      <AdminMore />
       <ProductsAdmin />
       <ConditionsAdmin />
 
