@@ -1,0 +1,43 @@
+# Builds maqaar.com from _src/maqaar2 and publishes it to the site root (GitHub Pages serves main).
+# Runs on every source change, every 30 minutes (to pick up newly approved doctors, clinics, products and
+# articles from Supabase), on demand, and when Supabase sends a "rebuild" repository_dispatch.
+name: Build & publish Maqaar
+on:
+  push:
+    branches: [main]
+    paths: ['_src/maqaar2/**', '.github/workflows/build.yml']
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+  repository_dispatch:
+    types: [rebuild]
+permissions:
+  contents: write
+concurrency:
+  group: maqaar-build
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        working-directory: _src/maqaar2
+        run: npm install --no-audit --no-fund --no-package-lock
+      - name: Build (reads published listings from Supabase)
+        working-directory: _src/maqaar2
+        run: |
+          node build.mjs dist --prod
+          node prerender.mjs dist /
+      - name: Publish into the site root
+        run: |
+          rm -rf en so ar sw am fr tr
+          cp -r _src/maqaar2/dist/* .
+          git config user.name "maqaar-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A en so ar sw am fr tr index.html 404.html sitemap.xml robots.txt mq2.js mq2.css
+          if git diff --cached --quiet; then echo "No changes"; else git commit -m "Rebuild site from Supabase data" && git push; fi
