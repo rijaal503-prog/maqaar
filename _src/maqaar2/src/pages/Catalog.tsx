@@ -8,7 +8,7 @@ import { rest } from '../lib/supa';
 import { snap } from '../lib/data';
 import { useAuth } from '../lib/auth';
 import AdSlot from '../components/AdSlot';
-import { A, Section, Avatar, VerifyBadge, cx, inputCls } from '../components/ui';
+import { A, Section, Avatar, VerifyBadge, cx, inputCls, SampleBadge, SampleNote } from '../components/ui';
 import { useMounted } from '../components/Cards';
 
 type M = Partial<Record<Lang, string>>;
@@ -48,10 +48,10 @@ const C = {
 } satisfies Record<string, M>;
 export const c = (k: keyof typeof C) => tx(C[k]);
 
-export interface Product { id: string; slug: string; name: string; brand: string | null; category: string; skin_types: string[]; concerns: string[]; description: Record<string, string> | null; ingredients: string | null; size: string | null; price: number | null; currency: string | null; price_status: string; where_to_buy: string | null; image_url: string | null; prescription_only: boolean; companies?: Company }
-export interface Company { id: string; slug: string; name: string; kind: string; about: Record<string, string> | null; logo_url: string | null; country_id: string; city_id: string | null; address: string | null; phone: string | null; email: string | null; website: string | null; countries_served: string[]; verification: string }
-export const P_COLS = 'id,slug,name,brand,category,skin_types,concerns,description,ingredients,size,price,currency,price_status,where_to_buy,image_url,prescription_only,companies(id,slug,name,kind,logo_url,country_id,city_id,phone,email,website,verification,countries_served,about,address)';
-export const C_COLS = 'id,slug,name,kind,about,logo_url,country_id,city_id,address,phone,email,website,countries_served,verification';
+export interface Product { id: string; slug: string; name: string; brand: string | null; category: string; skin_types: string[]; concerns: string[]; description: Record<string, string> | null; ingredients: string | null; size: string | null; price: number | null; currency: string | null; price_status: string; where_to_buy: string | null; image_url: string | null; prescription_only: boolean; is_sample?: boolean; companies?: Company }
+export interface Company { id: string; slug: string; name: string; kind: string; about: Record<string, string> | null; logo_url: string | null; country_id: string; city_id: string | null; address: string | null; phone: string | null; email: string | null; website: string | null; countries_served: string[]; verification: string; is_sample?: boolean }
+export const P_COLS = 'id,slug,name,brand,category,skin_types,concerns,description,ingredients,size,price,currency,price_status,where_to_buy,image_url,prescription_only,is_sample,companies(id,slug,name,kind,is_sample,logo_url,country_id,city_id,phone,email,website,verification,countries_served,about,address)';
+export const C_COLS = 'id,slug,name,kind,is_sample,about,logo_url,country_id,city_id,address,phone,email,website,countries_served,verification';
 const pick = (m: Record<string, string> | null | undefined) => (m ? m[getLang()] || m.en || Object.values(m)[0] || '' : '');
 const usd = (p: Product) => (p.price == null ? null : p.currency && p.currency !== 'USD' ? null : +p.price);
 
@@ -75,7 +75,7 @@ export function ProductCard({ p }: { p: Product }) {
   return (
     <A to={href(lang, 'product', p.slug)} className="flex flex-col gap-3 rounded-3xl border border-brand-100 bg-white p-4 transition-shadow hover:shadow-md">
       <ProductThumb p={p} />
-      <div className="min-w-0"><div className="text-xs text-navy-600">{p.brand || p.companies?.name}</div><div className="font-bold leading-snug text-navy-900">{p.name}</div></div>
+      <div className="min-w-0">{p.is_sample && <SampleBadge />}<div className="text-xs text-navy-600">{p.brand || p.companies?.name}</div><div className="font-bold leading-snug text-navy-900">{p.name}</div></div>
       <div className="mt-auto flex flex-wrap items-center justify-between gap-2 text-sm"><span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs text-brand-700">{tx(catName(p.category))}</span><Price p={p} /></div>
     </A>
   );
@@ -86,7 +86,7 @@ function CompanyCard({ co }: { co: Company }) {
   return (
     <A to={href(lang, 'company', co.slug)} className="flex gap-4 rounded-3xl border border-brand-100 bg-white p-5 hover:border-brand-300">
       {co.logo_url ? <img src={co.logo_url} alt="" className="size-16 shrink-0 rounded-2xl border border-brand-100 object-contain" /> : <Avatar name={co.name} square />}
-      <div className="min-w-0"><VerifyBadge s={co.verification as 'verified'} /><div className="font-bold">{co.name}</div><div className="text-sm text-navy-600">{tx(kindName(co.kind))} · {ci ? tx(ci.city.name) + ', ' : ''}{tx(countryById(co.country_id)?.name)}</div></div>
+      <div className="min-w-0"><div className="flex flex-wrap items-center gap-2">{co.is_sample && <SampleBadge />}<VerifyBadge s={co.verification as 'verified'} /></div><div className="font-bold">{co.name}</div><div className="text-sm text-navy-600">{tx(kindName(co.kind))} · {ci ? tx(ci.city.name) + ', ' : ''}{tx(countryById(co.country_id)?.name)}</div></div>
     </A>
   );
 }
@@ -162,6 +162,7 @@ export function ProductPage({ q, id }: { q: URLSearchParams; id?: string }) {
         <ProductThumb p={p} big />
         <div>
           <A to={href(lang, 'company', co.slug)} className="text-sm font-semibold text-brand-700 hover:underline">{p.brand || co.name}</A>
+          {p.is_sample && <SampleNote kind="product" />}
           <h1 className="mt-1 text-3xl font-extrabold tracking-tight">{p.name}</h1>
           <div className="mt-3 flex flex-wrap gap-2 text-xs">
             <span className="rounded-full bg-brand-50 px-2.5 py-1 text-brand-700">{tx(catName(p.category))}</span>
@@ -179,7 +180,7 @@ export function ProductPage({ q, id }: { q: URLSearchParams; id?: string }) {
               {co.phone && <a href={`tel:${co.phone}`} dir="ltr" className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 font-semibold text-brand-700"><LuPhone className="size-4" />{co.phone}</a>}
               {co.website && <a href={co.website} target="_blank" rel="noopener nofollow" className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 font-semibold text-brand-700"><LuGlobe className="size-4" />{c('website')}</a>}
             </div>
-            {!p.prescription_only && <OrderForm p={p} />}
+            {!p.prescription_only && !p.is_sample && <OrderForm p={p} />}
             <p className="mt-3 text-xs text-navy-600">{tx({ en: 'You pay the company directly on delivery or as they confirm. Maqaar does not take payment for products yet.', so: 'Lacagta shirkadda ayaad si toos ah u siinaysaa marka alaabta lagu keeno ama sida ay xaqiijiso. Maqaar weli lacagta alaabta ma qaado.' })}</p>
           </div>
           <p className="mt-4 flex items-start gap-2 text-xs text-navy-600"><LuShieldCheck className="mt-0.5 size-4 shrink-0 text-ok-600" aria-hidden />{c('safety')}</p>
@@ -228,6 +229,7 @@ export function CompanyPage({ q, id }: { q: URLSearchParams; id?: string }) {
         {co.logo_url ? <img src={co.logo_url} alt="" className="size-24 shrink-0 rounded-2xl border border-brand-100 bg-white object-contain" /> : <Avatar name={co.name} size="lg" square />}
         <div className="min-w-0 flex-1">
           <VerifyBadge s={co.verification as 'verified'} />
+          {co.is_sample && <SampleNote kind="company" />}
           <h1 className="mt-1 text-3xl font-extrabold tracking-tight">{co.name}</h1>
           <p className="text-navy-600">{tx(kindName(co.kind))}</p>
           <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-navy-800">

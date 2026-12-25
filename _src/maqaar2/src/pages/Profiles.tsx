@@ -8,7 +8,7 @@ import { specById, fmtMoney } from '../data/geo';
 import { clinicById, doctorById, doctorsAtClinic, weekSlots } from '../lib/data';
 import { useStore } from '../lib/store';
 import type { Doctor, Clinic } from '../data/types';
-import { A, Avatar, VerifyBadge, OnlineChip, Rating, cx } from '../components/ui';
+import { A, Avatar, VerifyBadge, OnlineChip, Rating, cx, SampleBadge, SampleNote } from '../components/ui';
 import { CardActions, DoctorCard, langNames, placeName, useMounted } from '../components/Cards';
 import NotFound from './NotFound';
 import Contact from '../components/Contact';
@@ -124,7 +124,7 @@ export function DoctorProfile({ id }: { id?: string }) {
           <div className="flex flex-col gap-5 rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50 to-warm p-6 sm:flex-row">
             <Avatar name={d.name} size="lg" src={d.photo} />
             <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2"><VerifyBadge s={d.verified} />{d.online && <OnlineChip />}</div>
+              <div className="flex flex-wrap items-center gap-2">{d.sample && <SampleBadge />}<VerifyBadge s={d.verified} />{d.online && <OnlineChip />}</div>
               <h1 className="mt-2 text-3xl font-extrabold tracking-tight">{d.name}</h1>
               <p className="text-navy-600">{d.title}</p>
               <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-navy-800">
@@ -158,7 +158,7 @@ export function DoctorProfile({ id }: { id?: string }) {
             <Block icon={LuInfo} title={t('rev.title')}><Reviews field="doctor_id" id={d.uid} /></Block>
           </div>
         </div>
-        <aside className="grid content-start gap-3 lg:sticky lg:top-28 lg:self-start"><Contact phone={d.phone} whatsapp={d.whatsapp} doctor={d.uid} name={d.name} /><BookingWidget d={d} /></aside>
+        <aside className="grid content-start gap-3 lg:sticky lg:top-28 lg:self-start">{d.sample ? <SampleNote kind="doctor" /> : <><Contact phone={d.phone} whatsapp={d.whatsapp} doctor={d.uid} name={d.name} /><BookingWidget d={d} /></>}</aside>
       </div>
     </div>
   );
@@ -175,7 +175,7 @@ export function ClinicProfile({ id }: { id?: string }) {
       <div className="flex flex-col gap-5 rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50 to-warm p-6 sm:flex-row">
         <Avatar name={c.name} size="lg" square src={c.logo} />
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2"><VerifyBadge s={c.verified} /></div>
+          <div className="flex flex-wrap items-center gap-2">{c.sample && <SampleBadge />}<VerifyBadge s={c.verified} /></div>
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight">{c.name}</h1>
           <p className="mt-1 flex items-center gap-1.5 text-navy-800"><LuMapPin className="size-4 text-brand-600" aria-hidden />{c.address} · {placeName(c.city)}</p>
           <div className="mt-2"><Rating value={c.rating} count={c.reviewCount} /></div>
@@ -199,7 +199,7 @@ export function ClinicProfile({ id }: { id?: string }) {
           </Block></div>
         </div>
         <aside className="grid content-start gap-4 lg:sticky lg:top-28 lg:self-start">
-          <Contact phone={c.phone} whatsapp={c.whatsapp} clinic={c.uid} name={c.name} />
+          {c.sample ? <SampleNote kind="clinic" /> : <Contact phone={c.phone} whatsapp={c.whatsapp} clinic={c.uid} name={c.name} />}
           <MapEmbed lat={c.lat} lng={c.lng} label={c.name} />
           <div className="rounded-2xl border border-brand-100 p-4 text-sm">
             <p className="flex items-center gap-2"><LuClock className="size-4 text-brand-600" aria-hidden /><b>{t('p.openHours')}</b></p><p className="ms-6 text-navy-800">{t('p.days')} {c.hours}</p>

@@ -28,6 +28,11 @@ export function SampleTag() {
   return <span className="inline-flex items-center rounded-md bg-warn-50 px-1.5 py-0.5 text-[11px] font-semibold text-warn-700 ring-1 ring-amber-200" title={t('sample.banner')}>{t('sample.badge')}</span>;
 }
 
+/** Shown on every sample listing so it is never mistaken for a real provider or product */
+export function SampleBadge() { return <span className="inline-flex items-center rounded-md bg-amber-100 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-amber-800">{t('sample.badge')}</span>; }
+export function SampleNote({ kind }: { kind: 'doctor' | 'clinic' | 'company' | 'product' }) {
+  return <p role="note" className="mb-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"><b>{t('sample.badge')}: </b>{t('sample.' + kind)}</p>;
+}
 export function VerifyBadge({ s, compact }: { s: VStatus; compact?: boolean }) {
   if (s === 'verified') return <span className="inline-flex items-center gap-1 text-xs font-semibold text-ok-600"><LuBadgeCheck className="size-4" aria-hidden />{!compact && t('p.verified')}{compact && <span className="sr-only">{t('p.verified')}</span>}</span>;
   if (s === 'pending') return <span className="inline-flex items-center gap-1 text-xs font-medium text-navy-600"><LuClock className="size-3.5" aria-hidden />{t('p.pending')}</span>;

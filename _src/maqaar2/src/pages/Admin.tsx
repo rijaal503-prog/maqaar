@@ -36,7 +36,7 @@ function AdminInner() {
   const load = async () => {
     setErr('');
     try {
-      const keys: [string, string, string][] = [['patients', 'profiles', 'role=eq.patient'], ['doctorsAcc', 'profiles', 'role=eq.doctor'], ['clinicsAcc', 'profiles', 'role=eq.clinic'], ['companiesAcc', 'profiles', 'role=eq.company'], ['products', 'products', 'status=eq.published'], ['doctors', 'doctors', 'status=eq.published'], ['clinics', 'clinics', 'status=eq.published'], ['appointments', 'appointments', ''], ['paid', 'payments', 'status=eq.paid'], ['subs', 'subscriptions', 'status=eq.active']];
+      const keys: [string, string, string][] = [['patients', 'profiles', 'role=eq.patient'], ['doctorsAcc', 'profiles', 'role=eq.doctor'], ['clinicsAcc', 'profiles', 'role=eq.clinic'], ['companiesAcc', 'profiles', 'role=eq.company'], ['products', 'products', 'status=eq.published&is_sample=eq.false'], ['doctors', 'doctors', 'status=eq.published&is_sample=eq.false'], ['clinics', 'clinics', 'status=eq.published&is_sample=eq.false'], ['appointments', 'appointments', ''], ['paid', 'payments', 'status=eq.paid'], ['subs', 'subscriptions', 'status=eq.active']];
       const r = await Promise.all(keys.map(async ([k, tb, fl]) => [k, await count(tb, fl)] as const));
       setStats(Object.fromEntries(r));
       setQueue(await rest<Req[]>('verification_requests?status=eq.pending&order=created_at.asc&select=id,created_at,doctor_id,clinic_id,company_id,doctors(full_name,slug,city_id),clinics(name,slug,city_id),companies(name,slug,city_id),verification_documents(kind,storage_path)'));

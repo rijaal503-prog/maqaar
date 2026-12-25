@@ -14,9 +14,9 @@ const subs = new Set<() => void>();
 export const onData = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 
 type Row = Record<string, any>;
-export const DOC_COLS = 'id,slug,full_name,title,gender,photo_url,about,country_id,city_id,years_experience,qualifications,experience,online,in_clinic,sees_children,verification,premium,phone,whatsapp,' +
+export const DOC_COLS = 'id,slug,full_name,title,gender,photo_url,about,country_id,city_id,years_experience,qualifications,experience,online,in_clinic,sees_children,verification,premium,phone,whatsapp,is_sample,' +
   'doctor_specialties(specialty_id),doctor_languages(lang),services(kind,price,price_status),availability(weekday,start_time,end_time),clinic_doctors(clinic_id)';
-export const CL_COLS = 'id,slug,name,logo_url,photos,about,country_id,city_id,address,lat,lng,phone,whatsapp,hours,hair_transplant,verification,premium,clinic_specialties(specialty_id),services(name,kind,price,price_status)';
+export const CL_COLS = 'id,slug,name,logo_url,photos,about,country_id,city_id,address,lat,lng,phone,whatsapp,is_sample,hours,hair_transplant,verification,premium,clinic_specialties(specialty_id),services(name,kind,price,price_status)';
 const txt = (j: any) => (typeof j === 'string' ? j : j?.en || Object.values(j || {})[0] || '') as string;
 const vs = (v: string) => (v === 'verified' || v === 'pending' ? v : 'unverified') as Doctor['verified'];
 
@@ -27,7 +27,7 @@ export function mapDoctor(r: Row, clinicSlug: Record<string, string>): Doctor {
   const h1 = av.length ? av.map(a => a.end_time).sort().slice(-1)[0].slice(0, 5) : '17:00';
   const slots: string[] = []; for (let m = +h0.slice(0, 2) * 60 + +h0.slice(3); m < +h1.slice(0, 2) * 60 + +h1.slice(3); m += 30) slots.push(`${String(m / 60 | 0).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
   return {
-    id: r.slug, sample: false, name: r.full_name, title: r.title || '', gender: r.gender === 'm' ? 'm' : 'f',
+    id: r.slug, sample: !!r.is_sample, name: r.full_name, title: r.title || '', gender: r.gender === 'm' ? 'm' : 'f',
     country: r.country_id, city: r.city_id, clinicId: clinicSlug[(r.clinic_doctors || [])[0]?.clinic_id],
     specialties: (r.doctor_specialties || []).map((x: Row) => x.specialty_id), languages: (r.doctor_languages || []).map((x: Row) => x.lang),
     years: r.years_experience || 0, qualifications: r.qualifications || [], experience: r.experience || [], about: txt(r.about),
@@ -38,7 +38,7 @@ export function mapDoctor(r: Row, clinicSlug: Record<string, string>): Doctor {
 }
 export function mapClinic(r: Row): Clinic {
   return {
-    id: r.slug, sample: false, name: r.name, country: r.country_id, city: r.city_id, address: r.address || '', lat: r.lat || 0, lng: r.lng || 0,
+    id: r.slug, sample: !!r.is_sample, name: r.name, country: r.country_id, city: r.city_id, address: r.address || '', lat: r.lat || 0, lng: r.lng || 0,
     phone: r.phone || '', hours: typeof r.hours === 'string' ? r.hours : '', specialties: (r.clinic_specialties || []).map((x: Row) => x.specialty_id),
     verified: vs(r.verification), premium: !!r.premium, hairTransplant: !!r.hair_transplant, reviewCount: 0, about: txt(r.about), logo: r.logo_url || undefined, photos: r.photos || [], whatsapp: r.whatsapp || undefined, uid: r.id,
     services: (r.services || []).map((s: Row) => ({ name: s.name, usd: +s.price, status: s.price_status === 'confirmed' ? 'confirmed' : 'estimated' })),
@@ -91,13 +91,14 @@ export function searchDoctors(f: DoctorFilter): Doctor[] {
   else if (f.sort === 'rating') r = [...r].sort((a, b) => (b.rating || 0) - (a.rating || 0));
   // relevance: verified first. Premium never changes verification and is shown separately as "Sponsored" (Phase 2).
   else r = [...r].sort((a, b) => (a.verified === 'verified' ? 0 : 1) - (b.verified === 'verified' ? 0 : 1));
-  return r;
+  // sample listings always come after real providers
+  return [...r].sort((a, b) => +a.sample - +b.sample);
 }
 export function searchClinics(f: DoctorFilter & { hair?: boolean }): Clinic[] {
   return CLS().filter(c =>
     (!f.country || c.country === f.country) && (!f.city || c.city === f.city) && (!f.spec || c.specialties.includes(f.spec)) &&
     (!f.verified || c.verified === 'verified') && (!f.hair || c.hairTransplant) &&
-    (!f.q || matchesQ(f.q, [c.name, c.address, ...c.specialties])));
+    (!f.q || matchesQ(f.q, [c.name, c.address, ...c.specialties]))).sort((a, b) => +a.sample - +b.sample);
 }
 export const doctorById = (id: string) => DOCS().find(d => d.id === id);
 export const clinicById = (id: string) => CLS().find(c => c.id === id);
