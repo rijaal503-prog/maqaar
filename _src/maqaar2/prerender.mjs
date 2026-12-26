@@ -61,7 +61,7 @@ function snapFor(page, id) {
 const tpl = fs.readFileSync('index.html', 'utf8').replaceAll('__BASE__', BASE).replaceAll('__V__', V);
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const json = o => JSON.stringify(o).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '');
-const pages = [['home'], ['doctors'], ['clinics'], ['specialties'], ['online'], ['hair-transplant'], ['prices'], ['reviews'], ['about'], ['compare'], ['login'], ['signup'], ['admin'], ['privacy'], ['terms'], ['account'], ['dashboard'], ['products'], ['packages'], ['voucher'], ['conditions'],
+const pages = [['home'], ['doctors'], ['clinics'], ['specialties'], ['online'], ['hair-transplant'], ['prices'], ['reviews'], ['about'], ['compare'], ['login'], ['signup'], ['admin'], ['privacy'], ['terms'], ['account'], ['dashboard'], ['products'], ['packages'], ['voucher'], ['results'], ['conditions'],
   ['product'], ['company'], ['condition']]; // the last three: shells for old ?s= links
 m.SPECIALTIES.forEach(s => pages.push(['specialty', s.id]));
 m.COUNTRIES.forEach(c => c.cities.forEach(ci => pages.push(['city', ci.id])));

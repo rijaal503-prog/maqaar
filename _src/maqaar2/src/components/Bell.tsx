@@ -33,6 +33,10 @@ export const KINDS: [string, string, string][] = [
   ['package_published', 'Your package is live', 'Xirmadaadu waa muuqataa'],
   ['package_rejected', 'Package not approved', 'Xirmada lama ansixin'],
   ['package_suspended', 'Package suspended', 'Xirmada waa la hakiyay'],
+  ['result_pending', 'Before & after waiting for review', 'Kahor & kadib sugaya eegid'],
+  ['result_published', 'Your before & after result is live', 'Natiijadaada kahor & kadib waa muuqataa'],
+  ['result_hidden', 'Before & after result not approved', 'Natiijada kahor & kadib lama ansixin'],
+  ['callback_request', 'New call-back request', 'Codsi wicitaan oo cusub'],
   ['announcement', 'Maqaar announcements', 'Ogeysiisyada Maqaar'],
 ];
 
@@ -62,7 +66,8 @@ export function target(n: N) {
   const lang = getLang();
   if (['new_booking', 'appointment_cancelled'].includes(n.kind)) return href(lang, 'dashboard', 'calendar');
   if (['package_booking', 'package_booking_cancelled', 'voucher_ordered', 'package_published', 'package_rejected', 'package_suspended', 'refund_recorded'].includes(n.kind)) return href(lang, 'dashboard', 'packages');
-  if (n.kind === 'package_pending') return href(lang, 'admin');
+  if (['package_pending', 'result_pending', 'callback_request'].includes(n.kind)) return href(lang, 'admin');
+  if (['result_published', 'result_hidden'].includes(n.kind)) return href(lang, 'dashboard', 'results');
   if (['payment_received', 'commission_recorded'].includes(n.kind)) return href(lang, 'dashboard', 'analytics');
   if (['inquiry', 'views_milestone'].includes(n.kind)) return href(lang, 'dashboard', 'analytics');
   return href(lang, 'account');

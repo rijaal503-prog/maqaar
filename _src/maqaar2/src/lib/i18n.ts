@@ -54,6 +54,8 @@ const D: Record<string, Row> = {
   'home.prosCta': ['List your practice', 'Ku dar xaruntaada', 'أضف عيادتك', 'Orodhesha huduma yako', 'ተቋምዎን ያስመዝግቡ', 'Inscrire mon cabinet', 'Muayenehanenizi ekleyin'],
 
   'sample.banner': ['Development preview: every profile shown is a clearly marked sample, not a real doctor or clinic.', 'Nuqul tijaabo ah: bog kasta oo halkan ku jira waa tusaale, ma aha dhakhtar ama xarun caafimaad dhab ah.', 'نسخة تجريبية: كل الملفات المعروضة أمثلة موضحة، وليست أطباء أو عيادات حقيقية.', 'Toleo la majaribio: kila wasifu unaoonyeshwa ni mfano, si daktari au kliniki halisi.', 'የሙከራ ቅጂ፡ የሚታዩት መገለጫዎች ሁሉ ናሙናዎች ናቸው፣ እውነተኛ ሐኪም ወይም ክሊኒክ አይደሉም።', "Aperçu de développement : chaque profil affiché est un exemple, pas un vrai médecin ni une vraie clinique.", 'Geliştirme önizlemesi: gösterilen her profil örnektir, gerçek bir doktor veya klinik değildir.'],
+  'nav.account': ['My account', 'Akoonkayga', 'حسابي', 'Akaunti yangu', 'መለያዬ', 'Mon compte', 'Hesabım'],
+  'nav.results': ['Before & after', 'Kahor & kadib', 'قبل وبعد', 'Kabla na baada', 'በፊት እና በኋላ', 'Avant / après', 'Öncesi & sonrası'],
   'nav.learn': ['Learn about skin', 'Barashada maqaarka', 'تعرّف على الجلد', 'Jifunze kuhusu ngozi', 'ስለ ቆዳ ይማሩ', 'Comprendre la peau', 'Cildi öğrenin'],
   'nav.beauty': ['Beauty & Care', 'Qurxin & Daryeel', 'الجمال والعناية', 'Urembo na Matunzo', 'ውበት እና እንክብካቤ', 'Beauté & soins', 'Güzellik & Bakım'],
   'nav.forDoctors': ['Are you a doctor?', 'Dhakhtar ma tahay?', 'هل أنت طبيب؟', 'Je, wewe ni daktari?', 'ሐኪም ነዎት?', 'Vous êtes médecin ?', 'Doktor musunuz?'],

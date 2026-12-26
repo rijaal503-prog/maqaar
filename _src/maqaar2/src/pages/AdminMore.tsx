@@ -10,11 +10,11 @@ function useQ<T>(path: string) { const [r, setR] = useState<T[] | null>(null); c
 const Sec = ({ title, children }: { title: string; children: React.ReactNode }) => <section className="mt-10"><h2 className="text-xl font-bold">{title}</h2><div className="mt-3">{children}</div></section>;
 
 export default function AdminMore() {
-  const [tab, setTab] = useState<'reviews' | 'commissions' | 'sponsored' | 'ads' | 'tickets' | 'orgs' | 'announce'>('reviews');
-  const tabs: [typeof tab, string][] = [['reviews', L('Reviews', 'Faallooyin')], ['commissions', L('Commissions', 'Komishan')], ['sponsored', L('Featured listings', 'Liisas la soo bandhigay')], ['ads', L('Ads', 'Xayeysiis')], ['tickets', L('Support', 'Taageero')], ['orgs', L('Workspaces', 'Goobaha shaqada')], ['announce', L('Announcements', 'Ogeysiisyo')]];
+  const [tab, setTab] = useState<'reviews' | 'commissions' | 'sponsored' | 'ads' | 'tickets' | 'orgs' | 'announce' | 'results' | 'callbacks' | 'news'>('reviews');
+  const tabs: [typeof tab, string][] = [['reviews', L('Reviews', 'Faallooyin')], ['commissions', L('Commissions', 'Komishan')], ['sponsored', L('Featured listings', 'Liisas la soo bandhigay')], ['ads', L('Ads', 'Xayeysiis')], ['tickets', L('Support', 'Taageero')], ['orgs', L('Workspaces', 'Goobaha shaqada')], ['announce', L('Announcements', 'Ogeysiisyo')], ['results', L('Before & after', 'Kahor & kadib')], ['callbacks', L('Call-back requests', 'Codsiyada wicitaanka')], ['news', L('Newsletter', 'Wargeyska')]];
   return <div className="mt-10">
     <div className="flex flex-wrap gap-1" role="tablist">{tabs.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={cx('rounded-full px-3 py-1.5 text-sm font-medium', tab === k ? 'bg-navy-900 text-white' : 'border border-brand-200 bg-white')}>{l}</button>)}</div>
-    {tab === 'reviews' && <Reviews />}{tab === 'commissions' && <Commissions />}{tab === 'sponsored' && <Sponsored />}{tab === 'ads' && <Ads />}{tab === 'tickets' && <Tickets />}{tab === 'orgs' && <Orgs />}{tab === 'announce' && <Announce />}
+    {tab === 'reviews' && <Reviews />}{tab === 'commissions' && <Commissions />}{tab === 'sponsored' && <Sponsored />}{tab === 'ads' && <Ads />}{tab === 'tickets' && <Tickets />}{tab === 'orgs' && <Orgs />}{tab === 'announce' && <Announce />}{tab === 'results' && <ResultsMod />}{tab === 'callbacks' && <Callbacks />}{tab === 'news' && <News />}
   </div>;
 }
 
@@ -132,5 +132,43 @@ function Announce() {
       <div className="flex items-center gap-3"><Btn>{L('Send', 'Dir')}</Btn><span className="text-sm text-navy-600">{msg}</span></div>
     </form>
     <p className="mt-2 text-xs text-navy-600">{L('Shows under the bell for each user (unless they turned announcements off).', 'Waxay ka soo muuqataa gambaleelka qof kasta (haddii uusan damin ogeysiisyada).')}</p>
+  </Sec>;
+}
+
+function ResultsMod() {
+  const { rows, reload } = useQ<any>('results_gallery?select=*,doctors:doctor_id(full_name),clinics:clinic_id(name)&order=created_at.desc&limit=200');
+  const [note, setNote] = useState<Record<string, string>>({});
+  const set = async (id: string, status: string) => { if (status === 'hidden' && !note[id]?.trim()) return alert(L('Write a short reason.', 'Qor sabab gaaban.')); await rest(`results_gallery?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ status, admin_note: status === 'hidden' ? note[id] : null }) }).catch(x => alert(x.message)); reload(); };
+  return <Sec title={L('Before & after moderation', 'Eegidda kahor & kadib')}>
+    <p className="mb-3 text-xs text-navy-600">{L('Approve only if no face, name or identifying mark is visible and the photos look unedited.', 'Ansixi oo keliya haddii weji, magac ama calaamad lagu garto aysan muuqan, sawiraduna aysan u ekayn kuwo la beddelay.')}</p>
+    {rows?.length === 0 && <Empty>—</Empty>}
+    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{rows?.map(r => <li key={r.id} className="rounded-2xl border border-brand-100 bg-white p-3 text-sm">
+      <div className="grid grid-cols-2 gap-1"><img src={r.before_url} alt="" className="aspect-square rounded-lg object-cover" /><img src={r.after_url} alt="" className="aspect-square rounded-lg object-cover" /></div>
+      <p className="mt-2"><b>{r.doctors?.full_name || r.clinics?.name}</b> · {r.specialty_id}{r.weeks ? ` · ${r.weeks}w` : ''}</p>{r.caption && <p className="text-navy-600">{r.caption}</p>}
+      <div className="mt-2 flex flex-wrap items-center gap-2"><Badge s={r.status === 'published' ? 'confirmed' : r.status === 'hidden' ? 'cancelled' : 'pending'} />
+        {r.status !== 'published' && <Btn kind="soft" onClick={() => set(r.id, 'published')}>{L('Approve', 'Ansixi')}</Btn>}
+        {r.status !== 'hidden' && <><input className={inp} placeholder={L('Reason', 'Sabab')} value={note[r.id] || ''} onChange={e => setNote({ ...note, [r.id]: e.target.value })} /><Btn kind="danger" onClick={() => set(r.id, 'hidden')}>{L('Hide', 'Qari')}</Btn></>}</div>
+    </li>)}</ul>
+  </Sec>;
+}
+function Callbacks() {
+  const { rows, reload } = useQ<any>('callback_requests?select=*&order=created_at.desc&limit=300');
+  const set = async (id: string, status: string) => { await rest(`callback_requests?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ status }) }).catch(x => alert(x.message)); reload(); };
+  return <Sec title={L('Call-back requests', 'Codsiyada wicitaanka')}>
+    <p className="mb-3 text-xs text-navy-600">{L('Patients who asked Maqaar to call them. Call, help them choose a doctor, then mark the request.', 'Bukaanno codsaday in Maqaar soo waco. Wac, ka caawi inay doortaan dhakhtar, kadib calaamadee.')}</p>
+    {rows?.length === 0 && <Empty>—</Empty>}
+    <ul className="divide-y divide-brand-100 rounded-2xl border border-brand-100 bg-white text-sm">{rows?.map(r => <li key={r.id} className="flex flex-wrap items-center gap-3 p-3">
+      <span className="w-32 text-navy-600">{dt(r.created_at)}</span><b>{r.name}</b><a href={`tel:${r.phone}`} dir="ltr" className="font-semibold text-brand-700">{r.phone}</a>
+      <a href={`https://wa.me/${r.phone.replace(/[^\d]/g, '')}`} target="_blank" rel="noopener" className="text-xs font-semibold text-brand-700">WhatsApp</a>
+      <span className="flex-1 text-navy-600">{[r.concern, r.city_id, r.note].filter(Boolean).join(' · ')}</span>
+      <select aria-label="Status" className="rounded-full border border-brand-200 px-2 py-1 text-xs" value={r.status} onChange={e => set(r.id, e.target.value)}>{['new', 'called', 'matched', 'closed'].map(s => <option key={s}>{s}</option>)}</select></li>)}</ul>
+  </Sec>;
+}
+function News() {
+  const { rows } = useQ<any>('newsletter_subscribers?select=email,lang,created_at,unsubscribed_at&order=created_at.desc');
+  const csv = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([['email,lang,created_at', ...(rows || []).filter(r => !r.unsubscribed_at).map(r => `${r.email},${r.lang || ''},${r.created_at}`)].join('\n')], { type: 'text/csv' })); a.download = 'maqaar-newsletter.csv'; a.click(); };
+  return <Sec title={L('Newsletter subscribers', 'Isdiiwaangeliyeyaasha wargeyska')}>
+    <div className="mb-3 flex items-center gap-3"><b>{(rows || []).filter(r => !r.unsubscribed_at).length}</b><button onClick={csv} className="text-sm font-semibold text-brand-700 underline">CSV</button></div>
+    <ul className="divide-y divide-brand-100 rounded-2xl border border-brand-100 bg-white text-sm">{rows?.slice(0, 200).map(r => <li key={r.email} className="flex gap-3 p-2.5"><span className="flex-1">{r.email}</span><span className="text-navy-600">{r.lang}</span><span className="text-navy-600">{dOnly(r.created_at)}</span></li>)}</ul>
   </Sec>;
 }

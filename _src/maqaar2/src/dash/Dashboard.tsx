@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { LuLayoutDashboard, LuCalendarDays, LuUsers, LuReceipt, LuPackage, LuStethoscope, LuUserCog, LuSettings, LuBuilding2, LuMessageCircle, LuIdCard, LuChartColumn, LuGift } from 'react-icons/lu';
+import { LuLayoutDashboard, LuCalendarDays, LuUsers, LuReceipt, LuPackage, LuStethoscope, LuUserCog, LuSettings, LuBuilding2, LuMessageCircle, LuIdCard, LuChartColumn, LuGift, LuImages } from 'react-icons/lu';
 import { getLang } from '../lib/i18n';
 import { href, navigate } from '../lib/router';
 import { useAuth } from '../lib/auth';
@@ -19,6 +19,7 @@ import CRM from './CRM';
 import HR from './HR';
 import Analytics from './Analytics';
 import PackagesDash from './Packages';
+import ResultsDash from './Results';
 
 export default function Dashboard({ section, q }: { section?: string; q: URLSearchParams }) {
   const lang = getLang(); const a = useAuth();
@@ -58,6 +59,7 @@ function Shell({ section, q }: { section: string; q: URLSearchParams }) {
     ['patients', L('Patients', 'Bukaannada'), LuUsers, perms.front],
     ['crm', L('Patient relations', 'Xiriirka bukaannada'), LuMessageCircle, perms.front],
     ['packages', L('My packages', 'Xirmooyinkayga'), LuGift, perms.front || perms.mgmt || perms.fin],
+    ['results', L('Before & after', 'Kahor & kadib'), LuImages, perms.mgmt || role === 'doctor'],
     ['billing', L('Billing', 'Lacagaha'), LuReceipt, perms.fin || perms.expenses],
     ['inventory', L('Inventory', 'Bakhaarka'), LuPackage, perms.inv],
     ['services', L('Services', 'Adeegyada'), LuStethoscope, true],
@@ -72,7 +74,7 @@ function Shell({ section, q }: { section: string; q: URLSearchParams }) {
   const main = MAIN.map(k => nav.find(n => n[0] === k)).filter(Boolean).map(n => n![0] === money ? [n![0], L('Money', 'Lacagta'), n![2], true] as typeof n : n!);
   const more = nav.filter(n => !MAIN.includes(n[0]));
   const cur = nav.find(n => n[0] === section) ? section : 'overview';
-  const Page = { overview: Overview, calendar: Calendar, patients: Patients, billing: Billing, inventory: Inventory, services: Services, staff: Staff, settings: Settings, crm: CRM, hr: HR, analytics: Analytics, packages: PackagesDash }[cur]!;
+  const Page = { overview: Overview, calendar: Calendar, patients: Patients, billing: Billing, inventory: Inventory, services: Services, staff: Staff, settings: Settings, crm: CRM, hr: HR, analytics: Analytics, packages: PackagesDash, results: ResultsDash }[cur]!;
   return (
     <div className="mx-auto grid max-w-[1400px] gap-6 px-3 py-5 sm:px-6 lg:grid-cols-[220px_1fr]">
       <aside className="lg:sticky lg:top-20 lg:self-start">
