@@ -16,35 +16,65 @@ const T = (en: string, so: string) => tx({ en, so });
 const CITIES = ['mogadishu', 'hargeisa', 'garowe', 'kismayo', 'baidoa', 'nairobi', 'addis-ababa', 'djibouti-city', 'kampala', 'dar-es-salaam'];
 const spec = (id: string) => SPECIALTIES.find(s => s.id === id);
 
-/* ───────── 1 · rotating banners ───────── */
-const SLIDES: { spec: string; en: [string, string]; so: [string, string]; tone: string }[] = [
-  { spec: 'acne', en: ['Acne that won’t go away?', 'Find a skin doctor who treats acne and acne marks.'], so: ['Finan aan ka tegin?', 'Hel dhakhtar maqaar oo daaweeya finanka iyo nabarrada uu reebo.'], tone: 'from-brand-700 to-brand-500' },
-  { spec: 'hair-scalp', en: ['Hair falling out?', 'Doctors for hair loss, dandruff and scalp problems.'], so: ['Timahaagu ma daadanayaan?', 'Dhakhaatiir daaweeya timo daadashada, boodhka iyo cudurrada madaxa.'], tone: 'from-navy-900 to-brand-700' },
-  { spec: 'pediatric-dermatology', en: ['Rash on your child’s skin?', 'Doctors who see babies and children.'], so: ['Ilmahaaga maqaarka ayaa wax ka galay?', 'Dhakhaatiir arka dhallaanka iyo carruurta.'], tone: 'from-brand-600 to-[#2E8B57]' },
-  { spec: 'pigmentation', en: ['Dark spots or melasma?', 'Safe, doctor-led care for pigmentation. No skin-bleaching creams.'], so: ['Barafyo madow ama melasma?', 'Daryeel ammaan ah oo dhakhtar hoggaamiyo. Kareemo maqaarka cadeeya ma jiraan.'], tone: 'from-[#175436] to-navy-800' },
+/* ───────── 1 · hero banner (dark green, big type, a gold promise in the middle, illustrated portrait) ───────── */
+const SLIDES: { spec: string; big: [string, string]; small: [string, string]; under: [string, string] }[] = [
+  { spec: 'general-dermatology', big: ['100%', '100%'], small: ['FREE', 'BILAASH'], under: ['FOR PATIENTS', 'BUKAANKA'] },
+  { spec: 'acne', big: ['24/7', '24/7'], small: ['ONLINE', 'ONLINE'], under: ['BOOK ANY TIME', 'BALLANSO WAQTI KASTA'] },
+  { spec: 'hair-scalp', big: ['1', '1'], small: ['TAP', 'RIIX'], under: ['CALL OR WHATSAPP', 'WAC AMA WHATSAPP'] },
+  { spec: 'pediatric-dermatology', big: ['9', '9'], small: ['COUNTRIES', 'WADDAN'], under: ['ACROSS EAST AFRICA', 'BARIGA AFRIKA'] },
 ];
+function Portrait() {
+  // original illustration: a smiling woman in a headscarf looking up, inside a framed card
+  return <svg viewBox="0 0 300 360" className="size-full" aria-hidden>
+    <defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2E8B57" /><stop offset="1" stopColor="#1F6B45" /></linearGradient></defs>
+    <rect width="300" height="360" rx="22" fill="url(#pg)" />
+    <circle cx="240" cy="60" r="90" fill="#fff" opacity=".07" /><circle cx="40" cy="320" r="70" fill="#fff" opacity=".06" />
+    <path d="M70 360c6-62 40-98 92-104l40-2c44 6 74 44 80 106z" fill="#F4EFE6" />
+    <path d="M118 300c10-34 26-52 46-58l28 6c8 18 6 34-4 52z" fill="#8D5A3B" />
+    <path d="M96 196c-6-70 34-122 92-124 56 0 90 46 86 108-2 40-18 74-40 96-18 18-40 26-62 26-22-2-40-14-54-34-12-18-20-44-22-72z" fill="#175436" />
+    <path d="M132 150c10-30 40-46 70-38 34 10 50 44 42 84-6 34-26 62-54 68-30 6-56-18-62-52-3-22-2-42 4-62z" fill="#8D5A3B" />
+    <path d="M150 138c22-12 54-10 74 8-18-4-44-2-62 8-8 4-14 0-12-16z" fill="#175436" />
+    <path d="M176 178q10-8 20 0M216 172q9-7 17 1" stroke="#2B1A10" strokeWidth="4" fill="none" strokeLinecap="round" />
+    <path d="M186 214q18 16 38-2" stroke="#2B1A10" strokeWidth="4" fill="#fff" strokeLinecap="round" />
+    <circle cx="232" cy="198" r="7" fill="#E39A8A" opacity=".5" /><circle cx="170" cy="204" r="7" fill="#E39A8A" opacity=".5" />
+  </svg>;
+}
 function Banners() {
   const lang = getLang(); const m = useMounted(); const [i, setI] = useState(0); const [pause, setPause] = useState(false);
   useEffect(() => { if (!m || pause || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; const id = setInterval(() => setI(x => (x + 1) % SLIDES.length), 6000); return () => clearInterval(id); }, [m, pause]);
-  const s = SLIDES[i]; const I = ICONS[spec(s.spec)?.icon || ''] || LuSparkles; const [h, p] = lang === 'so' ? s.so : s.en;
-  return <section aria-roledescription="carousel" aria-label={T('Highlights', 'Muhiimadaha')} onMouseEnter={() => setPause(true)} onMouseLeave={() => setPause(false)} className={cx('relative overflow-hidden bg-gradient-to-br text-white transition-colors', s.tone)}>
-    <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.2fr_1fr] md:py-14">
-      <div aria-live="polite">
-        <p className="text-3xl font-extrabold uppercase leading-[1.05] tracking-tight sm:text-5xl">{h}</p>
-        <p className="mt-4 max-w-xl text-white/85 sm:text-lg">{p}</p>
-        <div className="mt-6 inline-flex items-center gap-3 rounded-full bg-white py-1.5 ps-1.5 pe-5 text-navy-900"><span className="grid size-10 place-items-center rounded-full bg-brand-50 text-brand-600"><LuBadgeCheck className="size-5" aria-hidden /></span><span className="text-sm font-bold leading-tight">{T('Licence-checked', 'Shatiga la hubiyay')}<br /><span className="font-medium text-navy-600">{T('skin doctors', 'dhakhaatiirta maqaarka')}</span></span></div>
-        <div className="mt-6"><A to={href(lang, 'doctors', undefined, { spec: s.spec })} className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 font-bold text-brand-700 hover:bg-brand-50">{T('Find a doctor', 'Raadi dhakhtar')}<LuArrowRight className="size-4 rtl:rotate-180" aria-hidden /></A></div>
+  const s = SLIDES[i]; const so = lang === 'so';
+  return <section aria-roledescription="carousel" aria-label={T('Highlights', 'Muhiimadaha')} onMouseEnter={() => setPause(true)} onMouseLeave={() => setPause(false)}
+    className="relative overflow-hidden bg-[#123A2B] text-white">
+    <svg className="pointer-events-none absolute inset-0 size-full" aria-hidden preserveAspectRatio="none" viewBox="0 0 1200 400"><path d="M-50 380C200 260 420 420 640 300S1000 80 1260 160" stroke="#fff" strokeOpacity=".07" strokeWidth="60" fill="none" /><circle cx="1080" cy="40" r="180" fill="#1F6B45" opacity=".35" /></svg>
+    <div className="relative mx-auto grid max-w-7xl items-center gap-6 px-4 py-9 sm:px-6 md:grid-cols-[1.25fr_1fr_0.9fr] md:py-12">
+      <div>
+        <h1 className="text-[34px] uppercase leading-[1.08] tracking-tight sm:text-5xl">
+          <span className="block font-light">{T('Don’t settle', 'Ha ka tanaasulin')}</span>
+          <span className="block font-light">{T('for less on your', 'daryeelka')}</span>
+          <span className="block font-extrabold">{T('skin & hair.', 'maqaarkaaga & timahaaga.')}</span>
+        </h1>
+        <div className="mt-6 inline-flex items-center gap-3 rounded-full bg-white py-1.5 ps-1.5 pe-5 text-navy-900">
+          <span className="grid size-12 place-items-center overflow-hidden rounded-full bg-brand-50 ring-2 ring-brand-200"><LuStethoscope className="size-6 text-brand-600" aria-hidden /></span>
+          <span className="text-sm font-bold leading-tight">{T('Dermatologist-led', 'Dhakhaatiir maqaar ayaa hoggaamiya')}<br />{T('care, near you', 'daryeelka, adiga oo kuu dhow')}</span>
+        </div>
+        <div className="mt-5 flex flex-wrap gap-2">
+          <A to={href(lang, 'doctors')} className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 font-bold text-brand-700 hover:bg-brand-50">{T('Find a doctor', 'Raadi dhakhtar')}<LuArrowRight className="size-4 rtl:rotate-180" aria-hidden /></A>
+          <A to={href(lang, 'doctors', undefined, { spec: s.spec })} className="inline-flex items-center rounded-lg border border-white/30 px-5 py-3 font-semibold hover:bg-white/10">{tx(spec(s.spec)?.name)}</A>
+        </div>
       </div>
-      <div className="relative mx-auto hidden aspect-square w-full max-w-[360px] md:block" aria-hidden>
-        <div className="absolute inset-6 rounded-full bg-white/10" /><div className="absolute inset-14 rounded-t-full rounded-b-[48px] bg-white/15" />
-        <I className="absolute inset-0 m-auto size-40 text-white/90" />
-        <span className="absolute bottom-10 start-0 rounded-2xl bg-white px-4 py-2 text-sm font-bold text-navy-900 shadow-lg">{tx(spec(s.spec)?.name)}</span>
+      <div className="text-center" aria-live="polite">
+        <p className="bg-gradient-to-b from-[#F6E3A8] via-[#E2BE6A] to-[#B8893A] bg-clip-text text-[96px] font-extrabold leading-none text-transparent sm:text-[120px]">{so ? s.big[1] : s.big[0]}</p>
+        <p className="-mt-2 bg-gradient-to-b from-[#F6E3A8] to-[#C99A47] bg-clip-text text-4xl font-extrabold uppercase text-transparent sm:text-5xl">{so ? s.small[1] : s.small[0]}</p>
+        <p className="mx-auto mt-3 inline-block border-t border-[#E2BE6A]/60 pt-2 text-sm font-bold uppercase tracking-wide text-[#EBD08A] sm:text-base">{so ? s.under[1] : s.under[0]}</p>
+      </div>
+      <div className="relative mx-auto hidden w-full max-w-[260px] md:block">
+        <div className="aspect-[5/6] overflow-hidden rounded-3xl ring-1 ring-white/20"><Portrait /></div>
+        <div className="absolute inset-x-0 bottom-0 h-24 rounded-b-3xl bg-gradient-to-t from-[#0E2E22]/90 to-transparent" aria-hidden />
+        <p className="absolute bottom-4 start-4 text-sm font-extrabold uppercase leading-tight">{T('Your skin.', 'Maqaarkaaga.')}<br />{T('Your specialist.', 'Dhakhtarkaaga.')}</p>
       </div>
     </div>
-    <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 pb-6 sm:px-6">
-      <button onClick={() => setI((i - 1 + SLIDES.length) % SLIDES.length)} aria-label={T('Previous', 'Hore')} className="grid size-9 place-items-center rounded-full bg-white/15 hover:bg-white/25"><LuChevronLeft className="size-5 rtl:rotate-180" /></button>
-      {SLIDES.map((_, k) => <button key={k} onClick={() => setI(k)} aria-label={`${k + 1}`} aria-current={k === i} className={cx('h-2 rounded-full transition-all', k === i ? 'w-6 bg-white' : 'w-2 bg-white/40')} />)}
-      <button onClick={() => setI((i + 1) % SLIDES.length)} aria-label={T('Next', 'Xiga')} className="grid size-9 place-items-center rounded-full bg-white/15 hover:bg-white/25"><LuChevronRight className="size-5 rtl:rotate-180" /></button>
+    <div className="relative flex justify-center gap-2 pb-4">
+      {SLIDES.map((_, k) => <button key={k} onClick={() => setI(k)} aria-label={`${k + 1}`} aria-current={k === i} className={cx('size-2.5 rounded-full transition-colors', k === i ? 'bg-sky-400' : 'bg-white/30 hover:bg-white/50')} />)}
     </div>
   </section>;
 }
@@ -172,14 +202,14 @@ export default function Home() {
   ];
   return (
     <>
-      <CityDoctors />
-
       <Banners />
+
+      <CityDoctors />
 
       {/* 2 · the question + search */}
       <section className="relative z-10 mx-auto -mt-2 max-w-6xl px-4 pt-6 sm:px-6">
         <div className="rounded-3xl border border-brand-100 bg-white p-5 shadow-[0_10px_40px_-18px_rgba(31,107,69,.35)] sm:p-7">
-          <h1 className="text-2xl font-extrabold tracking-tight text-navy-900 sm:text-3xl">{t('hero.q')}</h1>
+          <h2 className="text-2xl font-extrabold tracking-tight text-navy-900 sm:text-3xl">{t('hero.q')}</h2>
           <p className="mt-1 text-navy-600">{t('hero.qsub')}</p>
           <div className="mt-5"><Ask big /></div>
         </div>
