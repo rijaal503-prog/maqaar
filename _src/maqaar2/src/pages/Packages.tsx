@@ -118,7 +118,8 @@ export function PackagesPage({ q }: { q: URLSearchParams }) {
   const picked = all.filter(p => cmp.includes(p.id));
   return (
     <div>
-      <div className="bg-brand-50/60"><div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <div className="bg-rose-50/70"><div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <p className="text-sm font-semibold text-rose-700">{tx({ en: 'Beauty & Care', so: 'Qurxin & Daryeel' })} · <A to={href(lang, 'products')} className="underline">{tx({ en: 'Products', so: 'Alaabta' })}</A></p>
         <h1 className="text-3xl font-extrabold tracking-tight">{T('Packages & Experiences', 'Xirmooyin & Khibrado')}</h1>
         <p className="mt-2 max-w-3xl text-navy-600">{T('Care packages, beauty experiences and wellness services. Compare prices and book online.', 'Xirmooyin daryeel, khibrado qurxin iyo adeegyo caafimaad. Isbarbardhig qiimaha oo online ku qabso.')}</p>
       </div></div>

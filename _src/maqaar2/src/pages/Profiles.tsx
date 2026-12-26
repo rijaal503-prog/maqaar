@@ -11,7 +11,7 @@ import type { Doctor, Clinic } from '../data/types';
 import { A, Avatar, VerifyBadge, OnlineChip, Rating, cx, SampleBadge, SampleNote } from '../components/ui';
 import { CardActions, DoctorCard, langNames, placeName, useMounted } from '../components/Cards';
 import NotFound from './NotFound';
-import Contact from '../components/Contact';
+import Contact, { MobileContactBar } from '../components/Contact';
 import { useViewLog } from '../lib/views';
 
 function MapEmbed({ lat, lng, label }: { lat: number; lng: number; label: string }) {
@@ -158,7 +158,8 @@ export function DoctorProfile({ id }: { id?: string }) {
             <Block icon={LuInfo} title={t('rev.title')}><Reviews field="doctor_id" id={d.uid} /></Block>
           </div>
         </div>
-        <aside className="grid content-start gap-3 lg:sticky lg:top-28 lg:self-start">{d.sample ? <SampleNote kind="doctor" /> : <><Contact phone={d.phone} whatsapp={d.whatsapp} doctor={d.uid} name={d.name} /><BookingWidget d={d} /></>}</aside>
+        <aside id="book" className="grid scroll-mt-24 content-start gap-3 lg:sticky lg:top-28 lg:self-start">{d.sample ? <SampleNote kind="doctor" /> : <><Contact phone={d.phone} whatsapp={d.whatsapp} doctor={d.uid} name={d.name} /><BookingWidget d={d} /></>}</aside>
+        {!d.sample && <MobileContactBar phone={d.phone} whatsapp={d.whatsapp} doctor={d.uid} name={d.name} bookTarget="book" />}
       </div>
     </div>
   );

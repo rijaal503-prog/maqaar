@@ -54,6 +54,11 @@ const D: Record<string, Row> = {
   'home.prosCta': ['List your practice', 'Ku dar xaruntaada', 'أضف عيادتك', 'Orodhesha huduma yako', 'ተቋምዎን ያስመዝግቡ', 'Inscrire mon cabinet', 'Muayenehanenizi ekleyin'],
 
   'sample.banner': ['Development preview: every profile shown is a clearly marked sample, not a real doctor or clinic.', 'Nuqul tijaabo ah: bog kasta oo halkan ku jira waa tusaale, ma aha dhakhtar ama xarun caafimaad dhab ah.', 'نسخة تجريبية: كل الملفات المعروضة أمثلة موضحة، وليست أطباء أو عيادات حقيقية.', 'Toleo la majaribio: kila wasifu unaoonyeshwa ni mfano, si daktari au kliniki halisi.', 'የሙከራ ቅጂ፡ የሚታዩት መገለጫዎች ሁሉ ናሙናዎች ናቸው፣ እውነተኛ ሐኪም ወይም ክሊኒክ አይደሉም።', "Aperçu de développement : chaque profil affiché est un exemple, pas un vrai médecin ni une vraie clinique.", 'Geliştirme önizlemesi: gösterilen her profil örnektir, gerçek bir doktor veya klinik değildir.'],
+  'nav.learn': ['Learn about skin', 'Barashada maqaarka', 'تعرّف على الجلد', 'Jifunze kuhusu ngozi', 'ስለ ቆዳ ይማሩ', 'Comprendre la peau', 'Cildi öğrenin'],
+  'nav.beauty': ['Beauty & Care', 'Qurxin & Daryeel', 'الجمال والعناية', 'Urembo na Matunzo', 'ውበት እና እንክብካቤ', 'Beauté & soins', 'Güzellik & Bakım'],
+  'nav.forDoctors': ['Are you a doctor?', 'Dhakhtar ma tahay?', 'هل أنت طبيب؟', 'Je, wewe ni daktari?', 'ሐኪም ነዎት?', 'Vous êtes médecin ?', 'Doktor musunuz?'],
+  'hero.q': ['What’s happening with your skin?', 'Maxaa maqaarkaaga ku dhacay?', 'ما مشكلة بشرتك؟', 'Ngozi yako ina shida gani?', 'ቆዳዎ ላይ ምን ተፈጠረ?', 'Que se passe-t-il avec votre peau ?', 'Cildinizde ne oluyor?'],
+  'hero.qsub': ['Choose your concern and city. Call, WhatsApp or book a skin doctor in two taps.', 'Dooro dhibaatada iyo magaalada. Wac, WhatsApp u dir ama ballan ka qabso dhakhtar maqaar, laba riixitaan.', 'اختر مشكلتك ومدينتك. اتصل أو راسل أو احجز طبيب جلدية بنقرتين.', 'Chagua tatizo na mji. Piga simu, WhatsApp au weka miadi kwa mibofyo miwili.', 'ችግርዎን እና ከተማዎን ይምረጡ።', 'Choisissez votre problème et votre ville. Appelez, écrivez ou réservez en deux clics.', 'Sorununuzu ve şehrinizi seçin.'],
   'nav.packages': ['Packages', 'Xirmooyin', 'الباقات', 'Vifurushi', 'ጥቅሎች', 'Forfaits', 'Paketler'],
   'sample.badge': ['Sample', 'Tusaale', 'مثال', 'Mfano', 'ናሙና', 'Exemple', 'Örnek'],
 
