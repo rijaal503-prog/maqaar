@@ -50,9 +50,9 @@ function CreateWorkspace({ onDone }: { onDone: () => void }) {
 }
 
 function Shell({ section, q }: { section: string; q: URLSearchParams }) {
-  const lang = getLang(); const { org, role, perms, memberships, switchOrg, branches, branch, setBranch } = useDash();
+  const lang = getLang(); const { org, role, perms, memberships, switchOrg, branches, branch, setBranch } = useDash(); const auth = useAuth();
   const NAV: [string, string, typeof LuUsers, boolean][] = [
-    ['overview', L('Overview', 'Guudmar'), LuLayoutDashboard, true],
+    ['overview', L('Today', 'Maanta'), LuLayoutDashboard, true],
     ['analytics', L('Analytics & earnings', 'Falanqayn & dakhli'), LuChartColumn, role === 'owner'],
     ['calendar', L('Appointments', 'Ballamaha'), LuCalendarDays, perms.front],
     ['patients', L('Patients', 'Bukaannada'), LuUsers, perms.front],
@@ -66,6 +66,11 @@ function Shell({ section, q }: { section: string; q: URLSearchParams }) {
     ['settings', L('Settings', 'Dejinta'), LuSettings, perms.mgmt],
   ];
   const nav = NAV.filter(n => n[3]);
+  // four doors up front; everything else folds under "More"
+  const money = role === 'owner' ? 'analytics' : 'billing';
+  const MAIN = ['overview', 'calendar', 'patients', money];
+  const main = MAIN.map(k => nav.find(n => n[0] === k)).filter(Boolean).map(n => n![0] === money ? [n![0], L('Money', 'Lacagta'), n![2], true] as typeof n : n!);
+  const more = nav.filter(n => !MAIN.includes(n[0]));
   const cur = nav.find(n => n[0] === section) ? section : 'overview';
   const Page = { overview: Overview, calendar: Calendar, patients: Patients, billing: Billing, inventory: Inventory, services: Services, staff: Staff, settings: Settings, crm: CRM, hr: HR, analytics: Analytics, packages: PackagesDash }[cur]!;
   return (
@@ -79,9 +84,16 @@ function Shell({ section, q }: { section: string; q: URLSearchParams }) {
           {branches.length > 0 && <select aria-label={L('Branch', 'Laanta')} className="mt-2 w-full rounded-lg border border-brand-200 bg-white px-2 py-1 text-xs" value={branch} onChange={e => setBranch(e.target.value)}><option value="">{L('All branches', 'Laamaha oo dhan')}</option>{branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select>}
         </div>
         <nav className="flex gap-1 overflow-x-auto lg:flex-col" aria-label="Dashboard">
-          {nav.map(([k, label, I]) => <A key={k} to={href(lang, 'dashboard', k)} aria-current={cur === k ? 'page' : undefined}
-            className={cx('flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium', cur === k ? 'bg-brand-600 text-white' : 'text-navy-800 hover:bg-brand-50')}><I className="size-4" />{label}</A>)}
+          {main.map(([k, label, I]) => <A key={k} to={href(lang, 'dashboard', k)} aria-current={cur === k ? 'page' : undefined}
+            className={cx('flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2.5 text-[15px] font-semibold', cur === k ? 'bg-brand-600 text-white' : 'text-navy-800 hover:bg-brand-50')}><I className="size-5" />{label}</A>)}
+          {['doctor', 'clinic'].includes(auth.profile?.role || '') && <A to={href(lang, 'account') + '#editor'} className="flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2.5 text-[15px] font-semibold text-navy-800 hover:bg-brand-50"><LuUserCog className="size-5" />{L('My page', 'Boggayga')}</A>}
         </nav>
+        {more.length > 0 && <details className="mt-2 rounded-xl" open={more.some(n => n[0] === cur)}>
+          <summary className="cursor-pointer list-none rounded-xl px-3 py-2 text-sm font-semibold text-navy-600 hover:bg-brand-50">{L('More', 'Wax kale')} ▾</summary>
+          <nav className="mt-1 flex flex-wrap gap-1 lg:flex-col" aria-label={L('More', 'Wax kale')}>
+            {more.map(([k, label, I]) => <A key={k} to={href(lang, 'dashboard', k)} aria-current={cur === k ? 'page' : undefined}
+              className={cx('flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium', cur === k ? 'bg-brand-600 text-white' : 'text-navy-800 hover:bg-brand-50')}><I className="size-4" />{label}</A>)}
+          </nav></details>}
       </aside>
       <main className="min-w-0"><Page q={q} key={org.id + branch} /></main>
     </div>

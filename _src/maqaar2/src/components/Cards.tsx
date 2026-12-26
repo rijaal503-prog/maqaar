@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { LuMapPin, LuBuilding2, LuHeart, LuGitCompare, LuCheck, LuChevronRight } from 'react-icons/lu';
+import { LuMapPin, LuBuilding2, LuHeart, LuGitCompare, LuCheck, LuChevronRight, LuPhone, LuMessageCircle, LuCalendarClock } from 'react-icons/lu';
+import { insert } from '../lib/supa';
 import { t, tx, getLang, LANGS } from '../lib/i18n';
 import { href } from '../lib/router';
 import { cityById, specById, fmtMoney } from '../data/geo';
@@ -54,6 +55,36 @@ export function MiniSlots({ d, days = 3, perDay = 4 }: { d: Doctor; days?: numbe
   );
 }
 
+/** True when the doctor still has a bookable slot later today (30+ minutes ahead) */
+export function openToday(d: Doctor) {
+  const w = weekSlots(d)[0]; if (!w) return false; const x = w.date; const ymd = `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+  return w.slots.some(s => new Date(`${ymd}T${s}:00+03:00`).getTime() > Date.now() + 30 * 60000);
+}
+/** "Next opening: Today 15:00" from the doctor's weekly hours (client-only, so it never mismatches the static page) */
+export function NextSlot({ d, className }: { d: Doctor; className?: string }) {
+  const m = useMounted(); const lang = getLang();
+  if (!m || d.sample) return null;
+  const ymdL = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+  const soon = Date.now() + 30 * 60000;   // same rule as booking: at least 30 minutes ahead (Nairobi time)
+  const wk = weekSlots(d).map(w => ({ ...w, slots: w.slots.filter(s => new Date(`${ymdL(w.date)}T${s}:00+03:00`).getTime() > soon) }));
+  const i = wk.findIndex(w => w.slots.length); if (i < 0) return null;
+  const w = wk[i]; const day = i === 0 ? tx({ en: 'Today', so: 'Maanta' }) : i === 1 ? tx({ en: 'Tomorrow', so: 'Berri' }) : w.date.toLocaleDateString(lang === 'so' ? 'so' : lang, { weekday: 'short', day: 'numeric' });
+  return <span className={cx('inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700', className)}><LuCalendarClock className="size-3.5" aria-hidden />{tx({ en: 'Next opening', so: 'Ballanta xigta' })}: {day} {w.slots[0]}</span>;
+}
+const dig = (s: string) => s.replace(/[^\d+]/g, '');
+/** Call / WhatsApp straight from a card (taps are counted for the doctor, anonymously) */
+export function QuickContact({ d, big }: { d: Doctor; big?: boolean }) {
+  if (d.sample || (!d.phone && !d.whatsapp)) return null;
+  const wa = dig(d.whatsapp || d.phone || '').replace(/^\+/, '');
+  const log = (kind: string) => { if (d.uid) insert('contact_clicks', { doctor_id: d.uid, kind }).catch(() => {}); };
+  const msg = tx({ en: `Hello ${d.name}, I found you on Maqaar.com and would like to ask about an appointment.`, so: `Salaan ${d.name}, waxaan kaa helay Maqaar.com, waxaan rabaa inaan wax ka weydiiyo ballan.` });
+  const b = cx('relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full font-semibold', big ? 'px-4 py-2 text-sm' : 'size-9');
+  return <div className="flex gap-2">
+    {d.phone && <a href={`tel:${dig(d.phone)}`} onClick={() => log('call')} aria-label={`${tx({ en: 'Call', so: 'Wac' })} ${d.name}`} className={cx(b, 'bg-navy-900 text-white hover:bg-navy-800')}><LuPhone className="size-4" aria-hidden />{big && tx({ en: 'Call', so: 'Wac' })}</a>}
+    {wa && <a href={`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener" onClick={() => log('whatsapp')} aria-label={`WhatsApp ${d.name}`} className={cx(b, 'bg-[#1F7A4A] text-white hover:bg-[#175436]')}><LuMessageCircle className="size-4" aria-hidden />{big && 'WhatsApp'}</a>}
+  </div>;
+}
+
 export function DoctorCard({ d, showSlots = true }: { d: Doctor; showSlots?: boolean }) {
   const lang = getLang(); const cl = d.clinicId ? clinicById(d.clinicId) : undefined;
   return (
@@ -74,8 +105,9 @@ export function DoctorCard({ d, showSlots = true }: { d: Doctor; showSlots?: boo
             <span className="text-sm"><span className="text-navy-600">{t('p.from')} </span><b>{fmtMoney(d.price.initial)}</b>
               <span className={cx('ms-1.5 rounded px-1.5 py-0.5 text-[11px] font-medium', d.price.status === 'confirmed' ? 'bg-ok-50 text-ok-600' : 'bg-slate-100 text-slate-600')}>{d.price.status === 'confirmed' ? t('p.confirmed') : t('p.estimated')}</span></span>
           </div>
+          <NextSlot d={d} className="mt-3" />
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-            <CardActions kind="doctor" id={d.id} />
+            <div className="flex flex-wrap items-center gap-2"><QuickContact d={d} big /><CardActions kind="doctor" id={d.id} /></div>
             <A to={href(lang, 'doctor', d.id)} className="inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">{t('p.viewProfile')}<LuChevronRight className="size-4 rtl:rotate-180" aria-hidden /></A>
           </div>
         </div>
@@ -88,11 +120,13 @@ export function DoctorCard({ d, showSlots = true }: { d: Doctor; showSlots?: boo
 export function DoctorMini({ d }: { d: Doctor }) {
   const lang = getLang();
   return (
-    <A to={href(lang, 'doctor', d.id)} className="flex h-full flex-col gap-3 rounded-3xl border border-brand-100 bg-white p-5 transition-shadow hover:shadow-md">
-      <div className="flex items-center gap-3"><Avatar name={d.name} size="sm" src={d.photo} /><div className="min-w-0"><div className="truncate font-bold text-navy-900">{d.name}</div><div className="truncate text-xs text-navy-600">{tx(specById(d.specialties[0])?.name)}</div></div></div>
+    <article className="relative flex h-full flex-col gap-3 rounded-3xl border border-brand-100 bg-white p-5 transition-shadow hover:shadow-md">
+      <div className="flex items-center gap-3"><Avatar name={d.name} src={d.photo} />
+        <div className="min-w-0"><A to={href(lang, 'doctor', d.id)} className="block truncate font-bold text-navy-900 after:absolute after:inset-0 after:rounded-3xl hover:text-brand-700">{d.name}</A><div className="truncate text-xs text-navy-600">{d.specialties.slice(0, 2).map(s => tx(specById(s)?.name)).join(', ')}</div></div></div>
       <div className="flex flex-wrap items-center gap-2">{d.sample && <SampleBadge />}<VerifyBadge s={d.verified} />{d.online && <OnlineChip />}</div>
-      <div className="mt-auto flex items-center justify-between text-sm"><span className="text-navy-600">{placeName(d.city).split(',')[0]}</span><b>{fmtMoney(d.price.initial)}</b></div>
-    </A>
+      <NextSlot d={d} className="self-start" />
+      <div className="mt-auto flex items-center justify-between gap-2 text-sm"><span className="min-w-0"><span className="block truncate text-navy-600">{placeName(d.city).split(',')[0]}</span><b>{fmtMoney(d.price.initial)}</b></span><QuickContact d={d} /></div>
+    </article>
   );
 }
 

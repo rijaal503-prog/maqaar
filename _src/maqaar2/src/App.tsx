@@ -15,6 +15,7 @@ const Dashboard = React.lazy(() => import('./dash/Dashboard'));
 import { ProductsPage, ProductPage, CompanyPage, ConditionsPage, ConditionPage } from './pages/Catalog';
 import NotFound from './pages/NotFound';
 import { PackagesPage, PackagePage, VoucherPage } from './pages/Packages';
+import InstallApp from './components/InstallApp';
 
 export const SITE = 'https://maqaar.com';
 
@@ -126,6 +127,7 @@ export default function App({ url }: { url: string }) {
       <main id="main" className="flex-1"><Page r={r} /></main>
       <Footer />
       <CompareBar />
+      <InstallApp />
     </div>
   );
 }

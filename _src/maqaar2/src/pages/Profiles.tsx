@@ -62,6 +62,10 @@ function BookingWidget({ d }: { d: Doctor }) {
   return (
     <div id="book" className="scroll-mt-28 rounded-3xl border border-brand-100 bg-white p-5 shadow-[0_10px_40px_-20px_rgba(31,36,40,0.35)]">
       <h2 className="text-lg font-bold">{t('p.book')}</h2>
+      <ol className="mt-3 grid grid-cols-3 gap-1.5 text-[11px] font-semibold" aria-label={T('Booking steps', 'Tallaabooyinka ballanta')}>
+        {[T('Pick a time', 'Dooro waqti'), T('Your details', 'Xogtaada'), T('Sent', 'La diray')].map((s, i) => { const step = state === 'done' ? 3 : pick ? 2 : 1; const on = i + 1 <= step;
+          return <li key={s} aria-current={i + 1 === step ? 'step' : undefined} className="grid gap-1"><span className={cx('h-1.5 rounded-full', on ? 'bg-brand-600' : 'bg-brand-100')} /><span className={on ? 'text-brand-700' : 'text-navy-600'}>{i + 1}. {s}</span></li>; })}
+      </ol>
       {d.online && d.inClinic && (
         <div className="mt-3 grid grid-cols-2 rounded-full bg-brand-50 p-1 text-sm font-semibold" role="tablist">
           {(['clinic', 'online'] as const).map(k => <button key={k} role="tab" aria-selected={mode === k} onClick={() => setMode(k)} className={cx('rounded-full py-2', mode === k ? 'bg-white text-brand-700 shadow-sm' : 'text-navy-600')}>{k === 'clinic' ? t('p.inclinic') : t('p.online')}</button>)}
@@ -158,7 +162,7 @@ export function DoctorProfile({ id }: { id?: string }) {
             <Block icon={LuInfo} title={t('rev.title')}><Reviews field="doctor_id" id={d.uid} /></Block>
           </div>
         </div>
-        <aside id="book" className="grid scroll-mt-24 content-start gap-3 lg:sticky lg:top-28 lg:self-start">{d.sample ? <SampleNote kind="doctor" /> : <><Contact phone={d.phone} whatsapp={d.whatsapp} doctor={d.uid} name={d.name} /><BookingWidget d={d} /></>}</aside>
+        <aside className="grid scroll-mt-24 content-start gap-3 lg:sticky lg:top-28 lg:self-start">{d.sample ? <SampleNote kind="doctor" /> : <><Contact phone={d.phone} whatsapp={d.whatsapp} doctor={d.uid} name={d.name} /><BookingWidget d={d} /></>}</aside>
         {!d.sample && <MobileContactBar phone={d.phone} whatsapp={d.whatsapp} doctor={d.uid} name={d.name} bookTarget="book" />}
       </div>
     </div>
