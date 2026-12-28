@@ -2,6 +2,7 @@
 
 @theme {
   --font-sans: "Plus Jakarta Sans", "Noto Sans Arabic", "Noto Sans Ethiopic", system-ui, sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
   --color-navy-950: #15191D;
   --color-navy-900: #1F2428;
   --color-navy-800: #2E353B;

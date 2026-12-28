@@ -48,10 +48,10 @@ function Banners() {
     <svg className="pointer-events-none absolute inset-0 size-full" aria-hidden preserveAspectRatio="none" viewBox="0 0 1200 400"><path d="M-50 380C200 260 420 420 640 300S1000 80 1260 160" stroke="#fff" strokeOpacity=".07" strokeWidth="60" fill="none" /><circle cx="1080" cy="40" r="180" fill="#1F6B45" opacity=".35" /></svg>
     <div className="relative mx-auto grid max-w-7xl items-center gap-6 px-4 py-9 sm:px-6 md:grid-cols-[1.25fr_1fr_0.9fr] md:py-12">
       <div>
-        <h1 className="text-[34px] uppercase leading-[1.08] tracking-tight sm:text-5xl">
-          <span className="block font-light">{T('Don’t settle', 'Ha ka tanaasulin')}</span>
-          <span className="block font-light">{T('for less on your', 'daryeelka')}</span>
-          <span className="block font-extrabold">{T('skin & hair.', 'maqaarkaaga & timahaaga.')}</span>
+        <h1 className="font-display text-[40px] leading-[1.05] tracking-[-0.01em] sm:text-[58px]" style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}>
+          <span className="block font-light italic text-white/90">{T('Don’t settle', 'Ha ka tanaasulin')}</span>
+          <span className="block font-light italic text-white/90">{T('for less on your', 'daryeelka')}</span>
+          <span className="block font-semibold">{T('skin & hair.', 'maqaarkaaga & timahaaga.')}</span>
         </h1>
         <div className="mt-6 inline-flex items-center gap-3 rounded-full bg-white py-1.5 ps-1.5 pe-5 text-navy-900">
           <span className="grid size-12 place-items-center overflow-hidden rounded-full bg-brand-50 ring-2 ring-brand-200"><LuStethoscope className="size-6 text-brand-600" aria-hidden /></span>
