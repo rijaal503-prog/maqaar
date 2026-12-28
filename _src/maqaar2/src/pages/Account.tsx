@@ -220,8 +220,8 @@ function ProviderEditor({ kind, userId, defaultName }: { kind: 'doctor' | 'clini
       if (kind === 'doctor') {
         const row = { full_name: f.name.trim(), title: f.title.trim() || null, country_id: f.country, city_id: f.city, years_experience: f.years ? +f.years : null, about: { [lang]: f.about.trim() }, qualifications: f.qual.split('\n').map(x => x.trim()).filter(Boolean), online: f.online, in_clinic: f.inClinic, sees_children: f.kids, photo_url: f.photo || null, phone: f.phone.trim() || null, whatsapp: f.whatsapp.trim() || null };
         let id = f.id;
-        if (!id) id = (await insert('doctors', { ...row, user_id: userId, slug: slugify(f.name) }))[0].id;
-        else await patch('doctors', `id=eq.${id}`, row);
+        if (!id) id = (await insert('doctors?select=id', { ...row, user_id: userId, slug: slugify(f.name) }))[0].id;
+        else await patch('doctors', `id=eq.${id}&select=id`, row);
         await del('doctor_specialties', `doctor_id=eq.${id}`); if (f.specs.length) await insert('doctor_specialties', f.specs.map(x => ({ doctor_id: id, specialty_id: x })));
         await del('doctor_languages', `doctor_id=eq.${id}`); if (f.langs.length) await insert('doctor_languages', f.langs.map(x => ({ doctor_id: id, lang: x })));
         await del('services', `doctor_id=eq.${id}`);
