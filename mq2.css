@@ -1190,6 +1190,9 @@ background-color: #1F7A4A;
 .bg-\[\#123A2B\] {
 background-color: #123A2B;
 }
+.bg-\[\#E8ECEA\] {
+background-color: #E8ECEA;
+}
 .bg-amber-50 {
 background-color: var(--color-amber-50);
 }
@@ -1390,10 +1393,6 @@ background-image: linear-gradient(var(--tw-gradient-stops));
 --tw-gradient-from: var(--color-brand-700);
 --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
 }
-.from-white {
---tw-gradient-from: var(--color-white);
---tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
-}
 .via-\[\#E2BE6A\] {
 --tw-gradient-via: #E2BE6A;
 --tw-gradient-via-stops: var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-via) var(--tw-gradient-via-position), var(--tw-gradient-to) var(--tw-gradient-to-position);
@@ -1405,10 +1404,6 @@ background-image: linear-gradient(var(--tw-gradient-stops));
 }
 .to-\[\#C99A47\] {
 --tw-gradient-to: #C99A47;
---tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
-}
-.to-brand-100 {
---tw-gradient-to: var(--color-brand-100);
 --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
 }
 .to-brand-500 {
