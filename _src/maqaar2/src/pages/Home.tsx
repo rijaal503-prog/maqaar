@@ -163,13 +163,13 @@ function CityDoctors() {
   const first = cities.find(id => all.some(d => d.city === id)) || cities[0];
   const [city, setCity] = useState(first);
   const list = all.filter(d => d.city === city).sort((a, b) => (+a.sample - +b.sample) || ((b.verified === 'verified' ? 1 : 0) - (a.verified === 'verified' ? 1 : 0))).slice(0, 8);
-  return <section className="bg-brand-50/60"><div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+  return <section className="bg-brand-50/60"><div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
     <h2 className="text-center text-2xl font-bold sm:text-3xl">{T('Skin doctors in every city', 'Dhakhaatiirta maqaarka ee magaalo kasta')}</h2>
     <p className="mx-auto mt-3 max-w-2xl text-center text-navy-600">{T('Choose your city to meet the skin specialists near you, see their qualifications and book a visit.', 'Dooro magaaladaada si aad u aragto dhakhaatiirta maqaarka ee kuu dhow, shahaadooyinkooda, oo aad ballan uga qabsato.')}</p>
     <div className="mt-6 flex flex-wrap justify-center gap-2" role="tablist">{cities.map(id => <button key={id} role="tab" aria-selected={city === id} onClick={() => setCity(id)} className={cx('rounded-full px-4 py-2 text-sm font-bold', city === id ? 'bg-brand-600 text-white' : 'bg-white text-navy-900 shadow-sm hover:text-brand-700')}>{tx(cityById(id)?.city.name)}</button>)}</div>
     {list.length ? <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{list.map(d => (
       <article key={d.id} className="flex flex-col">
-        <A to={href(lang, 'doctor', d.id)} className="block aspect-square overflow-hidden rounded-md bg-gradient-to-b from-white to-brand-100">
+        <A to={href(lang, 'doctor', d.id)} className="block aspect-square overflow-hidden rounded-md bg-[#E8ECEA]">
           {d.photo ? <img src={d.photo} alt={d.name} loading="lazy" className="size-full object-cover" /> : <span className="grid size-full place-items-center text-6xl font-extrabold text-brand-500">{d.name.replace(/^Dr\.?\s*/i, '').split(' ').map(w => w[0]).slice(0, 2).join('')}</span>}
         </A>
         <div className="mt-3 flex flex-wrap items-center gap-1.5">{d.sample && <SampleBadge />}{d.verified === 'verified' && <VerifyBadge s="verified" compact />}</div>
@@ -202,9 +202,9 @@ export default function Home() {
   ];
   return (
     <>
-      <Banners />
-
       <CityDoctors />
+
+      <Banners />
 
       {/* 2 · the question + search */}
       <section className="relative z-10 mx-auto -mt-2 max-w-6xl px-4 pt-6 sm:px-6">
